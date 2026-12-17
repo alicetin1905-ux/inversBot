@@ -128,24 +128,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 46187.07,
-    "ETHUSD": 1490.7,
-    "XRPUSD": 0.7792,
-    "SOLUSD": 58.4,
-    "ADAUSD": 0.1302,
-    "DOGEUSD": 0.04762,
-    "DOTUSD": 0.5839,
-    "MNTUSD": 0.2058,
-    "LTCUSD": 41.23,
-    "LINKUSD": 7.639,
-    "NEARUSD": 2.3515,
-    "SUIUSD": 0.5784,
-    "BCHUSD": 184.73,
-    "HYPEUSD": 66.185,
-    "AAVEUSD": 93.63,
-    "AVAXUSD": 6.038,
-    "XLMUSD": 0.1213,
-    "UNIUSD": 4.148
+    "BTCUSD": 46159.1,
+    "ETHUSD": 1488.6,
+    "XRPUSD": 0.7763,
+    "SOLUSD": 58.01,
+    "ADAUSD": 0.1296,
+    "DOGEUSD": 0.04736,
+    "DOTUSD": 0.5791,
+    "MNTUSD": 0.2049,
+    "LTCUSD": 41.5,
+    "LINKUSD": 7.61,
+    "NEARUSD": 2.343,
+    "SUIUSD": 0.5751,
+    "BCHUSD": 184.48,
+    "HYPEUSD": 65.578,
+    "AAVEUSD": 94.36,
+    "AVAXUSD": 6.035,
+    "XLMUSD": 0.1204,
+    "UNIUSD": 4.139
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -168,97 +168,98 @@
     "BTC": {
       "equity": 0.00455355,
       "available": 0.00455355,
-      "usdValue": 208.13605602
+      "usdValue": 210.60326667
     },
     "ETH": {
       "equity": 0.14139314,
       "available": 0.14139314,
-      "usdValue": 208.98263612
+      "usdValue": 210.98754952
     },
     "XRP": {
       "equity": 268.24149,
       "available": 268.24149,
-      "usdValue": 206.63178457
+      "usdValue": 208.60362776
     },
     "SOL": {
       "equity": 3.60666409,
       "available": 3.60666409,
-      "usdValue": 207.53663077
+      "usdValue": 209.46511045
     },
     "ADA": {
       "equity": 1602.75564,
       "available": 1602.75564,
-      "usdValue": 207.34048336
+      "usdValue": 207.89343406
     },
     "DOGE": {
       "equity": 4427.6679,
       "available": 4427.6679,
-      "usdValue": 208.76985468
+      "usdValue": 209.82319687
     },
     "DOT": {
       "equity": 356.169474,
       "available": 356.169474,
-      "usdValue": 207.35866223
+      "usdValue": 206.64952881
     },
     "MNT": {
       "equity": 1050.50844,
       "available": 1050.50844,
-      "usdValue": 211.70161235
+      "usdValue": 215.58954409
     },
     "LTC": {
       "equity": 5.00715783,
       "available": 5.00715783,
-      "usdValue": 206.93060634
+      "usdValue": 208.05543931
     },
     "LINK": {
       "equity": 27.490482,
       "available": 27.490482,
-      "usdValue": 207.7154429
+      "usdValue": 209.33059119
     },
     "NEAR": {
       "equity": 89.05086,
       "available": 89.05086,
-      "usdValue": 207.16337911
+      "usdValue": 208.88963003
     },
     "SUI": {
       "equity": 364.95516305,
       "available": 364.95516305,
-      "usdValue": 208.69267584
+      "usdValue": 210.22767726
     },
     "BCH": {
       "equity": 1.1231757,
       "available": 1.1231757,
-      "usdValue": 206.65684058
+      "usdValue": 207.44867271
     },
     "HYPE": {
       "equity": 3.13220822,
       "available": 3.13220822,
-      "usdValue": 207.14621081
+      "usdValue": 205.49986265
     },
     "AAVE": {
       "equity": 2.221776,
       "available": 2.221776,
-      "usdValue": 207.23506995
+      "usdValue": 209.78277604
     },
     "AVAX": {
       "equity": 34.67529,
       "available": 34.67529,
-      "usdValue": 207.33961356
+      "usdValue": 209.56302783
     },
     "XLM": {
       "equity": 1733.0652,
       "available": 1733.0652,
-      "usdValue": 207.6090795
+      "usdValue": 208.92620905
     },
     "UNI": {
       "equity": 51.19875,
       "available": 51.19875,
-      "usdValue": 209.34790004
+      "usdValue": 212.51208519
     }
   },
   "settings": {
     "RISK_PCT": 1,
     "RISK_BASE": "total",
+    "MAX_COIN_RISK_PCT": 15,
     "MARGIN_PCT": 90,
     "START_USD_PER_COIN": 200,
     "LEVERAGE": 10,
@@ -318,6 +319,7 @@
   "settingsDefaults": {
     "RISK_PCT": 2.5,
     "RISK_BASE": "coin",
+    "MAX_COIN_RISK_PCT": null,
     "MARGIN_PCT": 25,
     "START_USD_PER_COIN": 200,
     "LEVERAGE": 10,
@@ -375,8 +377,9 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797530601571,
+  "updatedAt": 1797532623222,
   "fundingError": null,
   "health": {},
-  "riskBase": "total"
+  "riskBase": "total",
+  "maxCoinRiskPct": 15
 }
