@@ -56,6 +56,7 @@ const FIELDS = {
   SCORE_MODE: { at: ['SCORE_MODE'], check: oneOf('classic', 'graded'), label: 'How the score is computed ("classic" = flat vote sum, "graded" = strength-weighted group blend)' },
   USE_FIB: { at: ['USE_FIB'], check: bool, label: 'Fibonacci check on' },
   BTC_FILTER: { at: ['BTC_FILTER'], check: bool, label: 'No altcoin trades against BTC\'s signal (BTCUSD itself is exempt)' },
+  SHORT_ONLY: { at: ['SHORT_ONLY'], check: bool, label: 'Bear market: only new SHORT entries (open longs keep their exits)' },
   MAX_CHASE_ATR: { at: ['MAX_CHASE_ATR'], check: num(0.1, 5), label: 'Max distance from the flip entry (x ATR)' },
   ADX_MAX: { at: ['ADX_MAX'], check: num(10, 100, { nullable: true }), label: 'No new entry when the 4H ADX is at or above this (null = off)' },
   ENTRY_FRESH_MIN: { at: ['ENTRY_FRESH_MIN'], check: num(5, 240, { int: true, nullable: true }), label: 'Enter only within this many minutes of a candle close (null = any time)' },

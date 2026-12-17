@@ -170,6 +170,13 @@ function entryCandidates(signals, st, events, blocked = [], now = Date.now()) {
       events.push({ symbol, type: 'hold', reason: `score ${analysis.score} is below the entry minimum of ${minScore}`, score: analysis.score });
       continue;
     }
+    // Bear-market switch: shorts only. Placed before the one-trade-per-signal
+    // check, so a long signal that was skipped here is never marked as used.
+    if (config.SHORT_ONLY && analysis.bias === 1) {
+      if (st.scores[symbol]) st.scores[symbol].wait = 'short';
+      events.push({ symbol, type: 'hold', reason: 'long signal skipped — short-only (bear market) mode is on', score: analysis.score });
+      continue;
+    }
     if (strategy.signalUsed(st.usedSignals, symbol, analysis.bias)) {
       if (st.scores[symbol]) st.scores[symbol].wait = 'used';
       events.push({ symbol, type: 'hold', reason: 'already traded this signal — waits for the score to go neutral or flip first', score: analysis.score });

@@ -526,6 +526,7 @@
               : sc.wait === 'adx' ? 'score ready · trend overstretched (ADX ≥ max)'
               : sc.wait === 'stale' ? 'score ready · enters only right after a 4H close'
               : sc.wait === 'btc' ? 'score ready · BTC points the other way'
+              : sc.wait === 'short' ? 'long signal · skipped, shorts-only mode'
               : sc.wait === 'limit' ? 'score ready · portfolio limit'
               : sc.wait === 'taken' ? 'score ready · order placed'
               : pct + '% to entry') + ' · ' + dirWord + '</div>' +
@@ -555,6 +556,7 @@
     fib: 'A fresh strong move the other way (Fibonacci check) has not been won back yet — entering now would trade into it.',
     chase: 'Price already ran away from where the signal started. Entering this late gives a worse entry and stop (backtest: more losers).',
     adx: 'The 4H trend is overstretched (ADX at or above the max). Entries this late in a trend were the weakest group in the backtest.',
+    short: 'Shorts-only (bear market) mode is on: the bot takes no new longs. Turn it off in Settings when the bear market is over.',
     btc: 'BTC\'s own signal points the other way. The bot takes no alt trades against BTC (BTCUSD itself is exempt).',
     limit: 'All entry rules passed, but a limit stopped it (slots, trades per direction, trades per candle, not enough of the coin in the wallet for margin, or the daily loss limit).',
     taken: 'All rules passed — the bot placed the trade.',
@@ -637,6 +639,7 @@
     { g: 'Strategy', k: 'MARKET_DATA', label: 'Price data for the score (the coin\'s USDT perp)', t: 'enum', opts: [['bybit', 'Bybit (OKX fallback)'], ['okx', 'OKX']] },
     { g: 'Strategy', k: 'USE_FIB', label: 'Fibonacci check', t: 'bool' },
     { g: 'Strategy', k: 'BTC_FILTER', label: 'BTC filter (no alt trades against BTC)', t: 'bool' },
+    { g: 'Strategy', k: 'SHORT_ONLY', label: 'Bear market: shorts only (no new longs)', t: 'bool' },
     { g: 'Strategy', k: 'MAX_CHASE_ATR', label: 'Max chase (x ATR)', t: 'num', min: 0.1, max: 5 },
     { g: 'Strategy', k: 'ADX_MAX', label: 'Max 4H ADX for a new entry (empty = off)', t: 'num', min: 10, max: 100, nullable: true },
     { g: 'Strategy', k: 'ENTRY_FRESH_MIN', label: 'Enter within (min of close)', t: 'num', min: 5, max: 240, int: true, nullable: true },
@@ -669,7 +672,7 @@
     if (cur) {
       var nChanged = SETTING_FIELDS.filter(function (f) { return defs[f.k] !== undefined && JSON.stringify(cur[f.k]) !== JSON.stringify(defs[f.k]); }).length;
       els.settingsSum.textContent = 'score ' + cur.ENTRY_MIN_SCORE + (cur.STOP_SCALE != null && cur.STOP_SCALE !== 1 ? ' · stop ×' + cur.STOP_SCALE : '') +
-        ' · fib ' + (cur.USE_FIB ? 'on' : 'off') + ' · BTC filter ' + (cur.BTC_FILTER ? 'on' : 'off') +
+        ' · fib ' + (cur.USE_FIB ? 'on' : 'off') + ' · BTC filter ' + (cur.BTC_FILTER ? 'on' : 'off') + (cur.SHORT_ONLY ? ' · SHORTS ONLY' : '') +
         (nChanged ? ' · ' + nChanged + ' changed' : '') + ((account.settingsErrors || []).length ? ' · ⚠ errors' : '');
     }
     if (!cur) { els.settingsCard.innerHTML = '<div class="empty">Shown after the bot\'s next run.</div>'; return; }
