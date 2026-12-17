@@ -1,7 +1,7 @@
 {
   "RISK_PCT": 1,
   "RISK_BASE": "total",
-  "MAX_COIN_RISK_PCT": 15,
+  "MAX_COIN_RISK_PCT": 10,
   "MARGIN_PCT": 90,
   "START_USD_PER_COIN": 200,
   "LEVERAGE": 10,
