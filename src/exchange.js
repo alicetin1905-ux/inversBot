@@ -581,6 +581,44 @@ async function fundCoins({ client, st, events, now = Date.now() }) {
   st.account.wallet = walletSnapshot(await client.getWallet().catch(() => wallet));
 }
 
+// Coins taken off SYMBOLS: sell what the wallet holds of each for USDT on
+// spot, at market, and drop the coin from the bot's books (kept in
+// account.retired) so it no longer counts in the total that RISK_BASE
+// "total" sizes on. A coin with an open position or limit order is left
+// alone until that is gone. Errors leave the coin in place, to retry.
+async function sellRemoved({ client, st, events, now = Date.now() }) {
+  const acc = st.account;
+  const wallet = await client.getWallet();
+  const exPos = await client.getPositions();
+  const marks = await getMarks(client, events);
+  for (const coin of Object.keys(acc.coins || {})) {
+    const sym = coin + 'USD';
+    if (config.SYMBOLS.includes(sym)) continue;
+    if (st.positions[sym] || (st.pending && st.pending[sym]) || exPos[sym]) {
+      events.push({ symbol: sym, type: 'info', reason: `${coin}: still has a position or order — sold once it is closed` });
+      continue;
+    }
+    try {
+      const w = wallet[coin], have = w ? w.available : 0;
+      const spot = await client.getSpotInstrument(coin + 'USDT');
+      const step = spot.basePrecision || 1e-8;
+      const qty = fixStep(Math.floor(have / step + 1e-9) * step, step);
+      const price = marks[sym] || (acc.prices || {})[sym] || 0;
+      const sellable = qty > 0 && qty >= (spot.minOrderQty || 0) && (!spot.minOrderAmt || !(price > 0) || qty * price >= spot.minOrderAmt);
+      if (sellable) await client.spotSell({ symbol: coin + 'USDT', qty });
+      acc.retired = acc.retired || {};
+      acc.retired[coin] = { ...acc.coins[coin], retiredAt: now, soldQty: sellable ? qty : 0, soldPrice: price, soldUsd: sellable ? qty * price : 0 };
+      delete acc.coins[coin];
+      events.push({ symbol: sym, type: 'info', reason: sellable
+        ? `${coin}: sold ${qty} on spot for ≈ $${(qty * price).toFixed(2)} USDT — off the books`
+        : `${coin}: nothing to sell in the wallet (${fmtCoin(have)}) — off the books` });
+    } catch (err) {
+      events.push({ symbol: sym, type: 'error', reason: `${coin} sell failed: ${err.message}` });
+    }
+  }
+  st.account.wallet = walletSnapshot(await client.getWallet().catch(() => wallet));
+}
+
 // Emergency flatten: cancel every order and market-close every position on
 // the bot's coins, tracked or not.
 async function closeAll({ client, st, events, now = Date.now() }) {
@@ -621,4 +659,4 @@ function fmtCoin(x) {
   return (+x).toPrecision(a >= 1 ? Math.max(4, Math.floor(Math.log10(a)) + 3) : 4).replace(/\.?0+$/, '');
 }
 
-module.exports = { runExchange, closeAll, fundCoins, ensureCoins, splitTargets, sizingBase, usedMargin, totalUsd, fmtCoin, dailyLossHit };
+module.exports = { runExchange, closeAll, fundCoins, sellRemoved, ensureCoins, splitTargets, sizingBase, usedMargin, totalUsd, fmtCoin, dailyLossHit };

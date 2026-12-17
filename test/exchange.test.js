@@ -137,6 +137,13 @@ function fakeBybit({ wallet = null, marks: m = marks } = {}) {
       ex.wallet[c] = (ex.wallet[c] || 0) + qty;
       return ex.id();
     },
+    async spotSell({ symbol, qty }) {
+      ex.calls.push(['spotSell', symbol, qty]);
+      const c = symbol.replace(/USDT$/, '');
+      ex.wallet[c] = (ex.wallet[c] || 0) - qty;
+      ex.wallet.USDT = (ex.wallet.USDT || 0) + qty * (ex.marks[c + 'USD'] || 0);
+      return ex.id();
+    },
   };
   return { ex, client };
 }
@@ -304,6 +311,31 @@ test('fund: buys only the missing coins on demo spot with USDT', async () => {
   assert.ok(events.some(e => e.symbol === 'BTCUSD' && /already holds/.test(e.reason)));
   assert.ok(!events.some(e => e.type === 'error'));
   assert.ok(st.account.wallet.SOL.equity >= 2);
+});
+
+test('sell-removed: sells coins taken off SYMBOLS and drops them from the books', async () => {
+  const saved = config.SYMBOLS;
+  const { ex, client } = fakeBybit({ wallet: { BTC: 0.01, ETH: 0.3, SOL: 2.5, XRP: 500, DOGE: 5000, USDT: 100 } });
+  const st = freshState();
+  await run(client, st);                                   // books all five coins
+  assert.ok(st.account.coins.BTC && st.account.coins.ETH);
+  st.pending = { ETHUSD: { symbol: 'ETHUSD' } };            // ETH still has a limit order
+  config.SYMBOLS = ['SOLUSD', 'XRPUSD', 'DOGEUSD'];
+  try {
+    const events = [];
+    await exchange.sellRemoved({ client, st, events });
+    const sold = ex.calls.filter(c => c[0] === 'spotSell');
+    assert.deepEqual(sold.map(c => c[1]), ['BTCUSDT']);
+    assert.ok(near(sold[0][2], 0.01));
+    assert.ok(!st.account.coins.BTC, 'BTC off the books');
+    assert.ok(st.account.retired.BTC.soldQty > 0);
+    assert.ok(st.account.coins.ETH, 'ETH kept while its order is open');
+    assert.ok(events.some(e => e.symbol === 'ETHUSD' && /still has a position or order/.test(e.reason)));
+    assert.ok(st.account.coins.SOL && st.account.coins.XRP && st.account.coins.DOGE);
+    assert.ok(!events.some(e => e.type === 'error'));
+  } finally {
+    config.SYMBOLS = saved;
+  }
 });
 
 /* ---------------- fills and exits ---------------- */
