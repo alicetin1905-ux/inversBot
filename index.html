@@ -490,7 +490,7 @@
   }
 
   function renderCoins(positions, scores, markPrices, account) {
-    els.coinGrid.innerHTML = shownSymbols(account, positions).map(function (s) {
+    setHtml(els.coinGrid, 'grid', shownSymbols(account, positions).map(function (s) {
       var pos = positions[s.id];
       var sc = scores[s.id];
       var extraHtml;
@@ -539,12 +539,12 @@
       return (
         '<div class="coin' + (pos ? ' inPos' : '') + (account && account.settings && account.settings.SYMBOLS && account.settings.SYMBOLS.indexOf(s.id) < 0 ? '' : ringClass(sc, s.id, account)) + '">' +
           '<div class="px" data-px="' + s.id + '">' + pxHtml(s.id) + '</div>' +
-          '<div class="sym">' + logoHtml(s.coin) + s.label + '</div>' +
+          '<div class="sym">' + logoHtml(s.coin, 'logo', 'tile') + s.label + '</div>' +
           '<div class="bal">score ' + scoreTxt + (sc && sc.adx != null ? ' <span class="adxTag">ADX ' + Math.round(sc.adx) + '</span>' : '') + '</div>' +
           extraHtml +
         '</div>'
       );
-    }).join('');
+    }).join(''));
   }
 
   // Plain-language reason why a coin whose score reached the entry level has no
@@ -830,9 +830,9 @@
   function renderOpenPositions(positions, markPrices, pending) {
     var entries = SYMBOLS.map(function (s) { return positions[s.id] ? { s: s, pos: positions[s.id] } : null; }).filter(Boolean);
     var waiting = pendingHtml(pending);
-    if (!entries.length) { els.openPositions.innerHTML = waiting + '<div class="tradesCard"><div class="empty">No open positions right now.</div></div>'; return; }
+    if (!entries.length) { setHtml(els.openPositions, 'pos', waiting + '<div class="tradesCard"><div class="empty">No open positions right now.</div></div>'); return; }
 
-    els.openPositions.innerHTML = waiting + '<div class="posGrid">' + entries.map(function (e) {
+    setHtml(els.openPositions, 'pos', waiting + '<div class="posGrid">' + entries.map(function (e) {
       var pos = e.pos;
       var dir = pos.bias === 1 ? 'long' : 'short';
       var mark = markPrices[pos.symbol];
@@ -875,7 +875,7 @@
       return (
         '<div class="posCard' + ring + '">' +
           '<div class="posHead">' +
-            '<div class="posSymWrap">' + logoHtml(coinOf(e.s.id || e.s.label)) + '<span class="posSym">' + e.s.label + '</span><span class="posBadge ' + dir + '">' + dir.toUpperCase() + '</span></div>' +
+            '<div class="posSymWrap">' + logoHtml(coinOf(e.s.id || e.s.label), 'logo', 'pos') + '<span class="posSym">' + e.s.label + '</span><span class="posBadge ' + dir + '">' + dir.toUpperCase() + '</span></div>' +
             '<span class="posAge">' + timeAgo(pos.openedAt) + '</span>' +
           '</div>' +
           markHtml +
@@ -897,7 +897,7 @@
           '<div class="posFoot"><span>score ' + (pos.score > 0 ? '+' : '') + pos.score + (pos.funding ? ' · funding <span class="' + coinClass(pos.funding, pos.symbol) + '">' + fmtCoinSigned(pos.funding, e.s.coin) + '</span>' : '') + '</span><span>' + (pos.margin ? Math.round((pos.notional || pos.qtyTotal / pos.entry) / pos.margin) + 'x' : '') + '</span></div>' +
         '</div>'
       );
-    }).join('') + '</div>';
+    }).join('') + '</div>');
   }
   var lastMarkPrices = {};
 
@@ -1020,9 +1020,37 @@
   // Coin logos are bundled in icons/coins/ (64 px, round); a missing one just hides.
   var LOGOS = ['AAVE', 'ADA', 'AVAX', 'BCH', 'BTC', 'DOGE', 'DOT', 'ETH', 'HYPE', 'LINK', 'LTC', 'MNT', 'NEAR', 'SOL', 'SUI', 'UNI', 'XLM', 'XRP'];
   function logoSrc(coin) { return LOGOS.indexOf(coin) >= 0 ? 'icons/coins/' + coin + '.png' : null; }
-  function logoHtml(coin, cls) {
-    var src = logoSrc(coin);
-    return src ? '<img class="' + (cls || 'logo') + '" src="' + src + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+  // The lists are rebuilt every second from the live prices; a fresh <img>
+  // each time made the logos flicker (worst while scrolling). So the HTML
+  // only holds a placeholder, and mountLogos() puts back one <img> per coin
+  // and place that is created once and reused (already loaded, no reload).
+  function logoHtml(coin, cls, ctx) {
+    if (!logoSrc(coin)) return '';
+    return '<i data-logo="' + coin + '" data-cls="' + (cls || 'logo') + '" data-ctx="' + (ctx || '') + '"></i>';
+  }
+  var logoNodes = {};
+  function mountLogos(root) {
+    if (!root) return;
+    var phs = root.querySelectorAll('i[data-logo]');
+    for (var i = 0; i < phs.length; i++) {
+      var ph = phs[i], coin = ph.getAttribute('data-logo'), cls = ph.getAttribute('data-cls'), key = coin + '|' + cls + '|' + ph.getAttribute('data-ctx');
+      var img = logoNodes[key];
+      if (!img) {
+        img = logoNodes[key] = document.createElement('img');
+        img.className = cls; img.alt = ''; img.decoding = 'sync';
+        img.onerror = function () { this.style.display = 'none'; };
+        img.src = logoSrc(coin);
+      }
+      ph.parentNode.replaceChild(img, ph);
+    }
+  }
+  // Only touch the DOM when the content really changed.
+  var lastHtml = {};
+  function setHtml(el, key, html) {
+    if (lastHtml[key] === html && el.firstChild) return;
+    lastHtml[key] = html;
+    el.innerHTML = html;
+    mountLogos(el);
   }
 
   function renderCoinStats(trades, account, positions) {
@@ -1060,7 +1088,7 @@
         c: by[id], chg: livePx[id] && livePx[id].chg,
       };
     }).sort(function (a, b) { return b.value - a.value; });
-    if (!rows.length) { els.coinStatsCard.innerHTML = '<div class="coinList"><div class="empty">Coin balances appear after the bot\'s first run.</div></div>'; return; }
+    if (!rows.length) { setHtml(els.coinStatsCard, 'coinList', '<div class="coinList"><div class="empty">Coin balances appear after the bot\'s first run.</div></div>'); return; }
     var total = rows.reduce(function (s, r) { return s + r.value; }, 0);
     var books = rows.reduce(function (s, r) { return s + r.bookUsd; }, 0);
     var change = rows.reduce(function (s, r) { return s + r.changeUsd; }, 0);
@@ -1071,7 +1099,7 @@
         var share = total > 0 ? Math.max(1, Math.round((r.value / total) * 100)) : 0;
         var trd = r.c ? ' · ' + r.c.n + ' trade' + (r.c.n === 1 ? '' : 's') + ' · ' + Math.round((r.c.wins / r.c.n) * 100) + '% win' : '';
         return '<div class="clRow">' +
-          '<div class="clAv" style="background:' + coinColor(r.coin) + '">' + esc(r.coin.slice(0, 4)) + logoHtml(r.coin, 'clLogo') + '</div>' +
+          '<div class="clAv" style="background:' + coinColor(r.coin) + '">' + esc(r.coin.slice(0, 4)) + logoHtml(r.coin, 'clLogo', 'list') + '</div>' +
           '<div class="clName"><b>' + esc(r.coin) + '</b><span class="p">$' + fmtPrice(r.px) + '</span>' +
             (r.chg != null ? '<span class="c ' + pnlClass(r.chg) + '">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(1) + '%</span>' : '') + '</div>' +
           '<div class="clVal">' + fmtMoney(r.value) + '</div>' +
@@ -1091,7 +1119,7 @@
       '</div>' +
     '</div>' +
     '<div class="clNote">Amounts = what the Bybit wallet holds of each coin (read by the Mac at every sync, every 5 min) plus open P&amp;L, at live prices. "bot" = the bot\'s own books, which it trades on; the wallet keeps a small buffer on top. A red amount means the wallet holds less than the bot: fund it.</div>';
-    els.coinStatsCard.innerHTML = html;
+    setHtml(els.coinStatsCard, 'coinList', html);
   }
 
   function renderPerformance(trades, started) {
