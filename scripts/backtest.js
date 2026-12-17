@@ -147,7 +147,7 @@ function liveRules() {
     marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE, maxOpen: P.MAX_OPEN_POSITIONS, maxSameDir: P.MAX_SAME_DIRECTION,
     maxNewPerCandle: P.MAX_NEW_PER_CANDLE, minScore: config.ENTRY_MIN_SCORE, minScoreBySymbol: config.ENTRY_MIN_SCORE_BY_SYMBOL || {},
     split: config.TARGET_SPLIT, breakevenAfter: config.BREAKEVEN_AFTER || 't1', beBufferPct: config.BREAKEVEN_BUFFER_PCT || 0,
-    lockT1AfterT2: !!config.LOCK_T1_AFTER_T2, flipExit: config.FLIP_EXIT !== false, btcFilter: config.BTC_FILTER !== false,
+    lockT1AfterT2: !!config.LOCK_T1_AFTER_T2, flipExit: config.FLIP_EXIT !== false, btcFilter: config.BTC_FILTER !== false, shortOnly: !!config.SHORT_ONLY,
     limit: config.LIMIT_ENTRY_ATR > 0 ? { atr: config.LIMIT_ENTRY_ATR, hours: config.LIMIT_ENTRY_HOURS || 4 } : null,
   };
 }
@@ -251,6 +251,7 @@ function simulate(series, symbols, times, rules) {
       const sig = series[s].sig.get(t);
       if (!sig || sig.bias === 0 || !sig.ratio || !sig.ok) continue;
       if (Math.abs(sig.score) < (R.minScoreBySymbol[s] ?? R.minScore)) continue;
+      if (R.shortOnly && sig.bias === 1) continue;
       if (used[s] && !used[s].reset && used[s].bias === sig.bias) continue;
       if (R.btcFilter && s !== 'BTCUSD' && btc && btc.bias === -sig.bias) continue;
       cands.push({ s, sig });

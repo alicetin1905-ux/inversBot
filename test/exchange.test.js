@@ -697,6 +697,30 @@ test('BTC filter: no altcoin entry against BTCUSD\'s signal; BTC itself and agre
   } finally { [config.BTC_FILTER, config.USE_FIB, config.ENTRY_FRESH_MIN, config.SYMBOLS] = saved; }
 });
 
+test('SHORT_ONLY: long signals are skipped (and not marked used), shorts still enter', () => {
+  const { entryCandidates } = require('../src/run');
+  const now = Date.now();
+  const sig = (symbol, bias, score) => ({
+    symbol, data: { candles: { [config.ENTRY_TF]: [] } },
+    analysis: { bias, score, price: 100, closedAt: now - 4 * 3600000 - 60000, atr: 2, plan: { entry: 100, stop: 97 } },
+  });
+  const signals = { XRPUSD: sig('XRPUSD', 1, 70), SOLUSD: sig('SOLUSD', -1, -60) };
+  const st = { positions: {}, usedSignals: {}, scores: { XRPUSD: {}, SOLUSD: {} } };
+  const saved = [config.SHORT_ONLY, config.BTC_FILTER, config.USE_FIB, config.ENTRY_FRESH_MIN, config.SYMBOLS];
+  config.USE_FIB = false; config.ENTRY_FRESH_MIN = 60; config.BTC_FILTER = false;
+  config.SYMBOLS = ['XRPUSD', 'SOLUSD'];
+  try {
+    config.SHORT_ONLY = true;
+    const events = [];
+    assert.deepEqual(entryCandidates(signals, st, events, [], now).map(c => c.symbol), ['SOLUSD']);
+    assert.equal(st.scores.XRPUSD.wait, 'short');
+    assert.ok(events.some(e => e.symbol === 'XRPUSD' && /short-only/.test(e.reason)));
+    assert.ok(!st.usedSignals.XRPUSD);
+    config.SHORT_ONLY = false;
+    assert.deepEqual(entryCandidates(signals, st, [], [], now).map(c => c.symbol), ['XRPUSD', 'SOLUSD']);
+  } finally { [config.SHORT_ONLY, config.BTC_FILTER, config.USE_FIB, config.ENTRY_FRESH_MIN, config.SYMBOLS] = saved; }
+});
+
 test('one trade per signal: no re-entry in the same direction until the signal resets', () => {
   const { rememberSignals, signalUsed } = require('../src/strategy');
   const sig = (bias) => ({ SOLUSD: { analysis: { bias } } });

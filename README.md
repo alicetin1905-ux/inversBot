@@ -18,6 +18,10 @@ AAVE, AVAX, XLM, UNI — `BTCUSD`, `ETHUSD`, … in `config.js`.
   far more flow data, and the market the strategy was built and tested on
   (the research is in TradeBot's `backtest/`). Levels are carried over to the
   inverse contract as % distances from its own fill price.
+- **Bear-market switch:** `SHORT_ONLY` (off) skips every new long; open longs
+  still run to their own exits. Backtest 2021-2026: shorts alone added
+  +40% (2022) and +45% (2026) in coins in the bear years, longs alone +1% and
+  -14%; in bull years both directions together did best.
 - **Exits:** stop on the exchange, T1/T2/T3 at 1.5/2.5/3.5R (25/25/50%), stop
   to breakeven after T1, to T1 after T2, close on a firm score flip. The stop
   is the further of 1.5 ATR and the Chandelier Exit, then pulled in by

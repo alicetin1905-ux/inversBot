@@ -25,6 +25,7 @@
   "SYMBOLS": ["ETHUSD", "XRPUSD", "SOLUSD", "DOGEUSD", "MNTUSD", "NEARUSD", "SUIUSD", "BCHUSD", "HYPEUSD", "AAVEUSD", "AVAXUSD", "XLMUSD"],
   "STATUS_EVERY_H": 4,
   "BTC_FILTER": true,
+  "SHORT_ONLY": false,
   "LOCK_T1_AFTER_T2": true,
   "SCORE_MODE": "classic"
 }

@@ -102,6 +102,9 @@ const config = module.exports = {
   USE_FIB: true,
   // No altcoin entry while BTC's own signal points the other way.
   BTC_FILTER: true,
+  // Bear-market switch: only new SHORT entries (open longs still run to their
+  // own exits). Off by default; turn it on by hand once the bear market starts.
+  SHORT_ONLY: false,
 
   // Money rules. Inverse contracts are margined in their own coin, so every
   // coin has its OWN balance, counted in that coin (SOL for SOLUSD, BTC for
