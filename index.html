@@ -519,7 +519,7 @@
     els.rules.innerHTML =
       (tf ? '<span class="chip">Signals <b>' + tf + '</b></span>' : '') +
       '<span class="chip">Start <b>' + fmtMoney(account.startUsdPerCoin || 200).replace('.00', '') + '</b> per coin, then counted in coins</span>' +
-      (account.riskPct != null ? '<span class="chip">Risk <b>' + account.riskPct + '%</b> of ' + (account.riskBase === 'total' ? 'all coins' : 'that coin') + ' / trade</span>' : '') +
+      (account.riskPct != null ? '<span class="chip">Risk <b>' + account.riskPct + '%</b> of ' + (account.riskBase === 'total' ? 'all coins' : 'that coin') + ' / trade' + (account.maxCoinRiskPct ? ', max <b>' + account.maxCoinRiskPct + '%</b> of the coin' : '') + '</span>' : '') +
       (account.marginPct != null ? '<span class="chip">Max margin <b>' + account.marginPct + '%</b> of that coin</span>' : '') +
       (account.targetsR ? '<span class="chip">Targets <b>' + account.targetsR.join(' / ') + 'R</b></span>' : '') +
       '<span class="chip">Leverage <b>' + (account.leverage != null ? account.leverage : '—') + 'x</b></span>' +
@@ -537,6 +537,7 @@
   var SETTING_FIELDS = [
     { g: 'Money', k: 'RISK_PCT', label: 'Loss at stop per trade (%)', t: 'num', min: 0.1, max: 20 },
     { g: 'Money', k: 'RISK_BASE', label: 'Risk % of', t: 'enum', opts: [['coin', 'that coin\'s balance'], ['total', 'all coins together']] },
+    { g: 'Money', k: 'MAX_COIN_RISK_PCT', label: 'Max loss per stop (% of that coin, empty = no cap)', t: 'num', min: 0.1, max: 100, nullable: true },
     { g: 'Money', k: 'MARGIN_PCT', label: 'Max margin per trade (% of that coin\'s balance)', t: 'num', min: 1, max: 100 },
     { g: 'Money', k: 'START_USD_PER_COIN', label: 'Start balance per coin ($ worth, new coins / after a reset)', t: 'num', min: 10, max: 100000 },
     { g: 'Money', k: 'LEVERAGE', label: 'Leverage (x)', t: 'num', min: 1, max: 25, int: true },
@@ -574,7 +575,7 @@
     if (f.k === 'TARGET_SPLIT') return v.map(function (x) { return Math.round(x * 100) + '%'; }).join(' / ');
     if (f.t === 'coins') return v.length === SYMBOLS.length ? 'all ' + v.length : v.map(coinOf).join(', ');
     if (f.k === 'START_USD_PER_COIN') return '$' + v;
-    if (f.k === 'RISK_PCT' || f.k === 'MARGIN_PCT' || f.k === 'DAILY_LOSS_LIMIT_PCT') return v + '%';
+    if (f.k === 'RISK_PCT' || f.k === 'MARGIN_PCT' || f.k === 'MAX_COIN_RISK_PCT' || f.k === 'DAILY_LOSS_LIMIT_PCT') return v + '%';
     if (f.k === 'LEVERAGE') return v + 'x';
     if (f.k === 'STOP_ATR' || f.k === 'MAX_CHASE_ATR') return v + ' ATR';
     return String(v);
