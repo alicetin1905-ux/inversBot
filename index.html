@@ -519,7 +519,7 @@
     els.rules.innerHTML =
       (tf ? '<span class="chip">Signals <b>' + tf + '</b></span>' : '') +
       '<span class="chip">Start <b>' + fmtMoney(account.startUsdPerCoin || 200).replace('.00', '') + '</b> per coin, then counted in coins</span>' +
-      (account.riskPct != null ? '<span class="chip">Risk <b>' + account.riskPct + '%</b> of that coin / trade</span>' : '') +
+      (account.riskPct != null ? '<span class="chip">Risk <b>' + account.riskPct + '%</b> of ' + (account.riskBase === 'total' ? 'all coins' : 'that coin') + ' / trade</span>' : '') +
       (account.marginPct != null ? '<span class="chip">Max margin <b>' + account.marginPct + '%</b> of that coin</span>' : '') +
       (account.targetsR ? '<span class="chip">Targets <b>' + account.targetsR.join(' / ') + 'R</b></span>' : '') +
       '<span class="chip">Leverage <b>' + (account.leverage != null ? account.leverage : '—') + 'x</b></span>' +
@@ -535,7 +535,8 @@
   // everything, so this is only for a friendlier form.
   var SETTINGS_EDIT_URL = 'https://github.com/alicetin1905-ux/inversBot/edit/main/control/settings.json';
   var SETTING_FIELDS = [
-    { g: 'Money', k: 'RISK_PCT', label: 'Loss at stop per trade (% of that coin\'s balance)', t: 'num', min: 0.1, max: 20 },
+    { g: 'Money', k: 'RISK_PCT', label: 'Loss at stop per trade (%)', t: 'num', min: 0.1, max: 20 },
+    { g: 'Money', k: 'RISK_BASE', label: 'Risk % of', t: 'enum', opts: [['coin', 'that coin\'s balance'], ['total', 'all coins together']] },
     { g: 'Money', k: 'MARGIN_PCT', label: 'Max margin per trade (% of that coin\'s balance)', t: 'num', min: 1, max: 100 },
     { g: 'Money', k: 'START_USD_PER_COIN', label: 'Start balance per coin ($ worth, new coins / after a reset)', t: 'num', min: 10, max: 100000 },
     { g: 'Money', k: 'LEVERAGE', label: 'Leverage (x)', t: 'num', min: 1, max: 25, int: true },

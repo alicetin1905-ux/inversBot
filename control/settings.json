@@ -1,6 +1,7 @@
 {
-  "RISK_PCT": 2.5,
-  "MARGIN_PCT": 25,
+  "RISK_PCT": 1,
+  "RISK_BASE": "total",
+  "MARGIN_PCT": 90,
   "START_USD_PER_COIN": 200,
   "LEVERAGE": 10,
   "MAX_OPEN_POSITIONS": 5,
