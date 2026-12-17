@@ -550,8 +550,9 @@ async function runExchange({ client, st, signals, candidates, events, halt = fal
 
 // Demo funding: inverse contracts are margined in their own coin, so each
 // traded coin needs that coin in the wallet. Buys, with demo USDT on Bybit
-// spot, whatever is missing for the wallet to hold at least the bot's
-// balance of the coin (+ FUND_BUFFER). Coins already held are left alone.
+// spot, whatever is missing when the wallet holds less than the bot's
+// balance of the coin, up to that balance + FUND_BUFFER. Coins already held
+// are left alone.
 const FUND_BUFFER = 0.03;
 async function fundCoins({ client, st, events, now = Date.now() }) {
   const wallet = await client.getWallet();
@@ -564,7 +565,11 @@ async function fundCoins({ client, st, events, now = Date.now() }) {
     try {
       if (!c) { events.push({ symbol: sym, type: 'error', reason: `no Bybit price for ${sym} — ${coin} not funded` }); continue; }
       const have = wallet[coin] ? wallet[coin].equity : 0;
-      const need = c.balance * (1 + FUND_BUFFER) - have;
+      // Top up only when the wallet holds less than the bot's balance; the
+      // buffer is added to what is bought, not used as the trigger (the spot
+      // fee leaves a fresh buy just under +3%, which would otherwise buy a
+      // minimum-size top-up on every fund).
+      const need = have >= c.balance ? 0 : c.balance * (1 + FUND_BUFFER) - have;
       if (need <= 0) { events.push({ symbol: sym, type: 'info', reason: `${coin}: wallet already holds ${fmtCoin(have)} (bot balance ${fmtCoin(c.balance)})` }); continue; }
       const spot = await client.getSpotInstrument(coin + 'USDT');
       const step = spot.basePrecision || 1e-8;
