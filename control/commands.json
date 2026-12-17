@@ -1,3 +1,4 @@
 [
-  { "id": "2026-12-17-sell-removed", "action": "sell-removed" }
+  { "id": "2026-12-17-fund-after-2500", "action": "fund" },
+  { "id": "2026-12-17-rebase-after-2500", "action": "rebase" }
 ]
