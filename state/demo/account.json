@@ -76,26 +76,33 @@
       "startPrice": 0.11875,
       "startedAt": 1797521773506,
       "walletBase": 1776.5217
+    },
+    "HYPE": {
+      "balance": 3.1348,
+      "startingBalance": 3.1348,
+      "startPrice": 63.8,
+      "startedAt": 1797543421583,
+      "walletBase": 0.00020822
     }
   },
   "prices": {
-    "BTCUSD": 45919.9,
-    "ETHUSD": 1488.73,
-    "XRPUSD": 0.778,
-    "SOLUSD": 57.87,
+    "BTCUSD": 45888.4,
+    "ETHUSD": 1490.31,
+    "XRPUSD": 0.7788,
+    "SOLUSD": 57.83,
     "ADAUSD": 0.1299,
-    "DOGEUSD": 0.04715,
-    "DOTUSD": 0.5844,
-    "MNTUSD": 0.2072,
-    "LTCUSD": 41.8,
-    "LINKUSD": 7.625,
-    "NEARUSD": 2.3004,
-    "SUIUSD": 0.5765,
-    "BCHUSD": 184.93,
-    "HYPEUSD": 63.826,
-    "AAVEUSD": 93.99,
-    "AVAXUSD": 6.025,
-    "XLMUSD": 0.12085,
+    "DOGEUSD": 0.04712,
+    "DOTUSD": 0.5852,
+    "MNTUSD": 0.2071,
+    "LTCUSD": 41.65,
+    "LINKUSD": 7.643,
+    "NEARUSD": 2.3,
+    "SUIUSD": 0.5766,
+    "BCHUSD": 185.05,
+    "HYPEUSD": 63.804,
+    "AAVEUSD": 94,
+    "AVAXUSD": 6.026,
+    "XLMUSD": 0.1212,
     "UNIUSD": 4.114
   },
   "fundingSince": 1797521773499,
@@ -119,92 +126,92 @@
     "BTC": {
       "equity": 5.5e-7,
       "available": 5.5e-7,
-      "usdValue": 0.02542394
+      "usdValue": 0.02540003
     },
     "ETH": {
       "equity": 0.14491961,
       "available": 0.14491961,
-      "usdValue": 215.86840726
+      "usdValue": 216.02163309
     },
     "XRP": {
       "equity": 274.99473,
       "available": 274.99473,
-      "usdValue": 214.10979679
+      "usdValue": 214.32786761
     },
     "SOL": {
       "equity": 3.69737329,
       "available": 3.69737329,
-      "usdValue": 213.97585127
+      "usdValue": 213.92121518
     },
     "ADA": {
       "equity": 0.00564,
       "available": 0.00564,
-      "usdValue": 0.00073283
+      "usdValue": 0.00073278
     },
     "DOGE": {
       "equity": 4538.9565,
       "available": 4538.9565,
-      "usdValue": 213.97185615
+      "usdValue": 213.96822499
     },
     "DOT": {
       "equity": 0.000474,
       "available": 0.000474,
-      "usdValue": 0.000277
+      "usdValue": 0.00027722
     },
     "MNT": {
       "equity": 1075.8231,
       "available": 1075.8231,
-      "usdValue": 222.88902985
+      "usdValue": 222.97617152
     },
     "LTC": {
       "equity": 0.00000783,
       "available": 0.00000783,
-      "usdValue": 0.00032731
+      "usdValue": 0.00032667
     },
     "LINK": {
       "equity": 0.000482,
       "available": 0.000482,
-      "usdValue": 0.00367666
+      "usdValue": 0.00368414
     },
     "NEAR": {
       "equity": 91.33857,
       "available": 91.33857,
-      "usdValue": 210.46215031
+      "usdValue": 210.32952671
     },
     "SUI": {
       "equity": 374.05605305,
       "available": 374.05605305,
-      "usdValue": 215.58720617
+      "usdValue": 215.88158829
     },
     "BCH": {
       "equity": 1.1515473,
       "available": 1.1515473,
-      "usdValue": 212.86776991
+      "usdValue": 212.97543728
     },
     "HYPE": {
       "equity": 0.00020822,
       "available": 0.00020822,
-      "usdValue": 0.01333415
+      "usdValue": 0.01329619
     },
     "AAVE": {
       "equity": 2.2776201,
       "available": 2.2776201,
-      "usdValue": 214.0561099
+      "usdValue": 214.47654946
     },
     "AVAX": {
       "equity": 35.546418,
       "available": 35.546418,
-      "usdValue": 214.20015552
+      "usdValue": 214.43877862
     },
     "XLM": {
       "equity": 1776.5217,
       "available": 1776.5217,
-      "usdValue": 215.00531526
+      "usdValue": 215.49918829
     },
     "UNI": {
       "equity": 0.00875,
       "available": 0.00875,
-      "usdValue": 0.03600674
+      "usdValue": 0.0360502
     }
   },
   "settings": {
@@ -254,6 +261,7 @@
       "NEARUSD",
       "SUIUSD",
       "BCHUSD",
+      "HYPEUSD",
       "AAVEUSD",
       "AVAXUSD",
       "XLMUSD"
@@ -321,7 +329,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797543128082,
+  "updatedAt": 1797543424066,
   "fundingError": null,
   "health": {},
   "riskBase": "total",
