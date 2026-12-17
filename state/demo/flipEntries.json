@@ -55,8 +55,8 @@
     "bias": 1,
     "price": 0.04663
   },
-  "SOLUSD:240": {
-    "bias": 1,
-    "price": 57.12
+  "NEARUSD:240": {
+    "bias": -1,
+    "price": 2.308
   }
 }
