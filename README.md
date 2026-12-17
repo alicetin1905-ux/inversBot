@@ -1,0 +1,129 @@
+# InversBot
+
+[TradeBot](https://github.com/alicetin1905-ux/TradeBot)'s strategy on **Bybit
+inverse perpetuals** (coin-margined), on **Bybit Demo Trading**. Same signals,
+same exits — but margin, fees, funding and **P&L are paid in the coin itself**:
+a winning SOLUSD trade adds SOL, a winning BTCUSD trade adds BTC.
+
+Coins (all of Bybit's inverse perps; FILUSD is delisted):
+BTC, ETH, XRP, SOL, ADA, DOGE, DOT, MNT, LTC, LINK, NEAR, SUI, BCH, HYPE,
+AAVE, AVAX, XLM, UNI — `BTCUSD`, `ETHUSD`, … in `config.js`.
+
+## What is the same as TradeBot
+
+- **Signals:** ATLAS score, GoldenRatio Fibonacci check, CRUCIBLE liquidity
+  nudge, BTC filter, ADX cap, one trade per signal, 4H candles, entries only
+  right after a 4H close, pullback limit entry (0.3 ATR, 4 h). The score is
+  computed from the coin's **USDT perp** (SOLUSDT for SOLUSD): same price,
+  far more flow data, and the market the strategy was built and tested on
+  (the research is in TradeBot's `backtest/`). Levels are carried over to the
+  inverse contract as % distances from its own fill price.
+- **Exits:** stop on the exchange, T1/T2/T3 at 1.5/2.5/3.5R (25/25/50%), stop
+  to breakeven after T1, to T1 after T2, close on a firm score flip.
+- **Running it:** cron on the Mac, state committed to `state/demo/`, the
+  dashboard (`index.html`, GitHub Pages) reads it, ntfy pushes, watchdog,
+  `control/settings.json` and `control/commands.json` from the phone.
+
+## What is different: one balance per coin, in coins
+
+Inverse contracts are margined in their own coin, so there is no shared USDT
+pool. Every coin has its **own balance, counted in that coin**
+(`state/demo/account.json` → `coins`):
+
+- It starts at **$200 worth of the coin** (`START_USD_PER_COIN`) at the price
+  of the bot's first run — e.g. 3.52 SOL at $56.75 — and from then on only
+  moves with that coin's realized P&L, fees and funding, **in coins**, whatever
+  the dollar price does.
+- **Sizing:** a trade is sized so its stop loses **2.5% of that coin's
+  balance** (`RISK_PCT`), in the coin, never more than **25% of it as margin**
+  (`MARGIN_PCT`, at 10x). Size is in contracts of 1 USD (`qty` = dollars).
+- **Never more than the wallet holds:** a trade is sized on the smaller of the
+  bot's balance and what the Bybit wallet holds of that coin, and only if the
+  coin's free balance covers the margin.
+- **Limits across all coins:** max 5 open positions, max 4 per direction, max
+  3 new per 4H candle. The daily loss limit adds every coin's realized P&L in
+  USD (each fill at its own close price).
+- **Dashboard and pushes** show P&L in coins (`+0.25 LTC`) with its USD worth
+  at today's price next to it; "Coins" lists every coin's start, balance,
+  change in coins and %. "If just held" is what the starting coins would be
+  worth now — the total above it is what they've become.
+
+The inverse math (`src/inverse.js`): Q contracts from entry E to exit X pay
+`Q × (1/E − 1/X)` coins on a long (the opposite on a short); the margin is
+`Q / E / leverage` coins.
+
+## Setup
+
+1. **A separate Bybit (sub-)account for this bot is best.** Both bots check
+   their books against the wallet: TradeBot watches the USDT, InversBot every
+   coin. `--fund` spends USDT, so on a shared account TradeBot's balance check
+   would see that. Log in at bybit.com, switch to **Demo Trading**, top up
+   demo USDT, then *API Management → Create New Key* (still in Demo
+   Trading): **Unified Trading Account**, one-way mode, *System-generated*,
+   **Read-Write**, permissions **Contract → Orders + Positions** and **Spot →
+   Trade** (only used by `--fund`), **no withdrawal/transfer**, IP-restricted.
+2. On the Mac (Node 18+, git):
+   ```
+   git clone https://github.com/alicetin1905-ux/inversBot.git && cd inversBot
+   cp .env.example .env      # add the key
+   npm test                  # offline tests
+   node src/run.js --fund    # buys each coin's starting balance on demo spot with USDT
+   node src/run.js           # one run — check the output
+   ```
+3. `bash scripts/setup-mac.sh` — installs this bot's cron lines (hourly at
+   :03, sync every 5 min) **next to TradeBot's** (only this checkout's lines
+   are touched). It reuses the GitHub token TradeBot saved: add `inversBot`
+   to that fine-grained token's repositories (*Contents: Read and write*).
+   Note: re-running **TradeBot's** setup script removes every
+   `exchange-run.sh` cron line, this bot's too — run this one again after it.
+4. GitHub → inversBot → Settings → Pages → deploy from branch `main`, root.
+   Dashboard: <https://alicetin1905-ux.github.io/inversBot/>.
+5. ntfy: subscribe to the topic in `config.js` → `NOTIFY.NTFY_TOPIC`.
+
+## Commands
+
+```
+node src/run.js              # one run: sync with Bybit, score, open/close trades
+node src/run.js --sync       # sync positions/fills only — no new entries
+node src/run.js --fund       # buy (demo spot, USDT) the coins the wallet is missing
+node src/run.js --close-all  # cancel all orders + close every inverse position
+bash scripts/reset.sh demo   # close everything, every coin back to $200 worth
+npm test                     # offline tests
+```
+
+From the phone, `control/commands.json` (each `id` runs once):
+
+```json
+[
+  { "id": "fund-1", "action": "fund" },
+  { "id": "fix-1", "action": "adjust", "coin": "SOL", "amount": -0.12, "note": "manual trade" },
+  { "id": "rebase-1", "action": "rebase" },
+  { "id": "close-1", "action": "close-all" },
+  { "id": "reset-1", "action": "reset", "clearHistory": true }
+]
+```
+
+- `fund` — same as `--fund`.
+- `adjust` — correct one coin's books by an amount **in that coin**.
+- `rebase` — the wallet holds more or less of some coins for a reason that
+  isn't a bot trade (bought/moved by hand): take the wallet as it is now as
+  the reference for the balance check. The bot's balances don't change.
+
+## Safety
+
+- `TRADEBOT_HALT=1` in `.env` stops new entries; stops/targets stay on Bybit.
+- **Health alarms** (ntfy): an entry refused for lack of the coin's free
+  margin while slots are free (→ fund it), and a coin whose Bybit wallet
+  differs from the bot's books by more than $5 worth for two runs in a row.
+- Watchdog (GitHub Actions) alarms when the hourly run stops.
+- Demo only: the Bybit client knows nothing but `api-demo.bybit.com`.
+
+## Good to know
+
+- **A long on an inverse contract is doubly long the coin in dollars**: the
+  coin balance itself moves with the price, and so does the position. A short
+  of about the coin balance's size is roughly dollar-neutral. Counted in
+  coins — what this bot optimizes — only the trade's P&L matters.
+- MNT has no OKX market: if Bybit's market data fails, MNT is skipped that run.
+- Liquidation tracking and the backtest stay in TradeBot; the signals here are
+  identical, so its findings apply.

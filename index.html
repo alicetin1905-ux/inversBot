@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="InversBot">
+<meta name="theme-color" content="#070a09">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>InversBot · coin-margined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Palette matched to BTCLiveBoard ("the first page") so this reads as part
+     of the same family — --bot is this page's own identity colour (its tab
+     tint in the hub), no equivalent slot on the reference page. */
+  :root{
+    --bg:#070a09; --panel:#0e1412; --panel2:#121a17; --border:#1b2320;
+    --text-primary:#eef3f0; --text-secondary:#93a49c; --text-tertiary:#5c6b64;
+    --up:#35ffb0; --down:#ff4d6a; --warn:#ffc857; --bot:#b98bff;
+    --mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+    --sans:'Inter',system-ui,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:var(--bg); color:var(--text-primary);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  body{ padding:16px 16px max(16px, env(safe-area-inset-bottom)); padding-top:max(16px, env(safe-area-inset-top)); }
+
+  .head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  .head h1{ margin:0; font-size:18px; letter-spacing:0.02em; }
+  .head .sub{ font-family:var(--mono); font-size:11px; color:var(--text-tertiary); letter-spacing:0.04em; text-transform:uppercase; }
+
+  .banner{
+    margin:12px 0 16px; padding:9px 12px; border-radius:10px;
+    background:rgba(185,139,255,0.08); border:1px solid rgba(185,139,255,0.25);
+    color:var(--text-secondary); font-size:11.5px; line-height:1.5;
+  }
+  .banner b{ color:var(--bot); }
+
+  .totalCard{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:16px; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .totalCard .label{ font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:4px; }
+  .totalCard .value{ font-family:var(--mono); font-size:26px; font-weight:700; }
+  .totalCard .pnl{ font-family:var(--mono); font-size:13px; margin-top:2px; }
+  .totalCard .breakdown{ font-family:var(--mono); font-size:10.5px; color:var(--text-tertiary); margin-top:5px; }
+  .totalCard .breakdown:empty{ display:none; }
+  .up{ color:var(--up); } .down{ color:var(--down); } .flat{ color:var(--text-tertiary); }
+
+
+  .grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:16px; }
+  @media (min-width:560px){ .grid{ grid-template-columns:repeat(3, 1fr); } }
+
+  .coin{
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+    padding:12px; position:relative; overflow:hidden;
+  }
+  .coin .sym{ font-weight:700; font-size:13px; letter-spacing:0.02em; }
+  .coin .bal{ font-family:var(--mono); font-size:17px; margin-top:6px; }
+  .coin .sigLine{ margin-top:6px; font-family:var(--mono); font-size:10px; color:var(--text-secondary); line-height:1.5; }
+  .coin .sigLine:empty{ display:none; }
+  .coin.ringLong{ box-shadow:0 0 0 2px var(--up); }
+  .coin.ringShort{ box-shadow:0 0 0 2px var(--down); }
+  .coin .px{ position:absolute; top:12px; right:12px; text-align:right; font-family:var(--mono); font-size:11px; line-height:1.35; }
+  .coin .px b{ font-weight:600; color:var(--text); transition:color .6s; }
+  .coin .px b.tickUp{ color:var(--up); } .coin .px b.tickDown{ color:var(--down); }
+  .coin .px span{ display:block; font-size:10px; }
+  .coin .pnl{ font-family:var(--mono); font-size:11px; margin-top:2px; }
+  .coin .pos{
+    margin-top:8px; padding-top:8px; border-top:1px solid var(--border);
+    font-family:var(--mono); font-size:10.5px; color:var(--text-secondary); line-height:1.6;
+  }
+  .coin .pos .dir{ font-weight:700; }
+  .coin .pos.long .dir{ color:var(--up); }
+  .coin .pos.short .dir{ color:var(--down); }
+  .coin .noPos{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); font-size:10.5px; color:var(--text-tertiary); }
+  .coin .proximity{ margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+  .coin .proximityTrack{ height:5px; border-radius:3px; background:var(--panel2); overflow:hidden; }
+  .coin .proximityFill{ height:100%; background:var(--bot); border-radius:3px; }
+  .coin .proximityLabel{ margin-top:4px; font-family:var(--mono); font-size:9.5px; color:var(--text-tertiary); }
+
+  h2{ font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-tertiary); margin:20px 0 8px; }
+
+  .trade{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 12px; border-bottom:1px solid var(--border); font-size:12px;
+  }
+  .trade:last-child{ border-bottom:0; }
+  .trade .sym{ font-weight:700; width:64px; flex:0 0 auto; }
+  .trade .reason{ color:var(--text-secondary); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .trade .pnl{ font-family:var(--mono); font-weight:600; flex:0 0 auto; }
+  .cpos{ padding:10px 12px; border-bottom:1px solid var(--border); font-size:12px; }
+  .cpos:last-child{ border-bottom:0; }
+  .cpos .top{ display:flex; align-items:center; gap:8px; }
+  .cpos .top .sym{ font-weight:700; }
+  .cpos .top .dir{ font-size:10px; font-weight:700; letter-spacing:0.06em; padding:1px 6px; border-radius:6px; border:1px solid currentColor; }
+  .cpos .top .pnl{ margin-left:auto; font-family:var(--mono); font-weight:700; font-size:13px; }
+  .cpos .when, .cpos .exits{ color:var(--text-secondary); font-size:11px; margin-top:3px; line-height:1.5; }
+  .cpos .lv{ display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; font-family:var(--mono); font-size:11px; color:var(--text-secondary); }
+  .cpos .lv b{ color:var(--text-primary); font-weight:600; }
+  .cpos .lv .hit{ color:var(--up); }
+  .cpos .lv .sl{ color:var(--down); }
+  .tradesCard{ background:var(--panel); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .empty{ padding:16px 12px; color:var(--text-tertiary); font-size:12px; text-align:center; }
+
+  .statCard{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .statGrid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 10px; }
+  @media (min-width:480px){ .statGrid{ grid-template-columns:repeat(4, 1fr); } }
+  .statGrid .stat .k{ font-size:9.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-tertiary); }
+  .statGrid .stat .v{ font-family:var(--mono); font-size:16px; font-weight:700; margin-top:3px; }
+  .statGrid .stat .v2{ font-family:var(--mono); font-size:10px; color:var(--text-tertiary); margin-top:1px; }
+
+  .chartWrap{ margin-top:14px; padding-top:14px; border-top:1px solid var(--border); position:relative; }
+  .chartWrap .chartLabel{ font-size:9.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:6px; }
+  .chartWrap svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .chartTip{
+    position:absolute; pointer-events:none; opacity:0; transition:opacity .1s ease;
+    background:var(--panel2); border:1px solid var(--border); border-radius:7px;
+    padding:5px 8px; font-family:var(--mono); font-size:10px; white-space:nowrap;
+    transform:translate(-50%, -100%); top:0; left:0;
+  }
+  .chartTip .t1{ color:var(--text-tertiary); }
+  .chartTip .t2{ font-weight:700; margin-top:1px; }
+
+  .posGrid{ display:grid; grid-template-columns:1fr; gap:10px; }
+  @media (min-width:560px){ .posGrid{ grid-template-columns:repeat(2, 1fr); } }
+  .posCard{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  /* open position in profit / in loss (live P&L) */
+  .posCard.pnlUp{ box-shadow:0 0 0 2px var(--up); }
+  .posCard.pnlDown{ box-shadow:0 0 0 2px var(--down); }
+  .posCard .posHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .posCard .posSymWrap{ display:flex; align-items:center; gap:7px; }
+  .posCard .posSym{ font-weight:700; font-size:14px; }
+  .posBadge{
+    font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:0.07em;
+    padding:2px 7px; border-radius:5px;
+  }
+  .posBadge.long{ color:var(--up); background:rgba(53,255,176,0.12); }
+  .posBadge.short{ color:var(--down); background:rgba(255,77,106,0.12); }
+  .posCard .posAge{ font-family:var(--mono); font-size:10px; color:var(--text-tertiary); }
+  .posCard .markRow{ margin-top:11px; display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; }
+  .posCard .markPrice{ font-family:var(--mono); font-size:19px; font-weight:700; }
+  .posCard .markPnl{ font-family:var(--mono); font-size:12px; font-weight:600; }
+  .posCard .entryNote{ font-family:var(--mono); font-size:10px; color:var(--text-tertiary); margin-top:3px; }
+  .posStats{
+    margin-top:11px; padding-top:11px; border-top:1px solid var(--border);
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:9px 6px;
+  }
+  .posStats .k{ font-size:9px; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-tertiary); }
+  .posStats .v{ font-family:var(--mono); font-size:11.5px; margin-top:2px; }
+  .posStats .stat.hit .v{ color:var(--bot); }
+  .posStats .tpTaken{ font-size:10.5px; font-weight:600; margin-top:1px; }
+  .posCard .posFoot{
+    margin-top:9px; padding-top:9px; border-top:1px solid var(--border);
+    font-family:var(--mono); font-size:10px; color:var(--text-tertiary); display:flex; justify-content:space-between; gap:8px;
+  }
+
+  .footer{ margin-top:18px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .footer .hint{ font-size:10.5px; color:var(--text-tertiary); }
+  #refreshBtn{
+    background:var(--panel2); border:1px solid var(--border); color:var(--text-secondary);
+    font-family:var(--mono); font-size:10.5px; padding:6px 10px; border-radius:8px; cursor:pointer;
+  }
+  #refreshBtn:active{ opacity:0.7; }
+
+  #alertsToggle{
+    background:var(--panel2); border:1px solid var(--border); color:var(--text-secondary);
+    font-family:var(--mono); font-size:10.5px; padding:6px 10px; border-radius:8px; cursor:pointer;
+    flex:0 0 auto;
+  }
+  .setGroup{ margin-bottom:12px; }
+  .setGroup:last-child{ margin-bottom:0; }
+  .setGroup .gt{ font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-tertiary); margin-bottom:4px; }
+  .setRow{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--border); font-size:12px; }
+  .setRow:last-child{ border-bottom:0; }
+  .setRow .k{ color:var(--text-secondary); flex:1; min-width:0; }
+  .setRow .v{ font-family:var(--mono); text-align:right; flex:0 1 auto; min-width:0; max-width:65%; overflow-wrap:anywhere; }
+  .setRow .v.changed{ color:var(--bot); }
+  .setRow .d{ display:block; font-size:9.5px; color:var(--text-tertiary); }
+  .setRow input[type=text], .setRow input[type=number], .setRow select{
+    width:110px; background:var(--panel2); border:1px solid var(--border); color:var(--text-primary);
+    font-family:var(--mono); font-size:16px; padding:5px 7px; border-radius:7px; text-align:right;
+  }
+  .setRow select{ text-align:left; }
+  .coinPick{ display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; max-width:220px; }
+  .coinPick label{ font-family:var(--mono); font-size:11px; display:flex; align-items:center; gap:3px; }
+  .setErr{ background:rgba(255,77,106,0.08); border:1px solid rgba(255,77,106,0.3); color:var(--down); border-radius:8px; padding:8px 10px; font-size:11px; line-height:1.5; margin-bottom:12px; }
+  .setBtns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .setBtns button, .setBtns a{
+    background:var(--panel2); border:1px solid var(--border); color:var(--text-secondary); text-decoration:none;
+    font-family:var(--mono); font-size:11px; padding:7px 11px; border-radius:8px; cursor:pointer;
+  }
+  .setBtns .primary{ color:var(--bot); border-color:rgba(185,139,255,0.45); }
+  .setNote{ font-size:10.5px; line-height:1.55; color:var(--text-tertiary); margin-top:10px; }
+  #settingsJson{ width:100%; min-height:150px; margin-top:10px; background:var(--panel2); border:1px solid var(--border); color:var(--text-primary); font-family:var(--mono); font-size:11px; border-radius:8px; padding:8px; box-sizing:border-box; }
+
+  #alertsToggle.on{ color:var(--bot); border-color:rgba(185,139,255,0.45); }
+  #alertsHint{ font-size:10.5px; line-height:1.5; color:var(--text-tertiary); margin:-6px 0 14px; }
+  #alertsHint:empty{ display:none; margin:0; }
+
+  .navLink{ font-family:var(--mono); font-size:10.5px; color:var(--bot); text-decoration:none; }
+  .rules{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
+  .rules .chip{
+    font-family:var(--mono); font-size:10.5px; padding:4px 9px; border-radius:7px;
+    background:var(--panel2); border:1px solid var(--border); color:var(--text-secondary);
+  }
+  .rules .chip b{ color:var(--text-primary); font-weight:700; }
+  .slotBar{ display:flex; gap:5px; margin-top:8px; }
+  .slotBar span{ width:26px; height:6px; border-radius:3px; background:var(--panel2); border:1px solid var(--border); }
+  .slotBar span.on{ background:var(--bot); border-color:var(--bot); }
+  .coinStats{ width:100%; border-collapse:collapse; font-family:var(--mono); font-size:11px; }
+  .coinStats th{ font-weight:500; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-tertiary); text-align:right; padding:0 4px 7px; }
+  .coinStats th:first-child, .coinStats td:first-child{ text-align:left; }
+  .coinStats td{ text-align:right; padding:7px 4px; border-top:1px solid var(--border); }
+  .coinStats td:first-child{ font-family:var(--sans); font-weight:700; }
+  .coin.inPos{ border-color:rgba(185,139,255,0.45); }
+
+  .banner.exchange{ background:rgba(255,200,87,0.08); border-color:rgba(255,200,87,0.3); }
+  .banner.exchange b{ color:var(--warn); }
+  /* never let one wide element make the whole page pan sideways on a phone */
+  html, body{ max-width:100%; overflow-x:hidden; }
+  @supports (overflow-x:clip){ html, body{ overflow-x:clip; } }
+  .banner.small{ margin:6px 0 10px; padding:3px 8px; border-radius:6px; font-size:9.5px; line-height:1.4; display:inline-block; }
+  .coin .why{ margin-top:5px; font-size:10px; line-height:1.45; color:var(--text-secondary); }
+  .coin .why b{ color:var(--warn); font-weight:600; }
+  .coin .adxTag{ font-size:10px; color:var(--text-tertiary); font-weight:400; letter-spacing:0; }
+  .coin .why.ok b{ color:var(--up); }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>InversBot · P&amp;L in coins</h1>
+  <div class="sub">Bybit demo · inverse perps (coin-margined) · ATLAS + GoldenRatio + CRUCIBLE</div>
+</div>
+
+<div class="banner exchange small"><b>Bybit demo</b> · demo funds, not real money · every coin trades its own balance, P&amp;L is paid in that coin<span id="priceSourceNote"></span></div>
+
+<div style="display:flex; align-items:center; gap:8px; margin:-6px 0 6px;">
+  <button type="button" id="alertsToggle">Alerts off</button>
+  <span style="font-size:10.5px; color:var(--text-tertiary);">Notify when the bot takes a new entry</span>
+</div>
+<div id="alertsHint"></div>
+
+<div class="rules" id="rules"></div>
+
+<div class="totalCard">
+  <div>
+    <div class="label">All coins, at today's prices</div>
+    <div class="value" id="totalValue">—</div>
+    <div class="pnl flat" id="totalPnl">—</div>
+    <div class="breakdown" id="totalBreakdown"></div>
+    <div class="slotBar" id="slotBar"></div>
+  </div>
+  <div style="text-align:right">
+    <div class="label">If just held</div>
+    <div class="value" id="startedValue" style="font-size:15px; color:var(--text-secondary)">—</div>
+  </div>
+</div>
+
+<h2>Open positions <span id="liveDot" style="color:var(--up); letter-spacing:0.05em; margin-left:6px;"></span></h2>
+<div id="openPositions"><div class="tradesCard"><div class="empty">Loading…</div></div></div>
+
+<h2>Signals</h2>
+<div class="grid" id="coinGrid"></div>
+
+<h2>Performance</h2>
+<div class="statCard" id="perfCard"><div class="empty">Loading…</div></div>
+
+<h2>Coins</h2>
+<div class="statCard" id="coinStatsCard"><div class="empty">Loading…</div></div>
+
+<h2>Closed positions</h2>
+<div class="tradesCard" id="tradeLog"><div class="empty">Loading…</div></div>
+
+<h2>Settings</h2>
+<div class="statCard" id="settingsCard"><div class="empty">Loading…</div></div>
+
+<div class="footer">
+  <div class="hint" id="lastUpdated">—</div>
+  <button type="button" id="refreshBtn">Refresh</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SYMBOLS = ['BTC', 'ETH', 'XRP', 'SOL', 'ADA', 'DOGE', 'DOT', 'MNT', 'LTC', 'LINK', 'NEAR', 'SUI', 'BCH', 'HYPE', 'AAVE', 'AVAX', 'XLM', 'UNI']
+    .map(function (c) { return { id: c + 'USD', coin: c, label: c }; });
+  var SCORE_THRESHOLD = 65; // fallback for config ENTRY_MIN_SCORE — the |score| a new trade needs
+  var ENTRY_TF = '240';     // matches config.js ENTRY_TF — how flipEntries.json keys are built ("SYMBOL:240")
+  // Bybit demo account state, pushed to GitHub by scripts/exchange-run.sh
+  // from the Mac that runs the bot.
+  var EXCHANGE = 'Bybit demo';
+  // GitHub Pages reads the state the Mac pushes; a local preview reads ./state/demo/.
+  var RAW_BASE = /github\.io$/.test(location.hostname)
+    ? 'https://raw.githubusercontent.com/alicetin1905-ux/inversBot/main/state/demo/'
+    : 'state/demo/';
+
+  var els = {
+    totalValue: document.getElementById('totalValue'),
+    totalPnl: document.getElementById('totalPnl'),
+    totalBreakdown: document.getElementById('totalBreakdown'),
+    rules: document.getElementById('rules'),
+    slotBar: document.getElementById('slotBar'),
+    startedValue: document.getElementById('startedValue'),
+    coinGrid: document.getElementById('coinGrid'),
+    openPositions: document.getElementById('openPositions'),
+    tradeLog: document.getElementById('tradeLog'),
+    perfCard: document.getElementById('perfCard'),
+    coinStatsCard: document.getElementById('coinStatsCard'),
+    lastUpdated: document.getElementById('lastUpdated'),
+    refreshBtn: document.getElementById('refreshBtn'),
+    alertsToggle: document.getElementById('alertsToggle'),
+    alertsHint: document.getElementById('alertsHint'),
+    settingsCard: document.getElementById('settingsCard'),
+  };
+
+  function fmtMoney(x) {
+    var n = Math.round(x * 100) / 100;
+    return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtSigned(x) {
+    var n = Math.round(x * 100) / 100;
+    return (n >= 0 ? '+' : '-') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function pnlClass(x) { return x > 0.005 ? 'up' : x < -0.005 ? 'down' : 'flat'; }
+  // Coin amounts (inverse P&L, margin, balances): enough decimals to matter.
+  function coinNum(x) {
+    var a = Math.abs(x);
+    if (!a) return '0';
+    var s = (+a).toPrecision(a >= 1 ? Math.max(4, Math.floor(Math.log10(a)) + 3) : 4);
+    if (s.indexOf('e') >= 0) s = (+s).toFixed(10);
+    return s.indexOf('.') >= 0 ? s.replace(/\.?0+$/, '') : s;
+  }
+  function fmtCoin(x, coin) { return (x < 0 ? '-' : '') + coinNum(x) + (coin ? ' ' + coin : ''); }
+  function fmtCoinSigned(x, coin) { return (x < 0 ? '-' : '+') + coinNum(x) + (coin ? ' ' + coin : ''); }
+  function coinOf(sym) { return String(sym).replace(/USD$/, ''); }
+  // coin P&L class: compare its USD worth, so 0.00001 BTC isn't "flat"
+  function coinClass(x, sym) { var p = priceOf(sym); return pnlClass(p ? x * p : x); }
+  // inverse: Q contracts (USD) from E to X pays Q x (1/E - 1/X) coins, x bias
+  function invPnl(bias, qty, entry, exit) { return bias * qty * (1 / entry - 1 / exit); }
+  var lastPrices = {}; // symbol -> mark price (live, else the bot's last run)
+  function priceOf(sym) { return lastMarkPrices[sym] || lastPrices[sym] || null; }
+  function fmtPrice(x) {
+    if (x == null) return '—';
+    var abs = Math.abs(x);
+    var dp = abs >= 1000 ? 1 : abs >= 100 ? 2 : abs >= 1 ? 3 : 5;
+    return (+x).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  }
+  function timeAgo(ts) {
+    if (!ts) return '—';
+    var s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s / 60) + 'm ago';
+    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    return Math.floor(s / 86400) + 'd ago';
+  }
+
+  async function fetchJson(name) {
+    var res = await fetch(RAW_BASE + name + '.json?_=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error(name + ' -> HTTP ' + res.status);
+    return res.json();
+  }
+
+  // Live price + 24h change for a coin tile (from the Bybit ticker stream).
+  var livePx = {}; // symbol -> { last, prev, chg }
+  function pxHtml(sym) {
+    var p = livePx[sym];
+    if (!p || p.last == null) return '';
+    var cls = p.prev == null || p.last === p.prev ? '' : p.last > p.prev ? 'tickUp' : 'tickDown';
+    return '<b class="' + cls + '">' + fmtPrice(p.last) + '</b>' +
+      (p.chg == null ? '' : '<span class="' + pnlClass(p.chg) + '">' + (p.chg > 0 ? '+' : '') + p.chg.toFixed(2) + '%</span>');
+  }
+  // Signal price: where the score flipped into its current long/short
+  // (flipEntries.json). The bot only enters while price is within
+  // MAX_CHASE_ATR x ATR of it.
+  var sigData = { flips: {}, scores: {}, chase: 1 };
+  function sigHtml(sym) {
+    var f = sigData.flips[sym + ':' + ENTRY_TF], sc = sigData.scores[sym];
+    if (!f || !sc || f.bias !== sc.bias) return '';
+    var p = livePx[sym], now = p && p.last;
+    var dir = f.bias === 1 ? 'long' : 'short';
+    var html = 'signal ' + dir + ' @ ' + fmtPrice(f.price);
+    if (now) {
+      var pct = (now / f.price - 1) * 100;
+      html += ' · now ' + (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
+      if (sc.atr) {
+        var ok = Math.abs(now - f.price) <= sigData.chase * sc.atr;
+        html += ' · <b class="' + (ok ? 'up' : 'down') + '">' + (ok ? 'in entry range' : 'too far') + '</b>';
+      }
+    }
+    return html;
+  }
+  function paintPrices() {
+    var els2 = document.querySelectorAll('[data-px]');
+    for (var i = 0; i < els2.length; i++) els2[i].innerHTML = pxHtml(els2[i].getAttribute('data-px'));
+    var els3 = document.querySelectorAll('[data-sig]');
+    for (var j = 0; j < els3.length; j++) els3[j].innerHTML = sigHtml(els3[j].getAttribute('data-sig'));
+  }
+
+  // Green ring at +entry score or stronger (long), red at -entry score or stronger (short).
+  function ringClass(sc, sym, account) {
+    if (!sc) return '';
+    var byCoin = account && account.settings && account.settings.ENTRY_MIN_SCORE_BY_SYMBOL;
+    var need = (byCoin && byCoin[sym]) || (account && account.settings && account.settings.ENTRY_MIN_SCORE) || SCORE_THRESHOLD;
+    return sc.score >= need ? ' ringLong' : sc.score <= -need ? ' ringShort' : '';
+  }
+
+  // One card per coin: its live score and how close it is to an entry, or
+  // the position it holds. There are no per-coin balances in this account.
+  function renderCoins(positions, scores, markPrices, account) {
+    els.coinGrid.innerHTML = SYMBOLS.map(function (s) {
+      var pos = positions[s.id];
+      var sc = scores[s.id];
+      var extraHtml;
+      if (pos) {
+        var dir = pos.bias === 1 ? 'long' : 'short';
+        var mark = markPrices[s.id];
+        var upnl = mark != null ? invPnl(pos.bias, pos.qtyRemaining, pos.entry, mark) : null;
+        extraHtml =
+          '<div class="pnl ' + (upnl == null ? 'flat' : coinClass(upnl, s.id)) + '">' + (upnl == null ? 'mark unavailable' : fmtCoinSigned(upnl, s.coin) + ' open') + '</div>' +
+          '<div class="pos ' + dir + '">' +
+            '<span class="dir">' + dir.toUpperCase() + '</span> @ ' + fmtPrice(pos.entry) + '<br>' +
+            'SL ' + fmtPrice(pos.stop) + ' · T1 ' + fmtPrice(pos.t1) + (pos.filled && pos.filled.t1 ? ' ✓' : '') +
+            ' · T2 ' + fmtPrice(pos.t2) + (pos.filled && pos.filled.t2 ? ' ✓' : '') +
+            ' · T3 ' + fmtPrice(pos.t3) +
+          '</div>';
+      } else if (sc && account && account.settings && account.settings.SYMBOLS && account.settings.SYMBOLS.indexOf(s.id) < 0) {
+        // scored but not traded (BTC off the list still drives the BTC filter)
+        extraHtml = '<div class="pnl flat">not traded</div><div class="noPos">' +
+          (s.id === 'BTCUSD' ? 'BTC filter: alts ' + (sc.bias === 1 ? 'can go long, no shorts' : sc.bias === -1 ? 'can go short, no longs' : 'free both ways') : 'off the coin list') + '</div>';
+      } else if (sc) {
+        var byCoin = account && account.settings && account.settings.ENTRY_MIN_SCORE_BY_SYMBOL;
+        var thresh = (byCoin && byCoin[s.id]) || (account && account.settings && account.settings.ENTRY_MIN_SCORE) || SCORE_THRESHOLD;
+        var pct = Math.max(0, Math.min(100, Math.round((Math.abs(sc.score) / thresh) * 100)));
+        var dirWord = sc.score > 0 ? 'long' : sc.score < 0 ? 'short' : '—';
+        extraHtml =
+          '<div class="pnl flat">no position</div>' +
+          '<div class="proximity">' +
+            '<div class="proximityTrack"><div class="proximityFill" style="width:' + pct + '%"></div></div>' +
+            '<div class="proximityLabel">' + (sc.wait === 'weak' ? pct + '% to entry (needs ' + thresh + ')'
+              : sc.wait === 'used' ? 'already traded this signal · waits for a reset'
+              : sc.wait === 'fib' ? 'score ready · waiting on Fibonacci check'
+              : sc.wait === 'chase' ? 'score ready · price ran too far from the entry'
+              : sc.wait === 'adx' ? 'score ready · trend overstretched (ADX ≥ max)'
+              : sc.wait === 'stale' ? 'score ready · enters only right after a 4H close'
+              : sc.wait === 'btc' ? 'score ready · BTC points the other way'
+              : sc.wait === 'limit' ? 'score ready · portfolio limit'
+              : sc.wait === 'taken' ? 'score ready · order placed'
+              : pct + '% to entry') + ' · ' + dirWord + '</div>' +
+          '</div>' +
+          (Math.abs(sc.score) >= thresh ? whyHtml(sc, account) : '') +
+          '<div class="sigLine" data-sig="' + s.id + '">' + sigHtml(s.id) + '</div>';
+      } else {
+        extraHtml = '<div class="noPos">no score yet — waits for the next hourly run</div>';
+      }
+      var scoreTxt = sc ? (sc.score > 0 ? '+' : '') + sc.score : '—';
+      return (
+        '<div class="coin' + (pos ? ' inPos' : '') + (account && account.settings && account.settings.SYMBOLS && account.settings.SYMBOLS.indexOf(s.id) < 0 ? '' : ringClass(sc, s.id, account)) + '">' +
+          '<div class="px" data-px="' + s.id + '">' + pxHtml(s.id) + '</div>' +
+          '<div class="sym">' + s.label + '</div>' +
+          '<div class="bal">score ' + scoreTxt + (sc && sc.adx != null ? ' <span class="adxTag">ADX ' + Math.round(sc.adx) + '</span>' : '') + '</div>' +
+          extraHtml +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  // Plain-language reason why a coin whose score reached the entry level has no
+  // trade: the bot's own hold reason (sc.why) plus what the rule means. Outside
+  // the entry window the reason from the check at the 4H close is shown.
+  var WHY = {
+    used: 'This signal was already traded. A new trade needs the score to fall back between −25 and +25 (or flip) first, so one move is never traded twice.',
+    fib: 'A fresh strong move the other way (Fibonacci check) has not been won back yet — entering now would trade into it.',
+    chase: 'Price already ran away from where the signal started. Entering this late gives a worse entry and stop (backtest: more losers).',
+    adx: 'The 4H trend is overstretched (ADX at or above the max). Entries this late in a trend were the weakest group in the backtest.',
+    btc: 'BTC\'s own signal points the other way. The bot takes no alt trades against BTC (BTCUSD itself is exempt).',
+    limit: 'All entry rules passed, but a limit stopped it (slots, trades per direction, trades per candle, not enough of the coin in the wallet for margin, or the daily loss limit).',
+    taken: 'All rules passed — the bot placed the trade.',
+  };
+  function hm(t) { return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); }
+  function nextClose() { var step = 4 * 3600000; return Math.floor(Date.now() / step) * step + step; } // 4H closes: 00/04/08/12/16/20 UTC
+  function whyHtml(sc, account) {
+    var mins = account && account.settings && account.settings.ENTRY_FRESH_MIN;
+    var c = sc.wait === 'stale' ? sc.check : { code: sc.wait, why: sc.why };
+    var parts = [];
+    if (sc.wait === 'stale') {
+      parts.push('<b>Waits for the next 4H close (' + hm(nextClose()) + ').</b> New trades only in the first ' + (mins || 60) + ' min after a close.');
+      if (c && c.code) {
+        parts.push('Last check (' + hm(c.at) + '): ' +
+          (c.code === 'taken' ? 'traded.' : esc(c.why || '') + (WHY[c.code] ? ' — ' + WHY[c.code] : '')));
+      } else {
+        parts.push('The score reached the entry level after the last check.');
+      }
+    } else if (c.code && WHY[c.code]) {
+      parts.push('<b>' + esc(c.why || '') + '</b>');
+      parts.push(WHY[c.code]);
+    } else {
+      return '';
+    }
+    return '<div class="why' + (c && c.code === 'taken' ? ' ok' : '') + '">' + parts.join(' ') + '</div>';
+  }
+
+  function renderRules(account, openCount) {
+    var max = account.maxOpenPositions || 4;
+    var tf = account.entryTf === '240' ? '4H' : account.entryTf === '60' ? '1H' : account.entryTf;
+    els.rules.innerHTML =
+      (tf ? '<span class="chip">Signals <b>' + tf + '</b></span>' : '') +
+      '<span class="chip">Start <b>' + fmtMoney(account.startUsdPerCoin || 200).replace('.00', '') + '</b> per coin, then counted in coins</span>' +
+      (account.riskPct != null ? '<span class="chip">Risk <b>' + account.riskPct + '%</b> of that coin / trade</span>' : '') +
+      (account.marginPct != null ? '<span class="chip">Max margin <b>' + account.marginPct + '%</b> of that coin</span>' : '') +
+      (account.targetsR ? '<span class="chip">Targets <b>' + account.targetsR.join(' / ') + 'R</b></span>' : '') +
+      '<span class="chip">Leverage <b>' + (account.leverage != null ? account.leverage : '—') + 'x</b></span>' +
+      '<span class="chip">Max <b>' + max + '</b> open positions</span>';
+    var bars = '';
+    for (var i = 0; i < max; i++) bars += '<span' + (i < openCount ? ' class="on"' : '') + '></span>';
+    els.slotBar.innerHTML = bars;
+  }
+
+
+  /* ---------------- settings (control/settings.json) ---------------- */
+  // Mirrors src/settings.js FIELDS: same keys and limits. The bot re-checks
+  // everything, so this is only for a friendlier form.
+  var SETTINGS_EDIT_URL = 'https://github.com/alicetin1905-ux/inversBot/edit/main/control/settings.json';
+  var SETTING_FIELDS = [
+    { g: 'Money', k: 'RISK_PCT', label: 'Loss at stop per trade (% of that coin\'s balance)', t: 'num', min: 0.1, max: 20 },
+    { g: 'Money', k: 'MARGIN_PCT', label: 'Max margin per trade (% of that coin\'s balance)', t: 'num', min: 1, max: 100 },
+    { g: 'Money', k: 'START_USD_PER_COIN', label: 'Start balance per coin ($ worth, new coins / after a reset)', t: 'num', min: 10, max: 100000 },
+    { g: 'Money', k: 'LEVERAGE', label: 'Leverage (x)', t: 'num', min: 1, max: 25, int: true },
+    { g: 'Money', k: 'MAX_OPEN_POSITIONS', label: 'Max open positions', t: 'num', min: 1, max: 8, int: true },
+    { g: 'Money', k: 'MAX_NEW_PER_CANDLE', label: 'Max new trades per 4H candle', t: 'num', min: 1, max: 8, int: true, nullable: true },
+    { g: 'Money', k: 'MAX_SAME_DIRECTION', label: 'Max in one direction', t: 'num', min: 1, max: 8, int: true, nullable: true },
+    { g: 'Money', k: 'DAILY_LOSS_LIMIT_PCT', label: 'Daily loss limit (% of all coins, in $)', t: 'num', min: 1, max: 100 },
+    { g: 'Take profit / stop loss', k: 'TARGETS_R', label: 'T1 / T2 / T3 (R)', t: 'list3' },
+    { g: 'Take profit / stop loss', k: 'TARGET_SPLIT', label: 'Share closed at T1 / T2 / T3', t: 'list3' },
+    { g: 'Take profit / stop loss', k: 'STOP_ATR', label: 'Stop distance (x ATR)', t: 'num', min: 0.5, max: 5 },
+    { g: 'Strategy', k: 'LIMIT_ENTRY_ATR', label: 'Pullback entry: limit x ATR better (empty = market)', t: 'num', min: 0, max: 2, nullable: true },
+    { g: 'Strategy', k: 'LIMIT_ENTRY_HOURS', label: 'Pullback entry: cancel after (hours)', t: 'num', min: 1, max: 24 },
+    { g: 'Take profit / stop loss', k: 'BREAKEVEN_BUFFER_PCT', label: 'Breakeven stop: % past entry (covers fees)', t: 'num', min: 0, max: 1 },
+    { g: 'Take profit / stop loss', k: 'BREAKEVEN_AFTER', label: 'Stop to entry after', t: 'enum', opts: [['t1', 'T1'], ['t2', 'T2'], ['off', 'never']] },
+    { g: 'Take profit / stop loss', k: 'LOCK_T1_AFTER_T2', label: 'Stop to T1 after T2', t: 'bool' },
+    { g: 'Take profit / stop loss', k: 'FLIP_EXIT', label: 'Close on score flip', t: 'bool' },
+    { g: 'Strategy', k: 'ENTRY_TF', label: 'Signal timeframe', t: 'enum', opts: [['240', '4H'], ['60', '1H']] },
+    { g: 'Strategy', k: 'ENTRY_MIN_SCORE', label: 'Min score to enter', t: 'num', min: 25, max: 100, int: true },
+    { g: 'Strategy', k: 'MARKET_DATA', label: 'Price data for the score (the coin\'s USDT perp)', t: 'enum', opts: [['bybit', 'Bybit (OKX fallback)'], ['okx', 'OKX']] },
+    { g: 'Strategy', k: 'USE_FIB', label: 'Fibonacci check', t: 'bool' },
+    { g: 'Strategy', k: 'BTC_FILTER', label: 'BTC filter (no alt trades against BTC)', t: 'bool' },
+    { g: 'Strategy', k: 'MAX_CHASE_ATR', label: 'Max chase (x ATR)', t: 'num', min: 0.1, max: 5 },
+    { g: 'Strategy', k: 'ADX_MAX', label: 'Max 4H ADX for a new entry (empty = off)', t: 'num', min: 10, max: 100, nullable: true },
+    { g: 'Strategy', k: 'ENTRY_FRESH_MIN', label: 'Enter within (min of close)', t: 'num', min: 5, max: 240, int: true, nullable: true },
+    { g: 'Strategy', k: 'SYMBOLS', label: 'Coins', t: 'coins' },
+    { g: 'Alerts', k: 'STATUS_EVERY_H', label: 'Status push every (h)', t: 'num', min: 1, max: 24, int: true },
+  ];
+  var settingsState = { editing: false, account: null };
+
+  function fmtSetting(f, v) {
+    if (v == null) return f.k === 'ENTRY_FRESH_MIN' ? 'any time' : f.k === 'LIMIT_ENTRY_ATR' ? 'market entry' : f.k === 'ADX_MAX' ? 'off' : 'no limit';
+    if (f.t === 'bool') return v ? 'on' : 'off';
+    if (f.t === 'enum') { var o = f.opts.filter(function (x) { return x[0] === v; })[0]; return o ? o[1] : String(v); }
+    if (f.k === 'TARGETS_R') return v.join(' / ') + 'R';
+    if (f.k === 'TARGET_SPLIT') return v.map(function (x) { return Math.round(x * 100) + '%'; }).join(' / ');
+    if (f.t === 'coins') return v.length === SYMBOLS.length ? 'all ' + v.length : v.map(coinOf).join(', ');
+    if (f.k === 'START_USD_PER_COIN') return '$' + v;
+    if (f.k === 'RISK_PCT' || f.k === 'MARGIN_PCT' || f.k === 'DAILY_LOSS_LIMIT_PCT') return v + '%';
+    if (f.k === 'LEVERAGE') return v + 'x';
+    if (f.k === 'STOP_ATR' || f.k === 'MAX_CHASE_ATR') return v + ' ATR';
+    return String(v);
+  }
+
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function renderSettings(account) {
+    settingsState.account = account;
+    if (settingsState.editing) return; // don't wipe a form that's being filled in
+    var cur = account.settings, defs = account.settingsDefaults || {};
+    if (!cur) { els.settingsCard.innerHTML = '<div class="empty">Shown after the bot\'s next run.</div>'; return; }
+    var html = '';
+    if (account.settingsErrors && account.settingsErrors.length) {
+      html += '<div class="setErr"><b>Ignored in settings.json:</b><br>' + account.settingsErrors.map(esc).join('<br>') + '</div>';
+    }
+    var group = null;
+    SETTING_FIELDS.forEach(function (f) {
+      if (f.g !== group) { html += (group ? '</div>' : '') + '<div class="setGroup"><div class="gt">' + f.g + '</div>'; group = f.g; }
+      var changed = JSON.stringify(cur[f.k]) !== JSON.stringify(defs[f.k]) && defs[f.k] !== undefined;
+      html += '<div class="setRow"><span class="k">' + f.label + '</span><span class="v' + (changed ? ' changed' : '') + '">' + esc(fmtSetting(f, cur[f.k])) +
+        (changed ? '<span class="d">default ' + esc(fmtSetting(f, defs[f.k])) + '</span>' : '') + '</span></div>';
+    });
+    html += '</div><div class="setBtns"><button type="button" class="primary" id="setEdit">Edit settings</button></div>' +
+      '<div class="setNote">Changes apply to new trades; open positions keep their stop and targets. Purple = changed from the default.</div>';
+    els.settingsCard.innerHTML = html;
+    document.getElementById('setEdit').onclick = function () { settingsState.editing = true; renderSettingsForm(cur); };
+  }
+
+  function renderSettingsForm(cur) {
+    var html = '', group = null;
+    SETTING_FIELDS.forEach(function (f) {
+      if (f.g !== group) { html += (group ? '</div>' : '') + '<div class="setGroup"><div class="gt">' + f.g + '</div>'; group = f.g; }
+      var v = cur[f.k], input;
+      if (f.t === 'num') {
+        input = '<input type="text" inputmode="decimal" id="set_' + f.k + '" value="' + (v == null ? '' : v) + '" placeholder="' + (f.nullable ? 'empty = off' : '') + '">';
+      } else if (f.t === 'list3') {
+        input = '<input type="text" inputmode="decimal" id="set_' + f.k + '" value="' + v.join(', ') + '">';
+      } else if (f.t === 'enum') {
+        input = '<select id="set_' + f.k + '">' + f.opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+      } else if (f.t === 'bool') {
+        input = '<select id="set_' + f.k + '"><option value="true"' + (v ? ' selected' : '') + '>on</option><option value="false"' + (!v ? ' selected' : '') + '>off</option></select>';
+      } else {
+        input = '<div class="coinPick">' + SYMBOLS.map(function (s) {
+          return '<label><input type="checkbox" data-coin="' + s.id + '"' + (v.indexOf(s.id) >= 0 ? ' checked' : '') + '>' + s.label + '</label>';
+        }).join('') + '</div>';
+      }
+      html += '<div class="setRow"><span class="k">' + f.label + (f.nullable ? '<span class="d">leave empty for ' + esc(fmtSetting(f, null)) + '</span>' : '') + '</span>' + input + '</div>';
+    });
+    html += '</div><div id="setFormErr"></div>' +
+      '<div class="setBtns"><button type="button" class="primary" id="setSave">Save</button><button type="button" id="setDefaults">Defaults</button><button type="button" id="setCancel">Cancel</button></div>' +
+      '<div id="setOut"></div>';
+    els.settingsCard.innerHTML = html;
+    document.getElementById('setCancel').onclick = function () { settingsState.editing = false; renderSettings(settingsState.account); };
+    document.getElementById('setDefaults').onclick = function () { renderSettingsForm(settingsState.account.settingsDefaults || cur); };
+    document.getElementById('setSave').onclick = saveSettings;
+  }
+
+  function readSettingsForm() {
+    var out = {}, errs = [];
+    SETTING_FIELDS.forEach(function (f) {
+      if (f.t === 'coins') {
+        var picked = [];
+        els.settingsCard.querySelectorAll('input[data-coin]').forEach(function (c) { if (c.checked) picked.push(c.getAttribute('data-coin')); });
+        if (!picked.length) errs.push('Coins: pick at least one');
+        out[f.k] = picked; return;
+      }
+      var el = document.getElementById('set_' + f.k), raw = el.value.trim();
+      if (f.t === 'enum') { out[f.k] = raw; return; }
+      if (f.t === 'bool') { out[f.k] = raw === 'true'; return; }
+      if (f.t === 'list3') {
+        var parts = raw.split(/[\s,\/]+/).filter(Boolean).map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) { errs.push(f.label + ': enter 3 numbers'); return; }
+        if (f.k === 'TARGETS_R' && !(parts[0] < parts[1] && parts[1] < parts[2])) errs.push(f.label + ': must increase');
+        if (f.k === 'TARGET_SPLIT') {
+          if (parts.some(function (x) { return x > 1; })) parts = parts.map(function (x) { return x / 100; }); // 40, 35, 25 -> 0.4 ...
+          if (Math.abs(parts[0] + parts[1] + parts[2] - 1) > 0.001) errs.push(f.label + ': must add up to 100%');
+        }
+        out[f.k] = parts; return;
+      }
+      if (raw === '' && f.nullable) { out[f.k] = null; return; }
+      var n = Number(raw.replace(',', '.'));
+      if (raw === '' || isNaN(n)) { errs.push(f.label + ': enter a number'); return; }
+      if (f.int && Math.round(n) !== n) errs.push(f.label + ': whole number');
+      if (n < f.min || n > f.max) errs.push(f.label + ': ' + f.min + '–' + f.max);
+      out[f.k] = n;
+    });
+    return { out: out, errs: errs };
+  }
+
+  function saveSettings() {
+    var r = readSettingsForm();
+    var errBox = document.getElementById('setFormErr');
+    if (r.errs.length) { errBox.innerHTML = '<div class="setErr">' + r.errs.map(esc).join('<br>') + '</div>'; return; }
+    errBox.innerHTML = '';
+    var json = JSON.stringify(r.out, null, 2) + '\n';
+    var copied = false;
+    try { if (navigator.clipboard) { navigator.clipboard.writeText(json); copied = true; } } catch (e) {}
+    document.getElementById('setOut').innerHTML =
+      '<div class="setNote">' + (copied ? '<b>Copied.</b> ' : '') + 'Open the GitHub editor, select all, paste, then tap <b>Commit changes</b>. ' +
+      'The Mac picks it up within 5 minutes (shown here after that); new trades use it from the next hourly run.</div>' +
+      '<textarea id="settingsJson" readonly>' + esc(json) + '</textarea>' +
+      '<div class="setBtns"><a class="primary" href="' + SETTINGS_EDIT_URL + '" target="_blank" rel="noopener">Open GitHub editor</a><button type="button" id="setCopy">Copy again</button><button type="button" id="setDone">Done</button></div>';
+    document.getElementById('setCopy').onclick = function () {
+      var ta = document.getElementById('settingsJson');
+      try { navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+    };
+    document.getElementById('setDone').onclick = function () { settingsState.editing = false; renderSettings(settingsState.account); };
+  }
+
+  var OKX_BASE = 'https://www.okx.com';
+  var BYBIT_BASE = 'https://api.bybit.com';
+
+  // Mark prices of every inverse contract in one Bybit call (the same prices
+  // the demo account's P&L uses), plus the whole-market stats per coin:
+  // 24h volume (USD), 24h change, open interest (USD). OKX's coin-margined
+  // swaps (SOL-USD-SWAP) as a fallback for coins Bybit doesn't answer.
+  var marketStats = {};
+  async function bybitAll() {
+    var res = await fetch(BYBIT_BASE + '/v5/market/tickers?category=inverse', { cache: 'no-store' });
+    var d = await res.json();
+    if (d.retCode !== 0 || !d.result || !d.result.list) throw new Error('no Bybit prices');
+    var out = {};
+    d.result.list.forEach(function (t) {
+      if (!(+t.markPrice > 0)) return;
+      out[t.symbol] = +t.markPrice;
+      // inverse: volume24h and openInterest are in USD (contracts of $1)
+      marketStats[t.symbol] = { vol24: +t.volume24h, chg24: +t.price24hPcnt * 100, oi: +t.openInterest, src: 'Bybit' };
+      var px = livePx[t.symbol] || (livePx[t.symbol] = {});
+      if (px.last == null && +t.lastPrice > 0) px.last = +t.lastPrice;
+      if (px.chg == null && t.price24hPcnt != null) px.chg = +t.price24hPcnt * 100;
+    });
+    return out;
+  }
+  async function okxMark(symbol) {
+    var res = await fetch(OKX_BASE + '/api/v5/public/mark-price?instType=SWAP&instId=' + coinOf(symbol) + '-USD-SWAP', { cache: 'no-store' });
+    var d = await res.json();
+    if (!(d.code === '0' && d.data && d.data[0])) throw new Error('no OKX price');
+    return +d.data[0].markPx;
+  }
+  function fmtBig(x) {
+    if (!(x > 0)) return '—';
+    return x >= 1e9 ? '$' + (x / 1e9).toFixed(2) + 'B' : x >= 1e6 ? '$' + (x / 1e6).toFixed(1) + 'M' : '$' + Math.round(x / 1e3) + 'k';
+  }
+  async function fetchMarkPrices(symbols) {
+    var out = {};
+    var usedOkx = false;
+    try { out = await bybitAll(); } catch (e) { /* try OKX per coin */ }
+    await Promise.all(symbols.filter(function (s) { return out[s] == null; }).map(async function (symbol) {
+      try { out[symbol] = await okxMark(symbol); usedOkx = true; } catch (e) { /* bot's last price */ }
+    }));
+    var note = document.getElementById('priceSourceNote');
+    if (note) note.textContent = usedOkx ? ' (Bybit unreachable from this browser right now — using OKX prices)' : '';
+    return out;
+  }
+
+  // Pullback limit entries still waiting to fill (LIMIT_ENTRY_ATR).
+  function pendingHtml(pending) {
+    var list = Object.keys(pending || {}).map(function (k) { return pending[k]; });
+    if (!list.length) return '';
+    return '<div class="tradesCard"><div class="empty" style="text-align:left">⏳ Waiting limit entries: ' + list.map(function (o) {
+      var until = new Date(o.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return '<b>' + coinOf(o.symbol) + '</b> ' + (o.bias === 1 ? 'long' : 'short') + ' @ ' + fmtPrice(o.price) + ' ($' + o.qty + ', until ' + until + ')';
+    }).join(' · ') + '</div></div>';
+  }
+
+  function renderOpenPositions(positions, markPrices, pending) {
+    var entries = SYMBOLS.map(function (s) { return positions[s.id] ? { s: s, pos: positions[s.id] } : null; }).filter(Boolean);
+    var waiting = pendingHtml(pending);
+    if (!entries.length) { els.openPositions.innerHTML = waiting + '<div class="tradesCard"><div class="empty">No open positions right now.</div></div>'; return; }
+
+    els.openPositions.innerHTML = waiting + '<div class="posGrid">' + entries.map(function (e) {
+      var pos = e.pos;
+      var dir = pos.bias === 1 ? 'long' : 'short';
+      var mark = markPrices[pos.symbol];
+
+      var markHtml, ring = '';
+      if (mark != null) {
+        var pnl = invPnl(pos.bias, pos.qtyRemaining, pos.entry, mark); // in the coin
+        ring = pnl > 0 ? ' pnlUp' : pnl < 0 ? ' pnlDown' : '';
+        var pnlPct = pos.margin ? (pnl / pos.margin) * 100 : 0;
+        var moveCls = pos.bias === 1 ? (mark >= pos.entry ? 'up' : 'down') : (mark <= pos.entry ? 'up' : 'down');
+        markHtml =
+          '<div class="markRow">' +
+            '<span class="markPrice">' + fmtPrice(mark) + '</span>' +
+            '<span class="markPnl ' + coinClass(pnl, pos.symbol) + '">' + fmtCoinSigned(pnl, e.s.coin) + ' (' + (pnlPct >= 0 ? '+' : '') + pnlPct.toFixed(1) + '%)</span>' +
+          '</div>' +
+          '<div class="entryNote">≈ ' + fmtSigned(pnl * mark) + ' at today\'s price</div>' +
+          '<div class="entryNote">entry ' + fmtPrice(pos.entry) + ' · <span class="' + moveCls + '">' + (mark >= pos.entry ? '+' : '') + (((mark - pos.entry) / pos.entry) * 100).toFixed(2) + '%</span> from entry</div>';
+      } else {
+        markHtml = '<div class="markRow"><span class="markPrice">' + fmtPrice(pos.entry) + '</span></div><div class="entryNote">mark price unavailable — showing entry</div>';
+      }
+
+      var stat = function (label, value, hit) {
+        return '<div class="stat' + (hit ? ' hit' : '') + '"><div class="k">' + label + '</div><div class="v">' + value + '</div></div>';
+      };
+      // coins already taken at each target: this position's booked fills (trades.json)
+      var taken = { t1: null, t2: null, t3: null }, takenSum = 0;
+      (live.trades || []).forEach(function (t) {
+        if (t.symbol !== pos.symbol || t.openedAt !== pos.openedAt) return;
+        var m = /^T([123]) hit/.exec(t.reason || '');
+        if (m) taken['t' + m[1]] = (taken['t' + m[1]] || 0) + t.pnl;
+        takenSum += t.pnl;
+      });
+      var tStat = function (k) {
+        var hit = pos.filled && pos.filled[k];
+        var extra = taken[k] != null ? '<div class="tpTaken ' + coinClass(taken[k], pos.symbol) + '">' + fmtCoinSigned(taken[k]) + '</div>'
+          : hit ? '<div class="tpTaken flat">booking…</div>' : '';
+        return stat(k.toUpperCase(), fmtPrice(pos[k]) + (hit ? ' ✓' : '') + extra, hit);
+      };
+
+      return (
+        '<div class="posCard' + ring + '">' +
+          '<div class="posHead">' +
+            '<div class="posSymWrap"><span class="posSym">' + e.s.label + '</span><span class="posBadge ' + dir + '">' + dir.toUpperCase() + '</span></div>' +
+            '<span class="posAge">' + timeAgo(pos.openedAt) + '</span>' +
+          '</div>' +
+          markHtml +
+          (takenSum ? '<div class="entryNote">taken so far <span class="' + coinClass(takenSum, pos.symbol) + '">' + fmtCoinSigned(takenSum, e.s.coin) + '</span></div>' : '') +
+          '<div class="posStats">' +
+            stat('Stop', fmtPrice(pos.stop)) +
+            tStat('t1') + tStat('t2') + tStat('t3') +
+            stat('Size', '$' + Math.round(pos.qtyRemaining).toLocaleString('en-US')) +
+            stat('Risk', fmtCoin(pos.riskAmt, e.s.coin)) +
+            stat('Margin', fmtCoin(pos.margin, e.s.coin)) +
+            // Whole market on the exchange (not this position): 24h volume, 24h change, open interest.
+            (function (m) {
+              if (!m) return stat('24h volume', '—') + stat('24h change', '—') + stat('Open interest', '—');
+              return stat('24h volume', fmtBig(m.vol24)) +
+                stat('24h change', '<span class="' + (m.chg24 >= 0 ? 'up' : 'down') + '">' + (m.chg24 >= 0 ? '+' : '') + m.chg24.toFixed(2) + '%</span>') +
+                stat('Open interest', m.oi ? fmtBig(m.oi) : '—');
+            })(marketStats[pos.symbol]) +
+          '</div>' +
+          '<div class="posFoot"><span>score ' + (pos.score > 0 ? '+' : '') + pos.score + (pos.funding ? ' · funding <span class="' + coinClass(pos.funding, pos.symbol) + '">' + fmtCoinSigned(pos.funding, e.s.coin) + '</span>' : '') + '</span><span>' + (pos.margin ? Math.round((pos.notional || pos.qtyTotal / pos.entry) / pos.margin) + 'x' : '') + '</span></div>' +
+        '</div>'
+      );
+    }).join('') + '</div>';
+  }
+  var lastMarkPrices = {};
+
+  // Closed positions: trades.json's per-fill records (T1/T2 partials + the
+  // final exit) grouped back into one card per position, with its plan
+  // (entry, SL, T1/T2/T3) and every exit. Positions Bybit closed whose P&L
+  // record hasn't arrived yet (closing.json) are listed as pending.
+  function renderTrades(trades, closing, levels, open) {
+    var groups = {};
+    trades.forEach(function (t) {
+      var key = t.symbol + ':' + t.openedAt;
+      var g = groups[key] || (groups[key] = { symbol: t.symbol, bias: t.bias, entry: t.entry, openedAt: t.openedAt, closedAt: 0, score: t.score, pnl: 0, pnlUsd: 0, fills: [], lv: null });
+      g.fills.push(t);
+      g.pnl += t.pnl;
+      g.pnlUsd += t.pnlUsd || 0;
+      if (t.closedAt > g.closedAt) g.closedAt = t.closedAt;
+      if (t.t1 != null) g.lv = { stop: t.stop, t1: t.t1, t2: t.t2, t3: t.t3 };
+    });
+    // a still-open position's banked partials (e.g. T1) belong to Open positions, not here
+    var isOpen = function (g) { var p = open && open[g.symbol]; return !!p && p.openedAt === g.openedAt; };
+    var list = Object.keys(groups).filter(function (k) { return !isOpen(groups[k]); }).map(function (k) {
+      var g = groups[k];
+      if (!g.lv && levels[k]) g.lv = levels[k];
+      return g;
+    });
+    Object.keys(closing || {}).forEach(function (key) {
+      var c = closing[key], sym = c.symbol || key; // a re-checked trade is keyed symbol:openedAt
+      if (groups[sym + ':' + c.openedAt]) return; // already booked
+      list.push({ symbol: sym, bias: c.bias, entry: c.entry, openedAt: c.openedAt, closedAt: c.closedDetectedAt, score: c.score, pnl: null, fills: [],
+        lv: c.t1 != null ? { stop: c.initialStop != null ? c.initialStop : c.stop, t1: c.t1, t2: c.t2, t3: c.t3 } : null, pending: true });
+    });
+    if (!list.length) { els.tradeLog.innerHTML = '<div class="empty">No closed trades yet.</div>'; return; }
+    // newest first by the date the trade was opened (the first date on each card), then by close
+    list.sort(function (a, b) { return (b.openedAt - a.openedAt) || (b.closedAt - a.closedAt); });
+    var when = function (ms) {
+      var d = new Date(ms);
+      return d.toLocaleDateString([], { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    };
+    var dur = function (ms) { var h = Math.round(ms / 3600000); return h >= 48 ? Math.round(h / 24) + 'd' : h + 'h'; };
+    els.tradeLog.innerHTML = list.slice(0, 30).map(function (g) {
+      var label = coinOf(g.symbol);
+      var reasons = g.fills.map(function (f) { return f.reason; }).join(' ');
+      var hit = { t1: /T1 hit/.test(reasons), t2: /T2 hit/.test(reasons), t3: /T3 hit/.test(reasons) };
+      var lv = g.lv;
+      var lvHtml = '<span>Entry <b>' + fmtPrice(g.entry) + '</b></span>' + (lv ?
+        '<span class="sl">SL ' + fmtPrice(lv.stop) + '</span>' +
+        ['t1', 't2', 't3'].map(function (k) { return '<span class="' + (hit[k] ? 'hit' : '') + '">' + k.toUpperCase() + ' ' + fmtPrice(lv[k]) + (hit[k] ? ' ✓' : '') + '</span>'; }).join('') : '');
+      var exits = g.pending ? 'Closed on Bybit — P&amp;L record not in yet'
+        : g.fills.slice().sort(function (a, b) { return a.closedAt - b.closedAt; }).map(function (f) {
+          return f.reason.split(',')[0] + ' @ ' + fmtPrice(f.exit) + ' (' + fmtCoinSigned(f.pnl, label) + ', ' + when(f.closedAt) + ')';
+        }).join(' · ');
+      return '<div class="cpos">' +
+        '<div class="top"><span class="sym">' + label + '</span>' +
+          '<span class="dir ' + (g.bias === 1 ? 'up' : 'down') + '">' + (g.bias === 1 ? 'LONG' : 'SHORT') + '</span>' +
+          (g.score != null ? '<span class="flat">score ' + g.score + '</span>' : '') +
+          '<span class="pnl ' + (g.pending ? 'flat' : pnlClass(g.pnlUsd)) + '">' + (g.pending ? 'pending' : fmtCoinSigned(g.pnl, label) + ' <span class="flat">≈ ' + fmtSigned(g.pnlUsd) + '</span>') + '</span></div>' +
+        '<div class="when">Opened ' + when(g.openedAt) + ' → closed ' + when(g.closedAt) + ' · ' + dur(g.closedAt - g.openedAt) + '</div>' +
+        '<div class="lv">' + lvHtml + '</div>' +
+        '<div class="exits">' + exits + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // Groups trades.json's per-fill records (T1/T2/T3 partials plus the
+  // terminal exit) back into one realized P&L per real position, keyed by
+  // symbol+openedAt — a position that scaled out across three fills is one
+  // win or one loss, not three.
+  function computePositionStats(trades) {
+    var groups = {};
+    trades.forEach(function (t) {
+      var key = t.symbol + ':' + t.openedAt;
+      // coins differ, so win/loss stats add up each fill's USD worth at its close
+      if (!groups[key]) groups[key] = { symbol: t.symbol, openedAt: t.openedAt, closedAt: t.closedAt, pnl: 0 };
+      groups[key].pnl += t.pnlUsd || 0;
+      if (t.closedAt > groups[key].closedAt) groups[key].closedAt = t.closedAt;
+    });
+    var positions = Object.keys(groups).map(function (k) { return groups[k]; });
+    var wins = positions.filter(function (p) { return p.pnl > 0.005; });
+    var losses = positions.filter(function (p) { return p.pnl < -0.005; });
+    var sum = function (arr) { return arr.reduce(function (s, p) { return s + p.pnl; }, 0); };
+    var extreme = function (better) {
+      return positions.reduce(function (a, p) { return (!a || better(p.pnl, a.pnl)) ? p : a; }, null);
+    };
+    return {
+      positions: positions, wins: wins, losses: losses,
+      totalPnl: sum(positions),
+      avgWin: wins.length ? sum(wins) / wins.length : 0,
+      avgLoss: losses.length ? sum(losses) / losses.length : 0,
+      best: extreme(function (a, b) { return a > b; }),
+      worst: extreme(function (a, b) { return a < b; }),
+    };
+  }
+
+  // Reconstructs equity-over-time from trades.json alone (no separate
+  // history file to maintain): sort every realized fill chronologically and
+  // walk a running total forward from the shared starting balance.
+  function buildEquitySeries(trades, startedTotal) {
+    var sorted = trades.slice().sort(function (a, b) { return a.closedAt - b.closedAt; });
+    var running = startedTotal;
+    var points = [{ t: sorted.length ? sorted[0].closedAt - 1 : Date.now(), equity: startedTotal }];
+    sorted.forEach(function (t) {
+      running += t.pnlUsd || 0;
+      points.push({ t: t.closedAt, equity: running });
+    });
+    return points;
+  }
+
+  // One row per coin: its own balance, in that coin — start, now (realized),
+  // change in coins and %, what that change is worth at today's price, and
+  // the coin's closed trades (T1/T2/T3 fills of one trade count once).
+  function renderCoinStats(trades, account, positions) {
+    var coins = (account && account.coins) || {};
+    var groups = {};
+    trades.forEach(function (t) {
+      var k = t.symbol + ':' + t.openedAt;
+      if (!groups[k]) groups[k] = { symbol: t.symbol, pnl: 0 };
+      groups[k].pnl += t.pnl;
+    });
+    var by = {};
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k];
+      var c = by[g.symbol] || (by[g.symbol] = { n: 0, wins: 0 });
+      c.n++;
+      if (g.pnl > 0) c.wins++;
+    });
+    var rows = SYMBOLS.filter(function (s) { return coins[s.coin]; }).map(function (s) {
+      var b = coins[s.coin], px = priceOf(s.id) || b.startPrice;
+      var pos = positions && positions[s.id];
+      var open = pos && priceOf(s.id) ? invPnl(pos.bias, pos.qtyRemaining, pos.entry, priceOf(s.id)) : 0;
+      var diff = b.balance - b.startingBalance;
+      return { s: s, b: b, diff: diff, pct: b.startingBalance ? (diff / b.startingBalance) * 100 : 0, usd: diff * px, open: open, openUsd: open * px, c: by[s.id] };
+    }).sort(function (a, b) { return (b.usd + b.openUsd) - (a.usd + a.openUsd); });
+    if (!rows.length) { els.coinStatsCard.innerHTML = '<div class="empty">Coin balances appear after the bot\'s first run.</div>'; return; }
+    var w = account.wallet || {};
+    els.coinStatsCard.innerHTML =
+      '<table class="coinStats"><tr><th>Coin</th><th>Balance</th><th>Since start</th><th>≈ $</th><th>Trades</th></tr>' +
+      rows.map(function (r) {
+        var wal = w[r.s.coin];
+        var low = wal && wal.equity < r.b.balance * 0.999;
+        return '<tr><td>' + r.s.label + '</td>' +
+          '<td>' + fmtCoin(r.b.balance) + '<div class="flat" style="font-size:10px">start ' + fmtCoin(r.b.startingBalance) + (low ? ' · <span class="down">wallet ' + fmtCoin(wal.equity) + '</span>' : '') + '</div></td>' +
+          '<td class="' + coinClass(r.diff, r.s.id) + '">' + fmtCoinSigned(r.diff) + '<div style="font-size:10px">' + (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%' + (r.open ? ' · open <span class="' + coinClass(r.open, r.s.id) + '">' + fmtCoinSigned(r.open) + '</span>' : '') + '</div></td>' +
+          '<td class="' + pnlClass(r.usd + r.openUsd) + '">' + fmtSigned(r.usd + r.openUsd) + '</td>' +
+          '<td>' + (r.c ? r.c.n + ' · ' + Math.round((r.c.wins / r.c.n) * 100) + '% win' : '<span class="flat">—</span>') + '</td></tr>';
+      }).join('') + '</table>' +
+      '<div class="setNote">Balance = the bot\'s own books for that coin (start + realized P&amp;L, fees and funding, in the coin). ≈ $ = the change since start (incl. open P&amp;L) at today\'s price. A red wallet amount means Bybit holds less of the coin than the bot may trade with — fund it.</div>';
+  }
+
+  function renderPerformance(trades, started) {
+    var stats = computePositionStats(trades);
+    var statHtml =
+      '<div class="statGrid">' +
+        '<div class="stat"><div class="k">Realized P&amp;L ($ at each close)</div><div class="v ' + pnlClass(stats.totalPnl) + '">' + fmtSigned(stats.totalPnl) + '</div></div>' +
+        '<div class="stat"><div class="k">Win rate</div><div class="v">' + (stats.positions.length ? Math.round((stats.wins.length / stats.positions.length) * 100) + '%' : '—') + '</div><div class="v2">' + stats.wins.length + 'W / ' + stats.losses.length + 'L</div></div>' +
+        '<div class="stat"><div class="k">Avg win / loss</div><div class="v up">' + (stats.wins.length ? fmtSigned(stats.avgWin) : '—') + '</div><div class="v2 down">' + (stats.losses.length ? fmtSigned(stats.avgLoss) : '—') + '</div></div>' +
+        '<div class="stat"><div class="k">Best / worst</div><div class="v up">' + (stats.best ? fmtSigned(stats.best.pnl) : '—') + '</div><div class="v2">' + (stats.worst ? fmtSigned(stats.worst.pnl) + ' worst' : 'no closed positions yet') + '</div></div>' +
+      '</div>';
+
+    if (!trades.length) {
+      els.perfCard.innerHTML = statHtml + '<div class="chartWrap"><div class="chartLabel">Realized P&amp;L ($)</div><div class="empty">No closed trades yet — nothing to chart.</div></div>';
+      return;
+    }
+
+    var series = buildEquitySeries(trades, 0);
+    els.perfCard.innerHTML = statHtml + buildEquityChartHtml(series);
+    wireChartHover(series);
+  }
+
+  var CHART_W = 600, CHART_H = 140, CHART_PAD = 10;
+
+  function buildEquityChartHtml(series) {
+    var values = series.map(function (p) { return p.equity; });
+    var minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
+    if (minV === maxV) { minV -= 1; maxV += 1; } // flat series still needs a usable y-range
+    var pad = (maxV - minV) * 0.12;
+    minV -= pad; maxV += pad;
+    var minT = series[0].t, maxT = series[series.length - 1].t;
+    var spanT = Math.max(1, maxT - minT);
+
+    var x = function (t) { return CHART_PAD + ((t - minT) / spanT) * (CHART_W - CHART_PAD * 2); };
+    var y = function (v) { return CHART_H - CHART_PAD - ((v - minV) / (maxV - minV)) * (CHART_H - CHART_PAD * 2); };
+
+    var last = series[series.length - 1].equity, first = series[0].equity;
+    var color = last >= first ? 'var(--up)' : 'var(--down)';
+
+    var linePoints = series.map(function (p) { return x(p.t) + ',' + y(p.equity); });
+    var linePath = 'M' + linePoints.join(' L');
+    var areaPath = 'M' + x(minT) + ',' + (CHART_H - CHART_PAD) + ' L' + linePoints.join(' L') + ' L' + x(maxT) + ',' + (CHART_H - CHART_PAD) + ' Z';
+    var lastX = x(maxT), lastY = y(last);
+
+    return (
+      '<div class="chartWrap">' +
+        '<div class="chartLabel">Realized P&amp;L ($, each close at its own price)</div>' +
+        '<svg id="equityChart" viewBox="0 0 ' + CHART_W + ' ' + CHART_H + '" preserveAspectRatio="none">' +
+          '<line x1="' + CHART_PAD + '" y1="' + y(first) + '" x2="' + (CHART_W - CHART_PAD) + '" y2="' + y(first) + '" stroke="var(--border)" stroke-width="1" />' +
+          '<path d="' + areaPath + '" fill="' + color + '" fill-opacity="0.1" stroke="none" />' +
+          '<path d="' + linePath + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />' +
+          '<circle cx="' + lastX + '" cy="' + lastY + '" r="5" fill="' + color + '" stroke="var(--panel)" stroke-width="2" />' +
+          '<text x="' + Math.max(CHART_PAD, lastX - 66) + '" y="' + Math.max(11, lastY - 9) + '" font-family="var(--mono)" font-size="10" fill="var(--text-secondary)">' + fmtSigned(last) + '</text>' +
+          '<g id="chartHoverLayer" opacity="0"><line id="chartCrosshair" y1="' + CHART_PAD + '" y2="' + (CHART_H - CHART_PAD) + '" stroke="var(--text-tertiary)" stroke-width="1" stroke-dasharray="2,2" /><circle id="chartHoverDot" r="4" stroke="var(--panel)" stroke-width="2" /></g>' +
+          '<rect id="chartHitArea" x="0" y="0" width="' + CHART_W + '" height="' + CHART_H + '" fill="transparent" />' +
+        '</svg>' +
+        '<div class="chartTip" id="chartTip"><div class="t1" id="chartTipDate"></div><div class="t2" id="chartTipValue"></div></div>' +
+      '</div>'
+    );
+  }
+
+  // Crosshair + tooltip on pointer move — the dataviz baseline for any
+  // line/area chart, not an optional extra.
+  function wireChartHover(series) {
+    var svg = document.getElementById('equityChart');
+    var hitArea = document.getElementById('chartHitArea');
+    var hoverLayer = document.getElementById('chartHoverLayer');
+    var crosshair = document.getElementById('chartCrosshair');
+    var dot = document.getElementById('chartHoverDot');
+    var tip = document.getElementById('chartTip');
+    var tipDate = document.getElementById('chartTipDate');
+    var tipValue = document.getElementById('chartTipValue');
+    if (!svg || !hitArea) return;
+
+    var minT = series[0].t, maxT = series[series.length - 1].t;
+    var spanT = Math.max(1, maxT - minT);
+    var values = series.map(function (p) { return p.equity; });
+    var minV = Math.min.apply(null, values), maxV = Math.max.apply(null, values);
+    if (minV === maxV) { minV -= 1; maxV += 1; }
+    var pad = (maxV - minV) * 0.12;
+    minV -= pad; maxV += pad;
+    var x = function (t) { return CHART_PAD + ((t - minT) / spanT) * (CHART_W - CHART_PAD * 2); };
+    var y = function (v) { return CHART_H - CHART_PAD - ((v - minV) / (maxV - minV)) * (CHART_H - CHART_PAD * 2); };
+
+    function nearestPoint(vx) {
+      var t = minT + (vx / CHART_W) * spanT;
+      var best = series[0], bestDist = Infinity;
+      series.forEach(function (p) {
+        var d = Math.abs(p.t - t);
+        if (d < bestDist) { bestDist = d; best = p; }
+      });
+      return best;
+    }
+
+    function move(clientX, clientY) {
+      var rect = svg.getBoundingClientRect();
+      var vx = ((clientX - rect.left) / rect.width) * CHART_W;
+      var p = nearestPoint(vx);
+      var px = x(p.t), py = y(p.equity);
+      crosshair.setAttribute('x1', px); crosshair.setAttribute('x2', px);
+      dot.setAttribute('cx', px); dot.setAttribute('cy', py);
+      dot.setAttribute('fill', p.equity >= series[0].equity ? 'var(--up)' : 'var(--down)');
+      hoverLayer.setAttribute('opacity', '1');
+      tipDate.textContent = new Date(p.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      tipValue.textContent = fmtSigned(p.equity);
+      tip.style.left = ((px / CHART_W) * rect.width) + 'px';
+      tip.style.top = ((py / CHART_H) * rect.height - 8) + 'px';
+      tip.style.opacity = '1';
+    }
+    function hide() { hoverLayer.setAttribute('opacity', '0'); tip.style.opacity = '0'; }
+
+    hitArea.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); });
+    hitArea.addEventListener('mouseleave', hide);
+    hitArea.addEventListener('touchstart', function (e) { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    hitArea.addEventListener('touchmove', function (e) { if (e.touches[0]) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    hitArea.addEventListener('touchend', hide);
+  }
+
+  /* ---------------- alerts: notify when the bot takes a new entry ----------------
+     Diffs each poll's positions against the previous one — a symbol that has
+     no position now but does after this fetch, or whose position's openedAt
+     changed (the old one fully closed and a fresh one opened within one poll
+     gap), just had a new entry taken. The very first successful fetch only
+     primes this baseline — it never fires for positions that were already
+     open before the page loaded. */
+  var WATCH_KEY = 'inversbot-watch-v1-demo';
+  var watch = { on: false, sys: false };
+  var lastPositions = null;
+
+  function watchLoad() {
+    try {
+      var j = JSON.parse(localStorage.getItem(WATCH_KEY) || '{}');
+      if (typeof j.on === 'boolean') watch.on = j.on;
+    } catch (e) {}
+    watch.sys = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  }
+  function watchSave() {
+    try { localStorage.setItem(WATCH_KEY, JSON.stringify({ on: watch.on })); } catch (e) {}
+  }
+  function paintWatchUi() {
+    els.alertsToggle.classList.toggle('on', watch.on);
+    els.alertsToggle.textContent = watch.on ? 'Alerts on' : 'Alerts off';
+    if (!watch.on) { els.alertsHint.textContent = ''; return; }
+    var iOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    var standalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (!watch.sys) {
+      els.alertsHint.textContent = iOS && !standalone
+        ? 'No system notifications in a plain Safari tab — add this to the Home Screen and open it from there to get real alerts.'
+        : 'System notifications are blocked or not permitted in this browser.';
+    } else {
+      els.alertsHint.textContent = 'Watching for new entries — a notification fires the moment the bot opens one, checked every 60s.';
+    }
+  }
+  async function toggleWatch() {
+    if (watch.on) { watch.on = false; watchSave(); paintWatchUi(); return; }
+    watch.on = true;
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+    watch.sys = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+    watchSave();
+    paintWatchUi();
+  }
+  function fireEntryNotification(symbol, pos) {
+    if (!watch.sys) return;
+    var label = (SYMBOLS.find(function (s) { return s.id === symbol; }) || { label: symbol }).label;
+    var dir = pos.bias === 1 ? 'LONG' : 'SHORT';
+    var title = 'InversBot ' + EXCHANGE + ' — ' + label;
+    var body = dir + ' @ ' + fmtPrice(pos.entry) + ' · SL ' + fmtPrice(pos.stop) + ' · risk ' + fmtCoin(pos.riskAmt, coinOf(symbol));
+    try {
+      var n = new Notification(title, { body: body, tag: 'inversbot-entry-' + symbol, renotify: false });
+      n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); };
+    } catch (e) {}
+  }
+  function checkNewEntries(positions) {
+    if (lastPositions) {
+      SYMBOLS.forEach(function (s) {
+        var pos = positions[s.id];
+        if (!pos) return;
+        var prev = lastPositions[s.id];
+        if (!prev || prev.openedAt !== pos.openedAt) fireEntryNotification(s.id, pos);
+      });
+    }
+    lastPositions = positions;
+  }
+
+  async function refresh() {
+    els.refreshBtn.textContent = 'Loading…';
+    try {
+      var results = await Promise.all([
+        fetchJson('account'), fetchJson('positions'), fetchJson('trades'),
+        fetchJson('scores').catch(function () { return {}; }),
+        fetchJson('flipEntries').catch(function () { return {}; }),
+        fetchJson('pending').catch(function () { return {}; }),
+        fetchJson('closing').catch(function () { return {}; }),
+        fetchJson('tradeLevels').catch(function () { return {}; }),
+      ]);
+      var account = results[0], positions = results[1], trades = results[2], scores = results[3];
+      sigData = { flips: results[4] || {}, scores: scores || {}, chase: (account.settings && account.settings.MAX_CHASE_ATR) || 1 };
+
+      var openSymbols = Object.keys(positions);
+      lastPrices = account.prices || {};
+      var markPrices = await fetchMarkPrices(SYMBOLS.map(function (s) { return s.id; }));
+      lastMarkPrices = markPrices;
+      live.account = account; live.positions = positions;
+      renderTotals(account, positions, markPrices);
+      liveSubscribe(liveSymbols(positions));
+
+      renderRules(account, openSymbols.length);
+      renderSettings(account);
+      renderCoins(positions, scores, markPrices, account);
+      live.pending = results[5] || {};
+      live.trades = trades;
+      renderOpenPositions(positions, markPrices, live.pending);
+      renderPerformance(trades);
+      renderCoinStats(trades, account, positions);
+      renderTrades(trades, results[6] || {}, results[7] || {}, positions);
+      if (watch.on) checkNewEntries(positions);
+      else lastPositions = positions;
+
+      els.lastUpdated.textContent = 'updated ' + new Date().toLocaleTimeString() +
+        (account.updatedAt ? ' · bot data from ' + timeAgo(account.updatedAt) : '');
+    } catch (e) {
+      els.lastUpdated.textContent = /HTTP 404/.test(e.message)
+        ? 'no Bybit demo data yet — it appears after the first run pushes state/demo/ (see README)'
+        : 'fetch failed: ' + e.message;
+    } finally {
+      els.refreshBtn.textContent = 'Refresh';
+    }
+  }
+
+  // Every coin's balance + open P&L at today's prices, against what the
+  // starting coins would be worth now if they had just been held.
+  function renderTotals(account, positions, markPrices) {
+      var openSymbols = Object.keys(positions);
+      var coins = account.coins || {};
+      var total = 0, held = 0, gainUsd = 0, unrealUsd = 0, unknown = 0;
+      Object.keys(coins).forEach(function (c) {
+        var b = coins[c], sym = c + 'USD', px = markPrices[sym] || priceOf(sym);
+        if (!px) { unknown++; return; }
+        total += b.balance * px;
+        held += b.startingBalance * px;
+        gainUsd += (b.balance - b.startingBalance) * px;
+      });
+      openSymbols.forEach(function (symbol) {
+        var pos = positions[symbol], mark = markPrices[symbol] || priceOf(symbol);
+        if (!mark) return;
+        var u = invPnl(pos.bias, pos.qtyRemaining, pos.entry, mark);
+        unrealUsd += u * mark;
+        total += u * mark;
+      });
+      var pnl = gainUsd + unrealUsd;
+      var fundingUsd = account.funding && account.funding.totalUsd;
+
+      els.totalValue.textContent = Object.keys(coins).length ? fmtMoney(total) : '—';
+      els.totalPnl.textContent = fmtSigned(pnl) + ' in coins (' + (pnl >= 0 ? '+' : '') + (held ? (pnl / held * 100).toFixed(2) : '0.00') + '%)';
+      els.totalPnl.className = 'pnl ' + pnlClass(pnl);
+      els.totalBreakdown.textContent =
+        Object.keys(coins).length + ' coins' +
+        ' · realized ' + fmtSigned(gainUsd) +
+        (openSymbols.length ? ' · open ' + fmtSigned(unrealUsd) : '') +
+        (fundingUsd ? ' · funding ' + fmtSigned(fundingUsd) : '') +
+        (unknown ? ' · ' + unknown + ' without a price' : '') +
+        ' · ' + openSymbols.length + '/' + (account.maxOpenPositions || 4) + ' slots';
+      els.startedValue.textContent = Object.keys(coins).length ? fmtMoney(held) : '—';
+  }
+
+  /* ---------------- live prices (Bybit public WebSocket) ----------------
+     Open positions subscribe to Bybit's ticker stream: mark price, P&L, 24h
+     volume / change and open interest update in real time (redrawn at most
+     once a second). Bot data (positions, trades, scores) still reloads every
+     60 s. If the stream can't connect, the 60 s refresh keeps working alone. */
+  var live = { account: null, positions: null, ws: null, subs: '', dirty: false, ok: false, retry: null };
+  var WS_URL = 'wss://stream.bybit.com/v5/public/inverse';
+
+  // Every coin tile plus any open position (a coin taken off the list can still hold one).
+  function liveSymbols(positions) {
+    var out = SYMBOLS.map(function (s) { return s.id; });
+    Object.keys(positions || {}).forEach(function (s) { if (out.indexOf(s) < 0) out.push(s); });
+    return out;
+  }
+
+  function liveSubscribe(symbols) {
+    var key = symbols.slice().sort().join(',');
+    if (key === live.subs && live.ws && live.ws.readyState <= 1) return;
+    live.subs = key;
+    if (live.ws) { try { live.ws.onclose = null; live.ws.close(); } catch (e) {} live.ws = null; }
+    clearTimeout(live.retry);
+    setLiveDot(false);
+    if (!symbols.length || typeof WebSocket === 'undefined') return;
+    var ws;
+    try { ws = new WebSocket(WS_URL); } catch (e) { return; }
+    live.ws = ws;
+    var ping;
+    ws.onopen = function () {
+      // at most 10 topics per subscribe request
+      for (var i = 0; i < symbols.length; i += 10) {
+        ws.send(JSON.stringify({ op: 'subscribe', args: symbols.slice(i, i + 10).map(function (s) { return 'tickers.' + s; }) }));
+      }
+      ping = setInterval(function () { try { ws.send('{"op":"ping"}'); } catch (e) {} }, 20000);
+    };
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (!m.topic || !m.data) return;
+      var d = m.data, sym = d.symbol;
+      if (!sym) return;
+      var st = marketStats[sym] || (marketStats[sym] = { src: 'Bybit' });
+      // inverse tickers: volume24h and openInterest are in USD
+      if (d.volume24h != null) st.vol24 = +d.volume24h;
+      if (d.price24hPcnt != null) st.chg24 = +d.price24hPcnt * 100;
+      if (d.openInterest != null) st.oi = +d.openInterest;
+      st.src = 'Bybit';
+      if (d.markPrice != null && +d.markPrice > 0) { lastMarkPrices[sym] = +d.markPrice; if (live.positions && live.positions[sym]) live.dirty = true; else live.totalsDirty = true; }
+      var px = livePx[sym] || (livePx[sym] = {});
+      if (d.lastPrice != null && +d.lastPrice > 0) { px.prev = px.last; px.last = +d.lastPrice; live.pxDirty = true; }
+      if (d.price24hPcnt != null) { px.chg = +d.price24hPcnt * 100; live.pxDirty = true; }
+      if (!live.ok) { live.ok = true; setLiveDot(true); }
+      if (live.positions && live.positions[sym]) live.dirty = true;
+    };
+    ws.onclose = function () {
+      clearInterval(ping);
+      live.ok = false; setLiveDot(false);
+      if (live.ws !== ws) return;
+      live.ws = null; live.subs = '';
+      if (!document.hidden) live.retry = setTimeout(function () { liveSubscribe(liveSymbols(live.positions)); }, 3000);
+    };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+  }
+
+  function setLiveDot(on) {
+    var el = document.getElementById('liveDot');
+    if (el) el.textContent = on ? '● live' : '';
+  }
+
+  // Redraw from the stream at most once a second.
+  setInterval(function () {
+    if (live.pxDirty) { live.pxDirty = false; paintPrices(); }
+    if (live.totalsDirty && live.account && live.positions) { live.totalsDirty = false; renderTotals(live.account, live.positions, lastMarkPrices); }
+    if (!live.dirty || !live.account || !live.positions) return;
+    live.dirty = false;
+    renderTotals(live.account, live.positions, lastMarkPrices);
+    renderOpenPositions(live.positions, lastMarkPrices, live.pending);
+  }, 1000);
+
+  // iOS pauses pages in the background: reload and reconnect when it comes back.
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { live.subs = ''; refresh(); }
+  });
+
+  els.refreshBtn.addEventListener('click', refresh);
+  els.alertsToggle.addEventListener('click', toggleWatch);
+  watchLoad();
+  paintWatchUi();
+  refresh();
+  setInterval(refresh, 60000);
+})();
+</script>
+</body>
+</html>
