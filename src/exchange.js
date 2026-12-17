@@ -442,7 +442,7 @@ async function openEntries({ client, st, exPos, wallet, marks = {}, candidates, 
       // Contracts so the stop loses RISK_PCT % of the coin balance — or of all
       // coins' value when RISK_BASE is "total" — capped by MARGIN_PCT of the coin.
       const riskBalance = P.RISK_BASE === 'total' ? totalUsd(st) / price : base;
-      const contracts = inverse.contractsFor({ balance: base, riskBalance, price, stopRatio, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE });
+      const contracts = inverse.contractsFor({ balance: base, riskBalance, price, stopRatio, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE, maxCoinRiskPct: P.MAX_COIN_RISK_PCT });
       const qty = fixStep(floorStep(contracts, inst.qtyStep), inst.qtyStep);
       if (qty < minQty(inst) || qty <= 0) { hold(`size ${qty} contracts is below Bybit's minimum order ($${minQty(inst)})`); continue; }
       const margin = inverse.margin(qty, price, P.LEVERAGE);

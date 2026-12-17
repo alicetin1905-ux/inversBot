@@ -14,12 +14,14 @@ function margin(qty, price, leverage) { return qty / price / leverage; }
 // Contracts for one new trade on a coin balance of `balance` coins:
 // sized so the stop loses riskPct % of `riskBalance` (in coins; defaults to
 // the coin balance, or e.g. all coins' value in this coin when RISK_BASE is
-// "total"), never more margin than marginPct % of the coin balance. stopRatio = stop / entry, so the
+// "total"), never more than maxCoinRiskPct % of the coin balance itself (if
+// set), never more margin than marginPct % of the coin balance. stopRatio = stop / entry, so the
 // size doesn't depend on which exchange's price the plan was built on.
 // Returns USD contracts (not yet rounded to the exchange's lot step).
-function contractsFor({ balance, riskBalance, price, stopRatio, riskPct, marginPct, leverage }) {
+function contractsFor({ balance, riskBalance, price, stopRatio, riskPct, marginPct, leverage, maxCoinRiskPct = null }) {
   if (!(balance > 0) || !(price > 0) || !(stopRatio > 0) || stopRatio === 1) return 0;
-  const risk = (riskBalance > 0 ? riskBalance : balance) * riskPct / 100; // coins
+  let risk = (riskBalance > 0 ? riskBalance : balance) * riskPct / 100; // coins
+  if (maxCoinRiskPct > 0) risk = Math.min(risk, balance * maxCoinRiskPct / 100);
   const lossPerContract = Math.abs(1 - 1 / stopRatio) / price; // coins lost per 1-USD contract at the stop
   const byRisk = risk / lossPerContract;
   const byMargin = balance * marginPct / 100 * leverage * price;

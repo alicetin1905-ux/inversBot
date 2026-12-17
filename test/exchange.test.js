@@ -259,6 +259,28 @@ test('RISK_BASE total: the stop loses RISK_PCT % of all coins\' value, paid in t
   }
 });
 
+test('MAX_COIN_RISK_PCT caps the loss at the stop to that % of the coin itself', async () => {
+  const near2 = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
+  // 1% of a $3,600 total in SOL at $100 = 0.36 SOL, but the coin holds 2 SOL: 15% cap = 0.3 SOL
+  const capped = inverse.contractsFor({ balance: 2, riskBalance: 36, price: 100, stopRatio: 0.97, riskPct: 1, marginPct: 90, leverage: 10, maxCoinRiskPct: 15 });
+  assert.ok(near2(inverse.lossAtStop(capped, 100, 97), 0.3, 1e-9));
+  // below the cap nothing changes
+  const free = inverse.contractsFor({ balance: 2, riskBalance: 20, price: 100, stopRatio: 0.97, riskPct: 1, marginPct: 90, leverage: 10, maxCoinRiskPct: 15 });
+  assert.ok(near2(inverse.lossAtStop(free, 100, 97), 0.2, 1e-9));
+
+  const saved = { ...config.PORTFOLIO };
+  Object.assign(config.PORTFOLIO, { RISK_BASE: 'total', RISK_PCT: 1, MARGIN_PCT: 90, MAX_COIN_RISK_PCT: 1 });
+  try {
+    const { client } = fakeBybit();
+    const st = freshState();
+    await run(client, st, [candidate('SOLUSD', 1, 80, 100, 0.02)]);
+    assert.ok(near(st.positions.SOLUSD.riskAmt, 2 * 0.01, 2e-4)); // 1% of the 2 SOL, not 1% of all coins
+  } finally {
+    Object.keys(config.PORTFOLIO).forEach(k => delete config.PORTFOLIO[k]);
+    Object.assign(config.PORTFOLIO, saved);
+  }
+});
+
 test('no coin in the wallet: no trade, and the hold says to fund it', async () => {
   const { client } = fakeBybit({ wallet: { BTC: 1, ETH: 1, XRP: 1000, DOGE: 1e5 } });
   const st = freshState();

@@ -94,6 +94,7 @@ function saveState(st) {
   st.account.marginPct = P.MARGIN_PCT;
   st.account.riskPct = P.RISK_PCT;
   st.account.riskBase = P.RISK_BASE || 'coin';
+  st.account.maxCoinRiskPct = P.MAX_COIN_RISK_PCT == null ? null : P.MAX_COIN_RISK_PCT;
   st.account.startUsdPerCoin = P.START_USD_PER_COIN;
   st.account.targetsR = config.TARGETS_R;
   st.account.entryTf = config.ENTRY_TF;

@@ -108,6 +108,7 @@ const config = module.exports = {
   PORTFOLIO: {
     START_USD_PER_COIN: 200, // starting balance per coin, in USD at the first run's price (then fixed in coins)
     RISK_PCT: 2.5,           // the stop loses this % of RISK_BASE (paid in that coin)
+    MAX_COIN_RISK_PCT: null, // never lose more than this % of that coin on one stop (null = no cap)
     RISK_BASE: 'coin',       // 'coin' = % of that coin's balance; 'total' = % of all coins' value (USD, converted to the coin)
     MARGIN_PCT: 25,          // max margin per trade, % of that coin's balance (position up to MARGIN_PCT x LEVERAGE %)
     LEVERAGE: 10,

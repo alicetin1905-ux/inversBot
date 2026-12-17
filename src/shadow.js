@@ -87,7 +87,7 @@ function update({ shadow, signals, blocked, coins, totalUsd = 0 }) {
     const bal = coins[coinOf(b.symbol)];
     if (!bal || !(bal.balance > 0)) continue;
     const riskBalance = P.RISK_BASE === 'total' && totalUsd > 0 ? totalUsd / entry : bal.balance;
-    const qty = Math.floor(inverse.contractsFor({ balance: bal.balance, riskBalance, price: entry, stopRatio: stop / entry, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE }) + 1e-9);
+    const qty = Math.floor(inverse.contractsFor({ balance: bal.balance, riskBalance, price: entry, stopRatio: stop / entry, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE, maxCoinRiskPct: P.MAX_COIN_RISK_PCT }) + 1e-9);
     const R = config.TARGETS_R || [1, 2, 3], dist = Math.abs(entry - stop), bias = b.analysis.bias;
     const plan = { bias, entry, stop, qty, t1: entry + bias * dist * R[0], t2: entry + bias * dist * R[1], t3: entry + bias * dist * R[2] };
     if (plan.qty <= 0 || (plan.stop - plan.entry) * plan.bias >= 0) continue;
