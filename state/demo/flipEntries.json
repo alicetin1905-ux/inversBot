@@ -7,10 +7,6 @@
     "bias": 1,
     "price": 0.5654
   },
-  "MNTUSD:240": {
-    "bias": -1,
-    "price": 0.2043
-  },
   "LTCUSD:240": {
     "bias": 1,
     "price": 40.91
@@ -55,8 +51,8 @@
     "bias": 1,
     "price": 0.04663
   },
-  "NEARUSD:240": {
-    "bias": -1,
-    "price": 2.308
+  "SOLUSD:240": {
+    "bias": 1,
+    "price": 57.69
   }
 }
