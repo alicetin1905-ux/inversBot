@@ -1018,7 +1018,7 @@
   }
 
   // Coin logos are bundled in icons/coins/ (64 px, round); a missing one just hides.
-  var LOGOS = ['AAVE', 'ADA', 'AVAX', 'BCH', 'BTC', 'DOGE', 'DOT', 'ETH', 'HYPE', 'LINK', 'LTC', 'MNT', 'NEAR', 'SOL', 'SUI', 'UNI', 'XLM', 'XRP'];
+  var LOGOS = ['AAVE', 'ADA', 'AVAX', 'BCH', 'BTC', 'DOGE', 'DOT', 'ETH', 'HYPE', 'LINK', 'LTC', 'MNT', 'NEAR', 'SOL', 'SUI', 'UNI', 'XLM', 'XRP', 'USDT'];
   function logoSrc(coin) { return LOGOS.indexOf(coin) >= 0 ? 'icons/coins/' + coin + '.png' : null; }
   // The lists are rebuilt every second from the live prices; a fresh <img>
   // each time made the logos flicker (worst while scrolling). So the HTML
@@ -1092,11 +1092,26 @@
     var total = rows.reduce(function (s, r) { return s + r.value; }, 0);
     var books = rows.reduce(function (s, r) { return s + r.bookUsd; }, 0);
     var change = rows.reduce(function (s, r) { return s + r.changeUsd; }, 0);
-    var usdt = w.USDT ? +(w.USDT.balance != null ? w.USDT.balance : w.USDT.equity) : null;
+    // USDT (valued at Bybit's own USDT price) and any other wallet coin outside
+    // the bot's books (dust left after a sale) make the total match Bybit's
+    // "Total Equity".
+    var uw = w.USDT, usdt = null, usdtPx = 1;
+    if (uw) {
+      usdt = +(uw.balance != null ? uw.balance : uw.equity);
+      if (uw.usdValue > 0 && uw.equity > 0) usdtPx = uw.usdValue / uw.equity;
+    }
+    var usdtUsd = usdt != null ? usdt * usdtPx : 0;
+    var other = 0;
+    Object.keys(w).forEach(function (c) {
+      if (c === 'USDT' || coins[c]) return;
+      var x = w[c], px = priceOf(c + 'USD');
+      other += px ? (+(x.balance != null ? x.balance : x.equity)) * px : (+x.usdValue || 0);
+    });
+    var equity = total + usdtUsd + other;
     var html = '<div class="coinList">' +
-      '<div class="clHead"><span class="t">' + rows.length + ' coins · ' + (hasWallet ? 'Bybit wallet' : 'bot balance') + '</span><span class="v">' + fmtMoney(total) + '</span></div>' +
+      '<div class="clHead"><span class="t">' + (hasWallet ? 'Bybit wallet · total equity' : rows.length + ' coins · bot balance') + '</span><span class="v">' + fmtMoney(hasWallet ? equity : total) + '</span></div>' +
       rows.map(function (r) {
-        var share = total > 0 ? Math.max(1, Math.round((r.value / total) * 100)) : 0;
+        var share = equity > 0 ? Math.max(1, Math.round((r.value / equity) * 100)) : 0;
         var trd = r.c ? ' · ' + r.c.n + ' trade' + (r.c.n === 1 ? '' : 's') + ' · ' + Math.round((r.c.wins / r.c.n) * 100) + '% win' : '';
         return '<div class="clRow">' +
           '<div class="clAv" style="background:' + coinColor(r.coin) + '">' + esc(r.coin.slice(0, 4)) + logoHtml(r.coin, 'clLogo', 'list') + '</div>' +
@@ -1107,18 +1122,30 @@
             (r.inWallet ? ' · bot ' + fmtCoin(r.b.balance) : '') + trd + '</div>' +
           '<div class="clChg ' + pnlClass(r.changeUsd) + '">' + fmtSigned(r.changeUsd) + ' · ' + (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%' +
             (r.open ? ' <span class="flat">(open)</span>' : '') + '</div>' +
-          '<div class="clBar" title="' + share + '% of the coins"><i style="width:' + share + '%"></i></div>' +
+          '<div class="clBar" title="' + share + '% of the wallet"><i style="width:' + share + '%"></i></div>' +
         '</div>';
       }).join('') +
+      (usdt != null ? (function () {
+        var share = equity > 0 ? Math.max(1, Math.round((usdtUsd / equity) * 100)) : 0;
+        return '<div class="clRow">' +
+          '<div class="clAv" style="background:#26a17b">USDT' + logoHtml('USDT', 'clLogo', 'list') + '</div>' +
+          '<div class="clName"><b>USDT</b><span class="p">$' + usdtPx.toFixed(4) + '</span></div>' +
+          '<div class="clVal">' + fmtMoney(usdtUsd) + '</div>' +
+          '<div class="clSub">' + fmtCoin(usdt, 'USDT') + ' · reserve, not traded</div>' +
+          '<div class="clChg flat">—</div>' +
+          '<div class="clBar" title="' + share + '% of the wallet"><i style="width:' + share + '%"></i></div>' +
+        '</div>';
+      })() : '') +
       '<div class="clFoot">' +
         '<span class="k">Bot P&amp;L since start (in coins)</span><span class="v ' + pnlClass(change) + '">' + fmtSigned(change) + '</span>' +
         (hasWallet ? '<span class="k">Bot balance (its own books)</span><span class="v">' + fmtMoney(books) + '</span>' : '') +
-        (usdt != null ? '<span class="k">Coins in the wallet</span><span class="v">' + fmtMoney(total) + '</span>' +
-          '<span class="k">USDT reserve</span><span class="v">' + fmtMoney(usdt) + '</span>' +
-          '<span class="sep"></span><span class="k tot">Bybit wallet total</span><span class="v tot">' + fmtMoney(total + usdt) + '</span>' : '') +
+        (hasWallet ? '<span class="k">' + rows.length + ' coins in the wallet</span><span class="v">' + fmtMoney(total) + '</span>' : '') +
+        (usdt != null ? '<span class="k">USDT</span><span class="v">' + fmtMoney(usdtUsd) + '</span>' : '') +
+        (other >= 0.005 ? '<span class="k">Other (dust)</span><span class="v">' + fmtMoney(other) + '</span>' : '') +
+        (hasWallet ? '<span class="sep"></span><span class="k tot">Total equity (as on Bybit)</span><span class="v tot">' + fmtMoney(equity) + '</span>' : '') +
       '</div>' +
     '</div>' +
-    '<div class="clNote">Amounts = what the Bybit wallet holds of each coin (read by the Mac at every sync, every 5 min) plus open P&amp;L, at live prices. "bot" = the bot\'s own books, which it trades on; the wallet keeps a small buffer on top. A red amount means the wallet holds less than the bot: fund it.</div>';
+    '<div class="clNote">Amounts = what the Bybit wallet holds of each coin and of USDT (read by the Mac at every sync, every 5 min) plus open P&amp;L, at live prices, so the total follows Bybit\'s "Total Equity" (small gaps are price timing). "bot" = the bot\'s own books, which it trades on; the wallet keeps a small buffer on top. A red amount means the wallet holds less than the bot: fund it.</div>';
     setHtml(els.coinStatsCard, 'coinList', html);
   }
 
