@@ -392,7 +392,11 @@ async function syncOnExchange() {
   const st = loadState();
   // Live mark/P&L fields change constantly; only real changes (fills,
   // closes, stop moves) should trigger a save and upload.
-  const snapshot = () => JSON.stringify([st.positions, st.pending, st.trades, st.closing, st.account.coins],
+  // The wallet's coin balances count too (6 digits, without open P&L), so the
+  // dashboard's Bybit wallet list stays current without a commit every sync.
+  const walletKey = () => Object.fromEntries(Object.entries(st.account.wallet || {})
+    .map(([c, w]) => [c, w && w.balance != null ? +(+w.balance).toPrecision(6) : null]));
+  const snapshot = () => JSON.stringify([st.positions, st.pending, st.trades, st.closing, st.account.coins, walletKey()],
     (k, v) => (k === 'markPrice' || k === 'unrealisedPnl' ? undefined : v));
   const before = snapshot();
   const events = [];

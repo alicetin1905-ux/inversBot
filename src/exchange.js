@@ -522,8 +522,10 @@ function walletSnapshot(wallet) {
   const out = {};
   for (const sym of config.ALL_SYMBOLS) {
     const w = wallet[coinOf(sym)];
-    if (w) out[coinOf(sym)] = { equity: w.equity, available: w.available, usdValue: w.usdValue };
+    if (w) out[coinOf(sym)] = { balance: w.walletBalance, equity: w.equity, available: w.available, usdValue: w.usdValue };
   }
+  // USDT is not traded, but the dashboard shows it as the wallet's reserve
+  if (wallet.USDT) out.USDT = { balance: wallet.USDT.walletBalance, equity: wallet.USDT.equity, available: wallet.USDT.available, usdValue: wallet.USDT.usdValue };
   return out;
 }
 
