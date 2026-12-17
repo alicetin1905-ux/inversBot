@@ -17,7 +17,7 @@
   "ENTRY_TF": "240",
   "ENTRY_MIN_SCORE": 65,
   "ENTRY_MIN_SCORE_BY_SYMBOL": {},
-  "USE_FIB": true,
+  "USE_FIB": false,
   "MAX_CHASE_ATR": 1,
   "ADX_MAX": 40,
   "ENTRY_FRESH_MIN": 60,
