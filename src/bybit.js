@@ -165,6 +165,14 @@ function createClient({ apiKey, apiSecret, env = 'demo', fetchImpl = fetch }) {
       });
       return r.orderId;
     },
+    // Sell `qty` of a coin for USDT on spot (market order, qty in the coin).
+    // Used by the "sell-removed" command for coins taken off the trade list.
+    async spotSell({ symbol, qty }) {
+      const r = await request('POST', '/v5/order/create', {
+        category: 'spot', symbol, side: 'Sell', orderType: 'Market', qty: String(qty), marketUnit: 'baseCoin',
+      });
+      return r.orderId;
+    },
 
     async getMarkPrice(symbol) {
       const r = await publicGet('/v5/market/tickers', { category: 'inverse', symbol });

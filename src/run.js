@@ -298,6 +298,21 @@ async function runCommands(client, st, events) {
         tags: ['moneybag'],
       }]);
       if (failed.length) continue;
+    } else if (c.action === 'sell-removed') {
+      // Sell, on spot for USDT, the coins taken off SYMBOLS and drop them
+      // from the books: { "action": "sell-removed" }.
+      const evs = [];
+      await exchange.sellRemoved({ client, st, events: evs });
+      events.push(...evs);
+      const sold = evs.filter(e => /off the books/.test(e.reason || ''));
+      const failed = evs.filter(e => e.type === 'error');
+      await notify.push([{
+        title: failed.length ? 'Selling removed coins: some failed — retrying' : 'Removed coins sold',
+        message: (sold.length ? sold.map(e => e.reason.split(' — ')[0]).join('\n') : 'No removed coins on the books.') +
+          (failed.length ? `\nFailed: ${failed.map(e => e.reason).join('; ')}` : ''),
+        tags: ['moneybag'],
+      }]);
+      if (failed.length || evs.some(e => /still has a position/.test(e.reason || ''))) continue;
     } else if (c.action === 'rebook') {
       // Re-check a closed position whose fills never got booked (dropped from
       // closing): { "action": "rebook", "position": { ...as it was in closing.json } }.

@@ -327,7 +327,8 @@ const amt = (x) => { const a = Math.abs(x); return (+x).toFixed(a >= 1000 ? 0 : 
 
 async function main() {
   const symbols = config.SYMBOLS.slice();
-  if (!symbols.includes('BTCUSD')) symbols.unshift('BTCUSD'); // the BTC filter needs it
+  // The BTC filter needs BTC's signal even when BTCUSD itself isn't traded.
+  if (!symbols.includes('BTCUSD') && config.BTC_FILTER !== false) symbols.unshift('BTCUSD');
   const now = Date.now() - END_AGO * 24 * HOUR;
   const start = now - DAYS * 24 * HOUR;
   const from = start - (LOOKBACK * 4 + 48) * HOUR;
@@ -346,6 +347,7 @@ async function main() {
     process.stderr.write(`scoring ${s}…\n`);
     series[s].sig = signals(s, to4h(series[s].h1), start);
   }
+  const traded = symbols.filter(s => config.SYMBOLS.includes(s));
   const times = [...new Set(symbols.flatMap(s => series[s].h1.map(c => c.t)))].filter(t => t >= start && t < now).sort((a, b) => a - b);
 
   const P = config.PORTFOLIO;
@@ -357,11 +359,11 @@ async function main() {
     ['live, no BTC filter', { btcFilter: false }],
     ['live, market entries (no pullback limit)', { limit: null }],
   ];
-  const results = VARIANTS.map(([name, rules]) => ({ name, r: simulate(series, symbols, times, rules) }));
+  const results = VARIANTS.map(([name, rules]) => ({ name, r: simulate(series, traded, times, rules) }));
 
   const d = (t) => new Date(t).toISOString().slice(0, 10);
   const lines = [];
-  lines.push(`InversBot backtest · ${d(start)} → ${d(now)} (${DAYS} days) · ${symbols.length} coins · $${P.START_USD_PER_COIN} per coin at the start`);
+  lines.push(`InversBot backtest · ${d(start)} → ${d(now)} (${DAYS} days) · ${traded.length} coins traded${traded.includes('BTCUSD') ? '' : ' (BTC only as the filter)'} · $${P.START_USD_PER_COIN} per coin at the start`);
   if (skipped.length) lines.push(`no OKX history: ${skipped.join(', ')}`);
   lines.push('');
   lines.push('"coins" = what the trading added in coins: the end value vs just holding the start coins (same prices).');
@@ -393,7 +395,7 @@ async function main() {
       let row = name.padEnd(46), plus = 0;
       for (const y of years) {
         const a = Math.max(start, Date.UTC(y, 0, 1)), b = Math.min(now, Date.UTC(y + 1, 0, 1));
-        const r = simulate(series, symbols, times.filter(t => t >= a && t < b), rules);
+        const r = simulate(series, traded, times.filter(t => t >= a && t < b), rules);
         if (r.coinsPct > 0) plus++;
         row += (pct(r.coinsPct) + ' (' + (r.profitFactor == null ? '—' : r.profitFactor.toFixed(2)) + ') ' + r.trades).padStart(19);
       }

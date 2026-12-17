@@ -104,6 +104,7 @@ From the phone, `control/commands.json` (each `id` runs once):
 ```json
 [
   { "id": "fund-1", "action": "fund" },
+  { "id": "sell-1", "action": "sell-removed" },
   { "id": "fix-1", "action": "adjust", "coin": "SOL", "amount": -0.12, "note": "manual trade" },
   { "id": "rebase-1", "action": "rebase" },
   { "id": "close-1", "action": "close-all" },
@@ -112,6 +113,9 @@ From the phone, `control/commands.json` (each `id` runs once):
 ```
 
 - `fund` — same as `--fund`.
+- `sell-removed` — sell, at market on spot for USDT, the coins taken off
+  `SYMBOLS`, and drop them from the books (kept in `account.retired`). A coin
+  with an open position or order waits until that is closed.
 - `adjust` — correct one coin's books by an amount **in that coin**.
 - `rebase` — the wallet holds more or less of some coins for a reason that
   isn't a bot trade (bought/moved by hand): take the wallet as it is now as
