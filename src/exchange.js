@@ -255,15 +255,23 @@ async function reconcile({ client, st, exPos, signals, events, now }) {
   }
 }
 
+// Bybit refuses inverse orders worth under $5 (retCode 110094); 1 contract = $1.
+const MIN_ORDER_USD = 5;
+const minQty = (inst) => Math.max(inst.minOrderQty || 0, MIN_ORDER_USD);
+
 // Splits qty into the T1/T2/T3 shares on the exchange's lot step; a slice
-// below the minimum order size is folded into the next target.
+// below the minimum order size is folded into the next target, and a T3 that
+// is still too small takes T2 and then T1 back.
 function splitTargets(qty, inst) {
+  const min = minQty(inst);
   const [a, b] = config.TARGET_SPLIT;
   let q1 = floorStep(qty * a, inst.qtyStep);
   let q2 = floorStep(qty * b, inst.qtyStep);
   let q3 = qty - q1 - q2;
-  if (q1 < inst.minOrderQty) { q2 += q1; q1 = 0; }
-  if (q2 < inst.minOrderQty) { q3 += q2; q2 = 0; }
+  if (q1 < min) { q2 += q1; q1 = 0; }
+  if (q2 < min) { q3 += q2; q2 = 0; }
+  if (q3 < min) { q3 += q2; q2 = 0; }
+  if (q3 < min) { q3 += q1; q1 = 0; }
   return [q1, q2, q3].map(q => fixStep(q, inst.qtyStep));
 }
 
@@ -434,7 +442,7 @@ async function openEntries({ client, st, exPos, wallet, marks = {}, candidates, 
       // Contracts so the stop loses RISK_PCT % of the coin balance (capped by MARGIN_PCT).
       const contracts = inverse.contractsFor({ balance: base, price, stopRatio, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE });
       const qty = fixStep(floorStep(contracts, inst.qtyStep), inst.qtyStep);
-      if (qty < inst.minOrderQty || qty <= 0) { hold(`size ${qty} contracts is below Bybit's minimum order (${inst.minOrderQty})`); continue; }
+      if (qty < minQty(inst) || qty <= 0) { hold(`size ${qty} contracts is below Bybit's minimum order ($${minQty(inst)})`); continue; }
       const margin = inverse.margin(qty, price, P.LEVERAGE);
 
       // Only full-size trades: if the coin's free balance can't fund this
