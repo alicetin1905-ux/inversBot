@@ -495,7 +495,9 @@ test('close-all: a coin the exchange rejects (nothing open) does not block the r
 });
 
 test('target split folds slices below the minimum order size', () => {
-  assert.deepEqual(exchange.splitTargets(3, { qtyStep: 1, minOrderQty: 1 }), [1, 1, 1]);
+  assert.deepEqual(exchange.splitTargets(3, { qtyStep: 1, minOrderQty: 1 }), [0, 0, 3]); // under Bybit's $5 minimum
+  assert.deepEqual(exchange.splitTargets(14, { qtyStep: 1, minOrderQty: 1 }), [5, 0, 9]);
+  assert.deepEqual(exchange.splitTargets(12, { qtyStep: 1, minOrderQty: 1 }), [0, 0, 12]);
   assert.deepEqual(exchange.splitTargets(2, { qtyStep: 1, minOrderQty: 1 }), [0, 0, 2]);
   assert.deepEqual(exchange.splitTargets(245, { qtyStep: 1, minOrderQty: 1 }), [98, 85, 62]);
 });
