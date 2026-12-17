@@ -128,24 +128,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 45087,
-    "ETHUSD": 1453.94,
-    "XRPUSD": 0.7673,
-    "SOLUSD": 56.94,
-    "ADAUSD": 0.1282,
-    "DOGEUSD": 0.04641,
-    "DOTUSD": 0.5766,
-    "MNTUSD": 0.1962,
-    "LTCUSD": 41.11,
-    "LINKUSD": 7.483,
-    "NEARUSD": 2.3103,
-    "SUIUSD": 0.5626,
-    "BCHUSD": 183.1,
-    "HYPEUSD": 65.622,
-    "AAVEUSD": 92.28,
-    "AVAXUSD": 5.931,
-    "XLMUSD": 0.11838,
-    "UNIUSD": 4.016
+    "BTCUSD": 45464.5,
+    "ETHUSD": 1465.28,
+    "XRPUSD": 0.767,
+    "SOLUSD": 57.06,
+    "ADAUSD": 0.1283,
+    "DOGEUSD": 0.04664,
+    "DOTUSD": 0.5748,
+    "MNTUSD": 0.199,
+    "LTCUSD": 41.49,
+    "LINKUSD": 7.509,
+    "NEARUSD": 2.3053,
+    "SUIUSD": 0.564,
+    "BCHUSD": 183.79,
+    "HYPEUSD": 65.67,
+    "AAVEUSD": 92.57,
+    "AVAXUSD": 5.967,
+    "XLMUSD": 0.11841,
+    "UNIUSD": 4.019
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -373,7 +373,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797521910482,
+  "updatedAt": 1797523403273,
   "fundingError": null,
   "health": {}
 }
