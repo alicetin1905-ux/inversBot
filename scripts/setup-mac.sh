@@ -13,6 +13,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO_DIR="$(pwd)"
 MODE="${1:-demo}"
+case "$MODE" in
+  demo) ;;
+  *) echo "Unknown mode \"$MODE\" — run: bash scripts/setup-mac.sh   (or: bash scripts/setup-mac.sh demo)" >&2; exit 1 ;;
+esac
 USER_NAME="alicetin1905-ux"
 
 echo "InversBot setup in $REPO_DIR (mode: $MODE)"
