@@ -313,6 +313,13 @@ test('fund: buys only the missing coins on demo spot with USDT', async () => {
   assert.ok(st.account.wallet.SOL.equity >= 2);
 });
 
+test('fund: a wallet just under balance + buffer (spot fee) buys nothing', async () => {
+  const { ex, client } = fakeBybit({ wallet: { SOL: 2 * 1.029, BTC: 0.0101, ETH: 0.2525, XRP: 404, DOGE: 4040, USDT: 5000 } });
+  const st = freshState();
+  await exchange.fundCoins({ client, st, events: [] });
+  assert.equal(ex.calls.filter(c => c[0] === 'spotBuy').length, 0);
+});
+
 test('sell-removed: sells coins taken off SYMBOLS and drops them from the books', async () => {
   const saved = config.SYMBOLS;
   const { ex, client } = fakeBybit({ wallet: { BTC: 0.01, ETH: 0.3, SOL: 2.5, XRP: 500, DOGE: 5000, USDT: 100 } });
