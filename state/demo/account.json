@@ -1,0 +1,379 @@
+{
+  "coins": {
+    "BTC": {
+      "balance": 0.00442463,
+      "startingBalance": 0.00442463,
+      "startPrice": 45201.5,
+      "startedAt": 1797521773506,
+      "walletBase": 0.004558110000000001
+    },
+    "ETH": {
+      "balance": 0.137405,
+      "startingBalance": 0.137405,
+      "startPrice": 1455.55,
+      "startedAt": 1797521773506,
+      "walletBase": 0.14153467
+    },
+    "XRP": {
+      "balance": 260.688,
+      "startingBalance": 260.688,
+      "startPrice": 0.7672,
+      "startedAt": 1797521773506,
+      "walletBase": 268.51
+    },
+    "SOL": {
+      "balance": 3.50508,
+      "startingBalance": 3.50508,
+      "startPrice": 57.06,
+      "startedAt": 1797521773506,
+      "walletBase": 3.61027429
+    },
+    "ADA": {
+      "balance": 1557.63,
+      "startingBalance": 1557.63,
+      "startPrice": 0.1284,
+      "startedAt": 1797521773506,
+      "walletBase": 1604.36
+    },
+    "DOGE": {
+      "balance": 4302.93,
+      "startingBalance": 4302.93,
+      "startPrice": 0.04648,
+      "startedAt": 1797521773506,
+      "walletBase": 4432.1
+    },
+    "DOT": {
+      "balance": 346.141,
+      "startingBalance": 346.141,
+      "startPrice": 0.5778,
+      "startedAt": 1797521773506,
+      "walletBase": 356.526
+    },
+    "MNT": {
+      "balance": 1020.93,
+      "startingBalance": 1020.93,
+      "startPrice": 0.1959,
+      "startedAt": 1797521773506,
+      "walletBase": 1051.56
+    },
+    "LTC": {
+      "balance": 4.86618,
+      "startingBalance": 4.86618,
+      "startPrice": 41.1,
+      "startedAt": 1797521773506,
+      "walletBase": 5.01217
+    },
+    "LINK": {
+      "balance": 26.7165,
+      "startingBalance": 26.7165,
+      "startPrice": 7.486,
+      "startedAt": 1797521773506,
+      "walletBase": 27.518
+    },
+    "NEAR": {
+      "balance": 86.5426,
+      "startingBalance": 86.5426,
+      "startPrice": 2.311,
+      "startedAt": 1797521773506,
+      "walletBase": 89.14
+    },
+    "SUI": {
+      "balance": 354.673,
+      "startingBalance": 354.673,
+      "startPrice": 0.5639,
+      "startedAt": 1797521773506,
+      "walletBase": 365.32048305
+    },
+    "BCH": {
+      "balance": 1.09152,
+      "startingBalance": 1.09152,
+      "startPrice": 183.23,
+      "startedAt": 1797521773506,
+      "walletBase": 1.1243
+    },
+    "HYPE": {
+      "balance": 3.04335,
+      "startingBalance": 3.04335,
+      "startPrice": 65.717,
+      "startedAt": 1797521773506,
+      "walletBase": 3.1353432199999998
+    },
+    "AAVE": {
+      "balance": 2.15913,
+      "startingBalance": 2.15913,
+      "startPrice": 92.63,
+      "startedAt": 1797521773506,
+      "walletBase": 2.224
+    },
+    "AVAX": {
+      "balance": 33.6984,
+      "startingBalance": 33.6984,
+      "startPrice": 5.935,
+      "startedAt": 1797521773506,
+      "walletBase": 34.71
+    },
+    "XLM": {
+      "balance": 1684.21,
+      "startingBalance": 1684.21,
+      "startPrice": 0.11875,
+      "startedAt": 1797521773506,
+      "walletBase": 1734.8
+    },
+    "UNI": {
+      "balance": 49.7512,
+      "startingBalance": 49.7512,
+      "startPrice": 4.02,
+      "startedAt": 1797521773506,
+      "walletBase": 51.25
+    }
+  },
+  "prices": {
+    "BTCUSD": 45087,
+    "ETHUSD": 1453.94,
+    "XRPUSD": 0.7673,
+    "SOLUSD": 56.94,
+    "ADAUSD": 0.1282,
+    "DOGEUSD": 0.04641,
+    "DOTUSD": 0.5766,
+    "MNTUSD": 0.1962,
+    "LTCUSD": 41.11,
+    "LINKUSD": 7.483,
+    "NEARUSD": 2.3103,
+    "SUIUSD": 0.5626,
+    "BCHUSD": 183.1,
+    "HYPEUSD": 65.622,
+    "AAVEUSD": 92.28,
+    "AVAXUSD": 5.931,
+    "XLMUSD": 0.11838,
+    "UNIUSD": 4.016
+  },
+  "fundingSince": 1797521773499,
+  "funding": {
+    "totalUsd": 0,
+    "bySymbol": {}
+  },
+  "startUsdPerCoin": 200,
+  "marginPct": 25,
+  "riskPct": 2.5,
+  "targetsR": [
+    1.5,
+    2.5,
+    3.5
+  ],
+  "entryTf": "240",
+  "leverage": 10,
+  "maxOpenPositions": 5,
+  "mode": "demo",
+  "wallet": {
+    "BTC": {
+      "equity": 0.00455355,
+      "available": 0.00455355,
+      "usdValue": 205.7899681
+    },
+    "ETH": {
+      "equity": 0.14139314,
+      "available": 0.14139314,
+      "usdValue": 205.77146668
+    },
+    "XRP": {
+      "equity": 268.24149,
+      "available": 268.24149,
+      "usdValue": 205.87614829
+    },
+    "SOL": {
+      "equity": 3.60666409,
+      "available": 3.60666409,
+      "usdValue": 205.70060792
+    },
+    "ADA": {
+      "equity": 1602.75564,
+      "available": 1602.75564,
+      "usdValue": 205.73452221
+    },
+    "DOGE": {
+      "equity": 4427.6679,
+      "available": 4427.6679,
+      "usdValue": 205.68111355
+    },
+    "DOT": {
+      "equity": 356.169474,
+      "available": 356.169474,
+      "usdValue": 205.71778947
+    },
+    "MNT": {
+      "equity": 1050.50844,
+      "available": 1050.50844,
+      "usdValue": 205.60025933
+    },
+    "LTC": {
+      "equity": 5.00715783,
+      "available": 5.00715783,
+      "usdValue": 206.13738241
+    },
+    "LINK": {
+      "equity": 27.490482,
+      "available": 27.490482,
+      "usdValue": 205.72576429
+    },
+    "NEAR": {
+      "equity": 89.05086,
+      "available": 89.05086,
+      "usdValue": 206.17046202
+    },
+    "SUI": {
+      "equity": 364.95516305,
+      "available": 364.95516305,
+      "usdValue": 205.75734147
+    },
+    "BCH": {
+      "equity": 1.1231757,
+      "available": 1.1231757,
+      "usdValue": 205.87618068
+    },
+    "HYPE": {
+      "equity": 3.13220822,
+      "available": 3.13220822,
+      "usdValue": 205.82009649
+    },
+    "AAVE": {
+      "equity": 2.221776,
+      "available": 2.221776,
+      "usdValue": 206.04929476
+    },
+    "AVAX": {
+      "equity": 34.67529,
+      "available": 34.67529,
+      "usdValue": 205.99986438
+    },
+    "XLM": {
+      "equity": 1733.0652,
+      "available": 1733.0652,
+      "usdValue": 205.74083521
+    },
+    "UNI": {
+      "equity": 51.19875,
+      "available": 51.19875,
+      "usdValue": 206.00441687
+    }
+  },
+  "settings": {
+    "RISK_PCT": 2.5,
+    "MARGIN_PCT": 25,
+    "START_USD_PER_COIN": 200,
+    "LEVERAGE": 10,
+    "MAX_OPEN_POSITIONS": 5,
+    "MAX_NEW_PER_CANDLE": 3,
+    "MAX_SAME_DIRECTION": 4,
+    "DAILY_LOSS_LIMIT_PCT": 20,
+    "TARGETS_R": [
+      1.5,
+      2.5,
+      3.5
+    ],
+    "TARGET_SPLIT": [
+      0.25,
+      0.25,
+      0.5
+    ],
+    "STOP_ATR": 1.5,
+    "BREAKEVEN_AFTER": "t1",
+    "LIMIT_ENTRY_ATR": 0.3,
+    "LIMIT_ENTRY_HOURS": 4,
+    "BREAKEVEN_BUFFER_PCT": 0.2,
+    "LOCK_T1_AFTER_T2": true,
+    "FLIP_EXIT": true,
+    "ENTRY_TF": "240",
+    "ENTRY_MIN_SCORE": 65,
+    "ENTRY_MIN_SCORE_BY_SYMBOL": {},
+    "MARKET_DATA": "bybit",
+    "SCORE_MODE": "classic",
+    "USE_FIB": true,
+    "BTC_FILTER": true,
+    "MAX_CHASE_ATR": 1,
+    "ADX_MAX": 40,
+    "ENTRY_FRESH_MIN": 60,
+    "SYMBOLS": [
+      "BTCUSD",
+      "ETHUSD",
+      "XRPUSD",
+      "SOLUSD",
+      "ADAUSD",
+      "DOGEUSD",
+      "DOTUSD",
+      "MNTUSD",
+      "LTCUSD",
+      "LINKUSD",
+      "NEARUSD",
+      "SUIUSD",
+      "BCHUSD",
+      "HYPEUSD",
+      "AAVEUSD",
+      "AVAXUSD",
+      "XLMUSD",
+      "UNIUSD"
+    ],
+    "STATUS_EVERY_H": 4
+  },
+  "settingsDefaults": {
+    "RISK_PCT": 2.5,
+    "MARGIN_PCT": 25,
+    "START_USD_PER_COIN": 200,
+    "LEVERAGE": 10,
+    "MAX_OPEN_POSITIONS": 5,
+    "MAX_NEW_PER_CANDLE": 3,
+    "MAX_SAME_DIRECTION": 4,
+    "DAILY_LOSS_LIMIT_PCT": 20,
+    "TARGETS_R": [
+      1.5,
+      2.5,
+      3.5
+    ],
+    "TARGET_SPLIT": [
+      0.4,
+      0.35,
+      0.25
+    ],
+    "STOP_ATR": 1.5,
+    "BREAKEVEN_AFTER": "t1",
+    "LIMIT_ENTRY_ATR": 0.3,
+    "LIMIT_ENTRY_HOURS": 4,
+    "BREAKEVEN_BUFFER_PCT": 0.2,
+    "LOCK_T1_AFTER_T2": true,
+    "FLIP_EXIT": true,
+    "ENTRY_TF": "240",
+    "ENTRY_MIN_SCORE": 50,
+    "ENTRY_MIN_SCORE_BY_SYMBOL": {},
+    "MARKET_DATA": "bybit",
+    "SCORE_MODE": "classic",
+    "USE_FIB": true,
+    "BTC_FILTER": true,
+    "MAX_CHASE_ATR": 1,
+    "ADX_MAX": 40,
+    "ENTRY_FRESH_MIN": 60,
+    "SYMBOLS": [
+      "BTCUSD",
+      "ETHUSD",
+      "XRPUSD",
+      "SOLUSD",
+      "ADAUSD",
+      "DOGEUSD",
+      "DOTUSD",
+      "MNTUSD",
+      "LTCUSD",
+      "LINKUSD",
+      "NEARUSD",
+      "SUIUSD",
+      "BCHUSD",
+      "HYPEUSD",
+      "AAVEUSD",
+      "AVAXUSD",
+      "XLMUSD",
+      "UNIUSD"
+    ],
+    "STATUS_EVERY_H": 4
+  },
+  "settingsErrors": [],
+  "updatedAt": 1797521910482,
+  "fundingError": null,
+  "health": {}
+}
