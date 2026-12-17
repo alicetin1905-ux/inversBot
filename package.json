@@ -9,7 +9,8 @@
     "reset": "bash scripts/reset.sh demo",
     "fund": "node src/run.js --fund",
     "test": "node --test test/exchange.test.js",
-    "check": "node scripts/check-key.js"
+    "check": "node scripts/check-key.js",
+    "backtest": "node scripts/backtest.js"
   },
   "engines": {
     "node": ">=18"

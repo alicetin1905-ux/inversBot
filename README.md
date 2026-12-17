@@ -96,6 +96,7 @@ node src/run.js --fund       # buy (demo spot, USDT) the coins the wallet is mis
 node src/run.js --close-all  # cancel all orders + close every inverse position
 bash scripts/reset.sh demo   # close everything, every coin back to $200 worth
 npm test                     # offline tests
+npm run backtest             # replay the live rules on OKX history, in coins (-- --days 730)
 ```
 
 From the phone, `control/commands.json` (each `id` runs once):
@@ -132,5 +133,8 @@ From the phone, `control/commands.json` (each `id` runs once):
   of about the coin balance's size is roughly dollar-neutral. Counted in
   coins — what this bot optimizes — only the trade's P&L matters.
 - MNT has no OKX market: if Bybit's market data fails, MNT is skipped that run.
-- Liquidation tracking and the backtest stay in TradeBot; the signals here are
-  identical, so its findings apply.
+- **Backtest** (`scripts/backtest.js`, results in `backtest/REPORT.md`): it
+  replays the live settings on OKX 1H history of each coin's USDT perp, with
+  inverse P&L, fees and a balance per coin, all in coins. It compares the
+  result with just holding the start coins. It leaves out funding, the live
+  order-flow part of the score, and MNT, which has no OKX history.
