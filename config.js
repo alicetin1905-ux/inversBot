@@ -85,6 +85,9 @@ const config = module.exports = {
   TARGETS_R: [1.5, 2.5, 3.5],
   // Stop = entry -/+ this many ATRs, widened to the Chandelier Exit stop when that's further.
   STOP_ATR: 1.5,
+  // The final stop distance (after the Chandelier and liquidity checks) times
+  // this; targets stay TARGETS_R multiples of the new distance. 1 = as is.
+  STOP_SCALE: 1,
   // Move the stop to entry once this target fills: 't1', 't2' or 'off'.
   BREAKEVEN_AFTER: 't1',
   // "Breakeven" stop = entry moved this % into profit, so the round-trip fees

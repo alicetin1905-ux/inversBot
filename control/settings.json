@@ -12,6 +12,7 @@
   "TARGETS_R": [1.5, 2.5, 3.5],
   "TARGET_SPLIT": [0.25, 0.25, 0.5],
   "STOP_ATR": 1.5,
+  "STOP_SCALE": 0.85,
   "BREAKEVEN_AFTER": "t1",
   "FLIP_EXIT": true,
   "ENTRY_TF": "240",
