@@ -87,6 +87,11 @@ function createClient({ apiKey, apiSecret, env = 'demo', fetchImpl = fetch }) {
   return {
     name: 'bybit-' + env,
 
+    // Any signed read (GET) — used by scripts/check-key.js.
+    async signedGet(path, params = {}) {
+      return request('GET', path, params);
+    },
+
     // Per-coin wallet of the unified trading account:
     // { SOL: { equity, walletBalance, available, usdValue }, USDT: {...}, ... }.
     // available = what the coin itself still has free (wallet minus what

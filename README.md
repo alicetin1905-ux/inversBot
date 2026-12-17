@@ -67,6 +67,7 @@ The inverse math (`src/inverse.js`): Q contracts from entry E to exit X pay
    git clone https://github.com/alicetin1905-ux/inversBot.git && cd inversBot
    cp .env.example .env      # add the key
    npm test                  # offline tests
+   npm run check             # tests the API key (read-only); add -- --order for a test order
    node src/run.js --fund    # buys each coin's starting balance on demo spot with USDT
    node src/run.js           # one run — check the output
    ```
@@ -85,6 +86,8 @@ The inverse math (`src/inverse.js`): Q contracts from entry E to exit X pay
 ```
 node src/run.js              # one run: sync with Bybit, score, open/close trades
 node src/run.js --sync       # sync positions/fills only — no new entries
+node scripts/check-key.js    # test the API key: permissions, account, wallet (read-only)
+node scripts/check-key.js --order  # ...plus one BTCUSD order far below market, cancelled at once
 node src/run.js --fund       # buy (demo spot, USDT) the coins the wallet is missing
 node src/run.js --close-all  # cancel all orders + close every inverse position
 bash scripts/reset.sh demo   # close everything, every coin back to $200 worth
