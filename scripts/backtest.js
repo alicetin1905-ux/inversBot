@@ -374,6 +374,33 @@ async function main() {
       + ('-' + r.maxDDPct.toFixed(1) + '%').padStart(13) + f0(r.usd).padStart(8) + f0(r.held).padStart(9)
       + ('-' + r.maxDDUsdPct.toFixed(0) + '%').padStart(9) + pct(r.worstTradePct).padStart(12));
   }
+  // Per calendar year: every coin starts fresh at $startUsd worth on 1 January
+  // (or at its first candle), so one year's result doesn't carry into the next.
+  const years = [];
+  for (let y = new Date(start).getUTCFullYear(); y <= new Date(now - 1).getUTCFullYear(); y++) years.push(y);
+  if (years.length > 1) {
+    const YEAR_VARIANTS = [
+      ['LIVE', {}],
+      ['2.5% of the coin, margin ≤ 25% (first setup)', { riskBase: 'coin', riskPct: 2.5, maxCoinRiskPct: null, marginPct: 25 }],
+      ['live, min score 70', { minScore: 70 }],
+      ['live, min score 75', { minScore: 75 }],
+      ['live, no BTC filter', { btcFilter: false }],
+    ];
+    lines.push('');
+    lines.push('Per calendar year, every coin fresh at $' + P.START_USD_PER_COIN + ' on 1 Jan: in coins vs holding (PF) · trades');
+    lines.push('variant'.padEnd(46) + years.map(y => String(y).padStart(19)).join('') + '   years +');
+    for (const [name, rules] of YEAR_VARIANTS) {
+      let row = name.padEnd(46), plus = 0;
+      for (const y of years) {
+        const a = Math.max(start, Date.UTC(y, 0, 1)), b = Math.min(now, Date.UTC(y + 1, 0, 1));
+        const r = simulate(series, symbols, times.filter(t => t >= a && t < b), rules);
+        if (r.coinsPct > 0) plus++;
+        row += (pct(r.coinsPct) + ' (' + (r.profitFactor == null ? '—' : r.profitFactor.toFixed(2)) + ') ' + r.trades).padStart(19);
+      }
+      lines.push(row + `   ${plus}/${years.length}`);
+    }
+  }
+
   const L = results[0].r;
   lines.push('');
   lines.push('Per coin (live settings) — balance in the coin itself:');
