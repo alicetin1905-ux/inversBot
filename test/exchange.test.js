@@ -934,3 +934,21 @@ test('market data: Bybit linear candles for SOLUSDT (score), OKX as fallback', a
     assert.ok(m.calls.some(u => u.includes('instId=SOL-USDT-SWAP')));
   } finally { global.fetch = saved; }
 });
+
+test('STOP_SCALE pulls the final stop in; targets follow in R', () => {
+  const strategy = require('../src/strategy');
+  const saved = [config.STOP_SCALE, config.TARGETS_R];
+  config.TARGETS_R = [1.5, 2.5, 3.5];
+  try {
+    config.STOP_SCALE = 0.85;
+    const p = strategy.withTargetsR(strategy.scaleStop({ bias: 1, entry: 100, stop: 90 }));
+    assert.ok(near(p.stop, 91.5));
+    assert.ok(near(p.t1, 100 + 1.5 * 8.5) && near(p.t3, 100 + 3.5 * 8.5));
+    const s = strategy.scaleStop({ bias: -1, entry: 100, stop: 110 });
+    assert.ok(near(s.stop, 108.5));
+    config.STOP_SCALE = 1;
+    assert.equal(strategy.scaleStop({ bias: 1, entry: 100, stop: 90 }).stop, 90);
+  } finally {
+    [config.STOP_SCALE, config.TARGETS_R] = saved;
+  }
+});

@@ -548,6 +548,7 @@
     { g: 'Take profit / stop loss', k: 'TARGETS_R', label: 'T1 / T2 / T3 (R)', t: 'list3' },
     { g: 'Take profit / stop loss', k: 'TARGET_SPLIT', label: 'Share closed at T1 / T2 / T3', t: 'list3' },
     { g: 'Take profit / stop loss', k: 'STOP_ATR', label: 'Stop distance (x ATR)', t: 'num', min: 0.5, max: 5 },
+    { g: 'Take profit / stop loss', k: 'STOP_SCALE', label: 'Final stop distance (x)', t: 'num', min: 0.3, max: 1.5 },
     { g: 'Strategy', k: 'LIMIT_ENTRY_ATR', label: 'Pullback entry: limit x ATR better (empty = market)', t: 'num', min: 0, max: 2, nullable: true },
     { g: 'Strategy', k: 'LIMIT_ENTRY_HOURS', label: 'Pullback entry: cancel after (hours)', t: 'num', min: 1, max: 24 },
     { g: 'Take profit / stop loss', k: 'BREAKEVEN_BUFFER_PCT', label: 'Breakeven stop: % past entry (covers fees)', t: 'num', min: 0, max: 1 },
@@ -578,6 +579,7 @@
     if (f.k === 'RISK_PCT' || f.k === 'MARGIN_PCT' || f.k === 'MAX_COIN_RISK_PCT' || f.k === 'DAILY_LOSS_LIMIT_PCT') return v + '%';
     if (f.k === 'LEVERAGE') return v + 'x';
     if (f.k === 'STOP_ATR' || f.k === 'MAX_CHASE_ATR') return v + ' ATR';
+    if (f.k === 'STOP_SCALE') return '× ' + v;
     return String(v);
   }
 

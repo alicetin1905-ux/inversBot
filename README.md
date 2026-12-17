@@ -19,7 +19,9 @@ AAVE, AVAX, XLM, UNI — `BTCUSD`, `ETHUSD`, … in `config.js`.
   (the research is in TradeBot's `backtest/`). Levels are carried over to the
   inverse contract as % distances from its own fill price.
 - **Exits:** stop on the exchange, T1/T2/T3 at 1.5/2.5/3.5R (25/25/50%), stop
-  to breakeven after T1, to T1 after T2, close on a firm score flip.
+  to breakeven after T1, to T1 after T2, close on a firm score flip. The stop
+  is the further of 1.5 ATR and the Chandelier Exit, then pulled in by
+  `STOP_SCALE` (live **0.85**: 15% closer; the targets follow in R).
 - **Running it:** cron on the Mac, state committed to `state/demo/`, the
   dashboard (`index.html`, GitHub Pages) reads it, ntfy pushes, watchdog,
   `control/settings.json` and `control/commands.json` from the phone.

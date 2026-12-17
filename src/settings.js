@@ -41,6 +41,7 @@ const FIELDS = {
   TARGETS_R: { at: ['TARGETS_R'], check: targets, label: 'T1 / T2 / T3 in R (multiples of the stop distance)' },
   TARGET_SPLIT: { at: ['TARGET_SPLIT'], check: split, label: 'Share closed at T1 / T2 / T3 (sums to 1)' },
   STOP_ATR: { at: ['STOP_ATR'], check: num(0.5, 5), label: 'Stop distance (x ATR, before the Chandelier Exit check)' },
+  STOP_SCALE: { at: ['STOP_SCALE'], check: num(0.3, 1.5), label: 'Final stop distance x this (after the Chandelier/liquidity checks; targets follow in R)' },
   BREAKEVEN_AFTER: { at: ['BREAKEVEN_AFTER'], check: oneOf('t1', 't2', 'off'), label: 'Move the stop to breakeven after ("t1", "t2" or "off")' },
   LIMIT_ENTRY_ATR: { at: ['LIMIT_ENTRY_ATR'], check: num(0, 2, { nullable: true }), label: 'Pullback entry: limit this many ATRs better than the signal price (null = market)' },
   LIMIT_ENTRY_HOURS: { at: ['LIMIT_ENTRY_HOURS'], check: num(1, 24), label: 'Pullback entry: cancel the limit order after this many hours' },
