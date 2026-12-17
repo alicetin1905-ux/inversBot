@@ -236,6 +236,50 @@
   .coin .why b{ color:var(--warn); font-weight:600; }
   .coin .adxTag{ font-size:10px; color:var(--text-tertiary); font-weight:400; letter-spacing:0; }
   .coin .why.ok b{ color:var(--up); }
+
+  /* collapsible blocks (rules on top, settings at the bottom) */
+  .fold{ margin:0 0 14px; }
+  .fold > summary{
+    list-style:none; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+    display:flex; align-items:center; gap:10px; padding:10px 12px;
+    background:var(--panel); border:1px solid var(--border); border-radius:12px;
+  }
+  .fold > summary::-webkit-details-marker{ display:none; }
+  .fold > summary .ft{ font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-tertiary); flex:0 0 auto; }
+  .fold > summary .fh{ font-family:var(--mono); font-size:10.5px; color:var(--text-secondary); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fold > summary .chev{ flex:0 0 auto; width:18px; height:18px; color:var(--text-tertiary); transition:transform .2s ease; }
+  .fold[open] > summary .chev{ transform:rotate(180deg); }
+  .fold[open] > summary{ border-color:rgba(185,139,255,0.35); }
+  .fold > .foldBody{ margin-top:8px; }
+  .fold > .foldBody .rules{ margin:0; }
+  .fold.settings{ margin-top:20px; }
+
+  /* coin list */
+  .coinList{ background:linear-gradient(180deg, var(--panel2), var(--panel) 120px); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:6px; }
+  .clHead{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:13px 14px 10px; }
+  .clHead .t{ font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-tertiary); }
+  .clHead .v{ font-family:var(--mono); font-size:20px; font-weight:800; }
+  .clRow{ display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:2px 11px; align-items:center; padding:10px 14px 9px; border-top:1px solid var(--border); }
+  .clAv{ grid-row:1 / 3; position:relative; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-weight:800; font-size:10.5px; color:#0a0d0c; box-shadow:0 0 0 1px rgba(255,255,255,0.06); }
+  .clAv img{ position:absolute; inset:0; width:100%; height:100%; border-radius:50%; background:#161e1b; }
+  .logo{ width:16px; height:16px; border-radius:50%; vertical-align:-3px; margin-right:6px; background:#161e1b; }
+  .posSymWrap .logo{ width:18px; height:18px; margin-right:0; }
+  .clName{ display:flex; align-items:baseline; gap:7px; min-width:0; }
+  .clName b{ font-size:14px; letter-spacing:0.01em; }
+  .clName .p{ font-family:var(--mono); font-size:11px; color:var(--text-secondary); white-space:nowrap; }
+  .clName .c{ font-family:var(--mono); font-size:10px; white-space:nowrap; }
+  .clSub{ font-family:var(--mono); font-size:10.5px; color:var(--text-tertiary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .clVal{ text-align:right; font-family:var(--mono); font-weight:700; font-size:14px; white-space:nowrap; }
+  .clChg{ text-align:right; font-family:var(--mono); font-size:10.5px; white-space:nowrap; }
+  .clBar{ grid-column:2 / 4; height:3px; margin-top:6px; background:var(--panel2); border-radius:2px; overflow:hidden; }
+  .clBar i{ display:block; height:100%; border-radius:2px; background:linear-gradient(90deg, var(--bot), rgba(185,139,255,0.35)); }
+  .clFoot{ border-top:1px solid var(--border); background:rgba(0,0,0,0.18); padding:11px 14px; display:grid; grid-template-columns:1fr auto; gap:5px 10px; font-family:var(--mono); font-size:11.5px; }
+  .clFoot .k{ color:var(--text-secondary); font-family:var(--sans); font-size:11.5px; }
+  .clFoot .v{ text-align:right; }
+  .clFoot .tot{ font-weight:800; font-size:14px; color:var(--text-primary); }
+  .clFoot .sep{ grid-column:1 / 3; height:1px; background:var(--border); margin:2px 0; }
+  .clNote{ font-size:10px; line-height:1.5; color:var(--text-tertiary); margin:6px 2px 0; }
 </style>
 </head>
 <body>
@@ -253,7 +297,10 @@
 </div>
 <div id="alertsHint"></div>
 
-<div class="rules" id="rules"></div>
+<details class="fold" id="foldRules">
+  <summary><span class="ft">Rules</span><span class="fh" id="rulesSum"></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg></summary>
+  <div class="foldBody"><div class="rules" id="rules"></div></div>
+</details>
 
 <div class="totalCard">
   <div>
@@ -269,6 +316,9 @@
   </div>
 </div>
 
+<h2>Coins</h2>
+<div id="coinStatsCard"><div class="coinList"><div class="empty">Loading…</div></div></div>
+
 <h2>Open positions <span id="liveDot" style="color:var(--up); letter-spacing:0.05em; margin-left:6px;"></span></h2>
 <div id="openPositions"><div class="tradesCard"><div class="empty">Loading…</div></div></div>
 
@@ -278,14 +328,13 @@
 <h2>Performance</h2>
 <div class="statCard" id="perfCard"><div class="empty">Loading…</div></div>
 
-<h2>Coins</h2>
-<div class="statCard" id="coinStatsCard"><div class="empty">Loading…</div></div>
-
 <h2>Closed positions</h2>
 <div class="tradesCard" id="tradeLog"><div class="empty">Loading…</div></div>
 
-<h2>Settings</h2>
-<div class="statCard" id="settingsCard"><div class="empty">Loading…</div></div>
+<details class="fold settings" id="foldSettings">
+  <summary><span class="ft">Settings</span><span class="fh" id="settingsSum"></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg></summary>
+  <div class="foldBody"><div class="statCard" id="settingsCard"><div class="empty">Loading…</div></div></div>
+</details>
 
 <div class="footer">
   <div class="hint" id="lastUpdated">—</div>
@@ -325,7 +374,17 @@
     alertsToggle: document.getElementById('alertsToggle'),
     alertsHint: document.getElementById('alertsHint'),
     settingsCard: document.getElementById('settingsCard'),
+    rulesSum: document.getElementById('rulesSum'),
+    settingsSum: document.getElementById('settingsSum'),
   };
+
+  // Collapsible blocks: closed by default, the choice is remembered.
+  ['foldRules', 'foldSettings'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try { if (localStorage.getItem('fold:' + id) === '1') el.open = true; } catch (e) {}
+    el.addEventListener('toggle', function () { try { localStorage.setItem('fold:' + id, el.open ? '1' : '0'); } catch (e) {} });
+  });
 
   function fmtMoney(x) {
     var n = Math.round(x * 100) / 100;
@@ -420,8 +479,18 @@
 
   // One card per coin: its live score and how close it is to an entry, or
   // the position it holds. There are no per-coin balances in this account.
+  // Coins worth a tile: the trade list, BTC while it drives the BTC filter,
+  // and any coin still holding a position. Before the first run: all of them.
+  function shownSymbols(account, positions) {
+    var set = account && account.settings;
+    if (!set || !set.SYMBOLS) return SYMBOLS;
+    return SYMBOLS.filter(function (s) {
+      return set.SYMBOLS.indexOf(s.id) >= 0 || (s.id === 'BTCUSD' && set.BTC_FILTER) || (positions && positions[s.id]);
+    });
+  }
+
   function renderCoins(positions, scores, markPrices, account) {
-    els.coinGrid.innerHTML = SYMBOLS.map(function (s) {
+    els.coinGrid.innerHTML = shownSymbols(account, positions).map(function (s) {
       var pos = positions[s.id];
       var sc = scores[s.id];
       var extraHtml;
@@ -470,7 +539,7 @@
       return (
         '<div class="coin' + (pos ? ' inPos' : '') + (account && account.settings && account.settings.SYMBOLS && account.settings.SYMBOLS.indexOf(s.id) < 0 ? '' : ringClass(sc, s.id, account)) + '">' +
           '<div class="px" data-px="' + s.id + '">' + pxHtml(s.id) + '</div>' +
-          '<div class="sym">' + s.label + '</div>' +
+          '<div class="sym">' + logoHtml(s.coin) + s.label + '</div>' +
           '<div class="bal">score ' + scoreTxt + (sc && sc.adx != null ? ' <span class="adxTag">ADX ' + Math.round(sc.adx) + '</span>' : '') + '</div>' +
           extraHtml +
         '</div>'
@@ -527,6 +596,14 @@
     var bars = '';
     for (var i = 0; i < max; i++) bars += '<span' + (i < openCount ? ' class="on"' : '') + '></span>';
     els.slotBar.innerHTML = bars;
+    var set = account.settings || {};
+    els.rulesSum.textContent = [
+      tf,
+      account.riskPct != null ? 'risk ' + account.riskPct + '%' + (account.maxCoinRiskPct ? ' (max ' + account.maxCoinRiskPct + '%/coin)' : '') : null,
+      account.leverage != null ? account.leverage + 'x' : null,
+      'max ' + max + ' open',
+      set.SYMBOLS ? set.SYMBOLS.length + ' coins' : null,
+    ].filter(Boolean).join(' · ');
   }
 
 
@@ -589,6 +666,12 @@
     settingsState.account = account;
     if (settingsState.editing) return; // don't wipe a form that's being filled in
     var cur = account.settings, defs = account.settingsDefaults || {};
+    if (cur) {
+      var nChanged = SETTING_FIELDS.filter(function (f) { return defs[f.k] !== undefined && JSON.stringify(cur[f.k]) !== JSON.stringify(defs[f.k]); }).length;
+      els.settingsSum.textContent = 'score ' + cur.ENTRY_MIN_SCORE + (cur.STOP_SCALE != null && cur.STOP_SCALE !== 1 ? ' · stop ×' + cur.STOP_SCALE : '') +
+        ' · fib ' + (cur.USE_FIB ? 'on' : 'off') + ' · BTC filter ' + (cur.BTC_FILTER ? 'on' : 'off') +
+        (nChanged ? ' · ' + nChanged + ' changed' : '') + ((account.settingsErrors || []).length ? ' · ⚠ errors' : '');
+    }
     if (!cur) { els.settingsCard.innerHTML = '<div class="empty">Shown after the bot\'s next run.</div>'; return; }
     var html = '';
     if (account.settingsErrors && account.settingsErrors.length) {
@@ -792,7 +875,7 @@
       return (
         '<div class="posCard' + ring + '">' +
           '<div class="posHead">' +
-            '<div class="posSymWrap"><span class="posSym">' + e.s.label + '</span><span class="posBadge ' + dir + '">' + dir.toUpperCase() + '</span></div>' +
+            '<div class="posSymWrap">' + logoHtml(coinOf(e.s.id || e.s.label)) + '<span class="posSym">' + e.s.label + '</span><span class="posBadge ' + dir + '">' + dir.toUpperCase() + '</span></div>' +
             '<span class="posAge">' + timeAgo(pos.openedAt) + '</span>' +
           '</div>' +
           markHtml +
@@ -922,13 +1005,30 @@
     return points;
   }
 
-  // One row per coin: its own balance, in that coin — start, now (realized),
-  // change in coins and %, what that change is worth at today's price, and
-  // the coin's closed trades (T1/T2/T3 fills of one trade count once).
+  // Coin list: every coin on the bot's books, its worth in $ at today's price
+  // (balance + open P&L), the change since its start, its trades, and its
+  // share of the total; the footer adds the wallet's USDT reserve.
+  var COIN_COLORS = { BTC: '#f7931a', ETH: '#8c8fff', XRP: '#d5dbe3', SOL: '#b07cff', ADA: '#4f8dff', DOGE: '#d8b44a', DOT: '#ff4fa3',
+    MNT: '#5fd0c0', LTC: '#bcc6d6', LINK: '#4f7dff', NEAR: '#3ff0a6', SUI: '#5bb0ff', BCH: '#8dd35f', HYPE: '#97fce4', AAVE: '#c58bdb',
+    AVAX: '#ff5a5f', XLM: '#e3e7ee', UNI: '#ff6fbe' };
+  function coinColor(c) {
+    if (COIN_COLORS[c]) return COIN_COLORS[c];
+    var h = 0; for (var i = 0; i < c.length; i++) h = (h * 31 + c.charCodeAt(i)) % 360;
+    return 'hsl(' + h + ',70%,65%)';
+  }
+
+  // Coin logos are bundled in icons/coins/ (64 px, round); a missing one just hides.
+  var LOGOS = ['AAVE', 'ADA', 'AVAX', 'BCH', 'BTC', 'DOGE', 'DOT', 'ETH', 'HYPE', 'LINK', 'LTC', 'MNT', 'NEAR', 'SOL', 'SUI', 'UNI', 'XLM', 'XRP'];
+  function logoSrc(coin) { return LOGOS.indexOf(coin) >= 0 ? 'icons/coins/' + coin + '.png' : null; }
+  function logoHtml(coin, cls) {
+    var src = logoSrc(coin);
+    return src ? '<img class="' + (cls || 'logo') + '" src="' + src + '" alt="" loading="lazy" onerror="this.remove()">' : '';
+  }
+
   function renderCoinStats(trades, account, positions) {
     var coins = (account && account.coins) || {};
     var groups = {};
-    trades.forEach(function (t) {
+    (trades || []).forEach(function (t) {
       var k = t.symbol + ':' + t.openedAt;
       if (!groups[k]) groups[k] = { symbol: t.symbol, pnl: 0 };
       groups[k].pnl += t.pnl;
@@ -940,27 +1040,58 @@
       c.n++;
       if (g.pnl > 0) c.wins++;
     });
-    var rows = SYMBOLS.filter(function (s) { return coins[s.coin]; }).map(function (s) {
-      var b = coins[s.coin], px = priceOf(s.id) || b.startPrice;
-      var pos = positions && positions[s.id];
-      var open = pos && priceOf(s.id) ? invPnl(pos.bias, pos.qtyRemaining, pos.entry, priceOf(s.id)) : 0;
+    // Holdings: the Bybit wallet balance the Mac reads at every sync (without
+    // open P&L, which is added live below); the bot's books where it has none.
+    var w = (account && account.wallet) || {};
+    var hasWallet = Object.keys(coins).some(function (c) { return w[c]; });
+    var rows = Object.keys(coins).map(function (coin) {
+      var id = coin + 'USD', b = coins[coin], px = priceOf(id) || b.startPrice;
+      var pos = positions && positions[id];
+      var open = pos && priceOf(id) ? invPnl(pos.bias, pos.qtyRemaining, pos.entry, priceOf(id)) : 0;
       var diff = b.balance - b.startingBalance;
-      return { s: s, b: b, diff: diff, pct: b.startingBalance ? (diff / b.startingBalance) * 100 : 0, usd: diff * px, open: open, openUsd: open * px, c: by[s.id] };
-    }).sort(function (a, b) { return (b.usd + b.openUsd) - (a.usd + a.openUsd); });
-    if (!rows.length) { els.coinStatsCard.innerHTML = '<div class="empty">Coin balances appear after the bot\'s first run.</div>'; return; }
-    var w = account.wallet || {};
-    els.coinStatsCard.innerHTML =
-      '<table class="coinStats"><tr><th>Coin</th><th>Balance</th><th>Since start</th><th>≈ $</th><th>Trades</th></tr>' +
+      var wal = w[coin];
+      var hold = wal ? (wal.balance != null ? +wal.balance : +wal.equity - open) : b.balance;
+      return {
+        coin: coin, id: id, b: b, px: px, open: open, hold: hold, inWallet: !!wal,
+        value: (hold + open) * px, bookUsd: (b.balance + open) * px,
+        changeUsd: (diff + open) * px,
+        pct: b.startingBalance ? ((diff + open) / b.startingBalance) * 100 : 0,
+        low: wal && hold < b.balance * 0.999,
+        c: by[id], chg: livePx[id] && livePx[id].chg,
+      };
+    }).sort(function (a, b) { return b.value - a.value; });
+    if (!rows.length) { els.coinStatsCard.innerHTML = '<div class="coinList"><div class="empty">Coin balances appear after the bot\'s first run.</div></div>'; return; }
+    var total = rows.reduce(function (s, r) { return s + r.value; }, 0);
+    var books = rows.reduce(function (s, r) { return s + r.bookUsd; }, 0);
+    var change = rows.reduce(function (s, r) { return s + r.changeUsd; }, 0);
+    var usdt = w.USDT ? +(w.USDT.balance != null ? w.USDT.balance : w.USDT.equity) : null;
+    var html = '<div class="coinList">' +
+      '<div class="clHead"><span class="t">' + rows.length + ' coins · ' + (hasWallet ? 'Bybit wallet' : 'bot balance') + '</span><span class="v">' + fmtMoney(total) + '</span></div>' +
       rows.map(function (r) {
-        var wal = w[r.s.coin];
-        var low = wal && wal.equity < r.b.balance * 0.999;
-        return '<tr><td>' + r.s.label + '</td>' +
-          '<td>' + fmtCoin(r.b.balance) + '<div class="flat" style="font-size:10px">start ' + fmtCoin(r.b.startingBalance) + (low ? ' · <span class="down">wallet ' + fmtCoin(wal.equity) + '</span>' : '') + '</div></td>' +
-          '<td class="' + coinClass(r.diff, r.s.id) + '">' + fmtCoinSigned(r.diff) + '<div style="font-size:10px">' + (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%' + (r.open ? ' · open <span class="' + coinClass(r.open, r.s.id) + '">' + fmtCoinSigned(r.open) + '</span>' : '') + '</div></td>' +
-          '<td class="' + pnlClass(r.usd + r.openUsd) + '">' + fmtSigned(r.usd + r.openUsd) + '</td>' +
-          '<td>' + (r.c ? r.c.n + ' · ' + Math.round((r.c.wins / r.c.n) * 100) + '% win' : '<span class="flat">—</span>') + '</td></tr>';
-      }).join('') + '</table>' +
-      '<div class="setNote">Balance = the bot\'s own books for that coin (start + realized P&amp;L, fees and funding, in the coin). ≈ $ = the change since start (incl. open P&amp;L) at today\'s price. A red wallet amount means Bybit holds less of the coin than the bot may trade with — fund it.</div>';
+        var share = total > 0 ? Math.max(1, Math.round((r.value / total) * 100)) : 0;
+        var trd = r.c ? ' · ' + r.c.n + ' trade' + (r.c.n === 1 ? '' : 's') + ' · ' + Math.round((r.c.wins / r.c.n) * 100) + '% win' : '';
+        return '<div class="clRow">' +
+          '<div class="clAv" style="background:' + coinColor(r.coin) + '">' + esc(r.coin.slice(0, 4)) + logoHtml(r.coin, 'clLogo') + '</div>' +
+          '<div class="clName"><b>' + esc(r.coin) + '</b><span class="p">$' + fmtPrice(r.px) + '</span>' +
+            (r.chg != null ? '<span class="c ' + pnlClass(r.chg) + '">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(1) + '%</span>' : '') + '</div>' +
+          '<div class="clVal">' + fmtMoney(r.value) + '</div>' +
+          '<div class="clSub">' + (r.low ? '<span class="down">' + fmtCoin(r.hold, r.coin) + '</span>' : fmtCoin(r.hold, r.coin)) +
+            (r.inWallet ? ' · bot ' + fmtCoin(r.b.balance) : '') + trd + '</div>' +
+          '<div class="clChg ' + pnlClass(r.changeUsd) + '">' + fmtSigned(r.changeUsd) + ' · ' + (r.pct >= 0 ? '+' : '') + r.pct.toFixed(2) + '%' +
+            (r.open ? ' <span class="flat">(open)</span>' : '') + '</div>' +
+          '<div class="clBar" title="' + share + '% of the coins"><i style="width:' + share + '%"></i></div>' +
+        '</div>';
+      }).join('') +
+      '<div class="clFoot">' +
+        '<span class="k">Bot P&amp;L since start (in coins)</span><span class="v ' + pnlClass(change) + '">' + fmtSigned(change) + '</span>' +
+        (hasWallet ? '<span class="k">Bot balance (its own books)</span><span class="v">' + fmtMoney(books) + '</span>' : '') +
+        (usdt != null ? '<span class="k">Coins in the wallet</span><span class="v">' + fmtMoney(total) + '</span>' +
+          '<span class="k">USDT reserve</span><span class="v">' + fmtMoney(usdt) + '</span>' +
+          '<span class="sep"></span><span class="k tot">Bybit wallet total</span><span class="v tot">' + fmtMoney(total + usdt) + '</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="clNote">Amounts = what the Bybit wallet holds of each coin (read by the Mac at every sync, every 5 min) plus open P&amp;L, at live prices. "bot" = the bot\'s own books, which it trades on; the wallet keeps a small buffer on top. A red amount means the wallet holds less than the bot: fund it.</div>';
+    els.coinStatsCard.innerHTML = html;
   }
 
   function renderPerformance(trades, started) {
@@ -1299,10 +1430,11 @@
   // Redraw from the stream at most once a second.
   setInterval(function () {
     if (live.pxDirty) { live.pxDirty = false; paintPrices(); }
-    if (live.totalsDirty && live.account && live.positions) { live.totalsDirty = false; renderTotals(live.account, live.positions, lastMarkPrices); }
+    if (live.totalsDirty && live.account && live.positions) { live.totalsDirty = false; renderTotals(live.account, live.positions, lastMarkPrices); renderCoinStats(live.trades, live.account, live.positions); }
     if (!live.dirty || !live.account || !live.positions) return;
     live.dirty = false;
     renderTotals(live.account, live.positions, lastMarkPrices);
+    renderCoinStats(live.trades, live.account, live.positions);
     renderOpenPositions(live.positions, lastMarkPrices, live.pending);
   }, 1000);
 
