@@ -34,9 +34,12 @@ pool. Every coin has its **own balance, counted in that coin**
   of the bot's first run — e.g. 3.52 SOL at $56.75 — and from then on only
   moves with that coin's realized P&L, fees and funding, **in coins**, whatever
   the dollar price does.
-- **Sizing:** a trade is sized so its stop loses **2.5% of that coin's
-  balance** (`RISK_PCT`), in the coin, never more than **25% of it as margin**
-  (`MARGIN_PCT`, at 10x). Size is in contracts of 1 USD (`qty` = dollars).
+- **Sizing:** a trade is sized so its stop loses `RISK_PCT` % of
+  `RISK_BASE`, paid in the coin. `RISK_BASE` is `"coin"`, which means that coin's
+  balance, or `"total"`, which means all coins together in USD, converted to the
+  coin. Live it is **1% of the total**. The margin never exceeds `MARGIN_PCT` of
+  that coin's own balance (90% at 10x). Size is in contracts of 1 USD (`qty` =
+  dollars).
 - **Never more than the wallet holds:** a trade is sized on the smaller of the
   bot's balance and what the Bybit wallet holds of that coin, and only if the
   coin's free balance covers the margin.

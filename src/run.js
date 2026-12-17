@@ -93,6 +93,7 @@ function saveState(st) {
   // Settings are re-stamped every run so the dashboard always shows the live rules.
   st.account.marginPct = P.MARGIN_PCT;
   st.account.riskPct = P.RISK_PCT;
+  st.account.riskBase = P.RISK_BASE || 'coin';
   st.account.startUsdPerCoin = P.START_USD_PER_COIN;
   st.account.targetsR = config.TARGETS_R;
   st.account.entryTf = config.ENTRY_TF;
@@ -354,7 +355,7 @@ async function run() {
   const candidates = entryCandidates(signals, st, events, blocked);
   await exchange.runExchange({ client, st, signals, candidates, events, halt });
   noteWhy(st, events);
-  shadow.update({ shadow: st.shadow, signals, blocked, coins: st.account.coins || {} });
+  shadow.update({ shadow: st.shadow, signals, blocked, coins: st.account.coins || {}, totalUsd: exchange.totalUsd(st) });
   const daily = summary.due(st);
   strategy.rememberSignals(st.usedSignals, {}, { ...st.pending, ...st.positions }); // mark what just opened (or is waiting to fill)
   const alarms = health.check(st, events); // no free margin / balance off from Bybit
@@ -426,7 +427,7 @@ function reset() {
 /* ---------------- output ---------------- */
 
 function printSummary(events, st) {
-  console.log(`\n=== InversBot [${MODE}] (inverse perps, $${P.START_USD_PER_COIN}/coin start, ${P.LEVERAGE}x, risk ${P.RISK_PCT}%/trade, max ${P.MAX_OPEN_POSITIONS}) @ ${new Date().toISOString()} ===\n`);
+  console.log(`\n=== InversBot [${MODE}] (inverse perps, $${P.START_USD_PER_COIN}/coin start, ${P.LEVERAGE}x, risk ${P.RISK_PCT}% of ${P.RISK_BASE === 'total' ? 'all coins' : 'the coin'}/trade, max ${P.MAX_OPEN_POSITIONS}) @ ${new Date().toISOString()} ===\n`);
   for (const ev of events) {
     const c = ev.coin || coinOf(ev.symbol || '');
     if (ev.type === 'enter') {

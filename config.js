@@ -107,7 +107,8 @@ const config = module.exports = {
   // realized P&L, fees and funding — in coins, whatever the dollar price does.
   PORTFOLIO: {
     START_USD_PER_COIN: 200, // starting balance per coin, in USD at the first run's price (then fixed in coins)
-    RISK_PCT: 2.5,           // the stop loses this % of that coin's balance (in coins)
+    RISK_PCT: 2.5,           // the stop loses this % of RISK_BASE (paid in that coin)
+    RISK_BASE: 'coin',       // 'coin' = % of that coin's balance; 'total' = % of all coins' value (USD, converted to the coin)
     MARGIN_PCT: 25,          // max margin per trade, % of that coin's balance (position up to MARGIN_PCT x LEVERAGE %)
     LEVERAGE: 10,
     MAX_OPEN_POSITIONS: 5,

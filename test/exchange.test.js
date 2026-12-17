@@ -233,6 +233,32 @@ test('sizes off the bot\'s coin balance, not a bigger wallet; a smaller wallet c
   assert.equal(st.positions.SOLUSD.qtyTotal, 122);               // only 1 SOL in the wallet
 });
 
+test('RISK_BASE total: the stop loses RISK_PCT % of all coins\' value, paid in the coin, capped by its margin', async () => {
+  const saved = { ...config.PORTFOLIO };
+  Object.assign(config.PORTFOLIO, { RISK_BASE: 'total', RISK_PCT: 1, MARGIN_PCT: 90 });
+  try {
+    const { client } = fakeBybit();
+    const st = freshState();
+    await run(client, st, [candidate('SOLUSD', 1, 80, 100, 0.02)]);
+    const total = exchange.totalUsd(st);
+    assert.ok(total > 200, 'more than one coin set up');
+    const s = st.positions.SOLUSD;
+    // 1% of all coins' USD value, in SOL at $100, lost at the 2% stop
+    assert.ok(near(s.riskAmt, total * 0.01 / 100, 2e-3));
+    assert.ok(s.riskAmt > 0.025 * 2, 'bigger than 2.5% of the 2 SOL balance');
+
+    // a tight stop is still capped at MARGIN_PCT of the coin's own balance
+    const { client: c2 } = fakeBybit();
+    const st2 = freshState();
+    await run(c2, st2, [candidate('SOLUSD', 1, 80, 100, 0.001)]);
+    assert.ok(st2.positions.SOLUSD.margin <= 2 * 0.9 + 1e-9);
+    assert.equal(st2.positions.SOLUSD.qtyTotal, 1800);            // 90% of 2 SOL x 10 x $100
+  } finally {
+    Object.keys(config.PORTFOLIO).forEach(k => delete config.PORTFOLIO[k]);
+    Object.assign(config.PORTFOLIO, saved);
+  }
+});
+
 test('no coin in the wallet: no trade, and the hold says to fund it', async () => {
   const { client } = fakeBybit({ wallet: { BTC: 1, ETH: 1, XRP: 1000, DOGE: 1e5 } });
   const st = freshState();

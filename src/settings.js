@@ -27,7 +27,8 @@ const bool = (v) => (typeof v === 'boolean' ? { value: v } : { error: 'must be t
 // Each field: where it lives in config, how it's checked, and a label.
 const FIELDS = {
   // Money
-  RISK_PCT: { at: ['PORTFOLIO', 'RISK_PCT'], check: num(0.1, 20), label: 'Loss at the stop per trade (% of that coin\'s balance)' },
+  RISK_PCT: { at: ['PORTFOLIO', 'RISK_PCT'], check: num(0.1, 20), label: 'Loss at the stop per trade (% of RISK_BASE)' },
+  RISK_BASE: { at: ['PORTFOLIO', 'RISK_BASE'], check: oneOf('coin', 'total'), label: 'RISK_PCT is a % of ("coin" = that coin\'s balance, "total" = all coins together, in USD)' },
   MARGIN_PCT: { at: ['PORTFOLIO', 'MARGIN_PCT'], check: num(1, 100), label: 'Max margin per trade (% of that coin\'s balance)' },
   START_USD_PER_COIN: { at: ['PORTFOLIO', 'START_USD_PER_COIN'], check: num(10, 100000), label: 'Starting balance per coin (USD worth, fixed in coins at the first run; used for coins not set up yet and after a reset)' },
   LEVERAGE: { at: ['PORTFOLIO', 'LEVERAGE'], check: num(1, 25, { int: true }), label: 'Leverage' },

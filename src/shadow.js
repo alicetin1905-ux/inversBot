@@ -61,7 +61,7 @@ function book(shadow, pos, fills, closedAt) {
 
 // signals: { symbol: { data, analysis } } from this run; blocked: the entries
 // the Fibonacci check held back this run ({ symbol, data, analysis, fibCheck }).
-function update({ shadow, signals, blocked, coins }) {
+function update({ shadow, signals, blocked, coins, totalUsd = 0 }) {
   // 1) advance open shadows over the candles closed since they opened
   for (const pos of Object.values(shadow.open)) {
     const sig = signals[pos.symbol];
@@ -86,7 +86,8 @@ function update({ shadow, signals, blocked, coins }) {
     const entry = b.analysis.price, stop = b.analysis.plan.stop;
     const bal = coins[coinOf(b.symbol)];
     if (!bal || !(bal.balance > 0)) continue;
-    const qty = Math.floor(inverse.contractsFor({ balance: bal.balance, price: entry, stopRatio: stop / entry, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE }) + 1e-9);
+    const riskBalance = P.RISK_BASE === 'total' && totalUsd > 0 ? totalUsd / entry : bal.balance;
+    const qty = Math.floor(inverse.contractsFor({ balance: bal.balance, riskBalance, price: entry, stopRatio: stop / entry, riskPct: P.RISK_PCT, marginPct: P.MARGIN_PCT, leverage: P.LEVERAGE }) + 1e-9);
     const R = config.TARGETS_R || [1, 2, 3], dist = Math.abs(entry - stop), bias = b.analysis.bias;
     const plan = { bias, entry, stop, qty, t1: entry + bias * dist * R[0], t2: entry + bias * dist * R[1], t3: entry + bias * dist * R[2] };
     if (plan.qty <= 0 || (plan.stop - plan.entry) * plan.bias >= 0) continue;
