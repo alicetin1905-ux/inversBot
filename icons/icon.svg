@@ -1,33 +1,77 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- TradeBot app icon: three rising candles over a faint grid, with the
-       dashboard's purple trend line. Full-bleed square — iOS rounds it. -->
+  <!-- InversBot app icon: three growing coin stacks (P&L paid in coins)
+       with the dashboard's purple trend arrow. Full-bleed square, iOS rounds it. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#121a17"/>
+      <stop offset="0" stop-color="#16140f"/>
       <stop offset="1" stop-color="#070a09"/>
     </linearGradient>
     <linearGradient id="glow" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#b98bff" stop-opacity="0"/>
-      <stop offset="1" stop-color="#b98bff" stop-opacity="0.22"/>
+      <stop offset="0" stop-color="#f5c451" stop-opacity="0"/>
+      <stop offset="1" stop-color="#b98bff" stop-opacity="0.20"/>
     </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a8761c"/>
+      <stop offset="0.45" stop-color="#f2c04e"/>
+      <stop offset="1" stop-color="#9a6a16"/>
+    </linearGradient>
+    <radialGradient id="face" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset="1" stop-color="#e2a93a"/>
+    </radialGradient>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
   <rect width="512" height="512" fill="url(#glow)"/>
-  <g stroke="#1b2320" stroke-width="4">
+  <g stroke="#1f1c15" stroke-width="4">
     <line x1="64" y1="152" x2="448" y2="152"/>
     <line x1="64" y1="256" x2="448" y2="256"/>
     <line x1="64" y1="360" x2="448" y2="360"/>
   </g>
-  <!-- candles: red dip, then two green climbs -->
-  <g stroke-linecap="round">
-    <line x1="150" y1="250" x2="150" y2="410" stroke="#ff4d6a" stroke-width="12"/>
-    <rect x="118" y="282" width="64" height="98" rx="10" fill="#ff4d6a"/>
-    <line x1="256" y1="170" x2="256" y2="380" stroke="#35ffb0" stroke-width="12"/>
-    <rect x="224" y="206" width="64" height="140" rx="10" fill="#35ffb0"/>
-    <line x1="362" y1="92" x2="362" y2="310" stroke="#35ffb0" stroke-width="12"/>
-    <rect x="330" y="120" width="64" height="160" rx="10" fill="#35ffb0"/>
+  <g>
+    <path d="M88,402 L88,428 A52,17 0 0 0 192,428 L192,402 Z" fill="url(#side)"/>
+    <path d="M88,428 A52,17 0 0 0 192,428" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M88,376 L88,402 A52,17 0 0 0 192,402 L192,376 Z" fill="url(#side)"/>
+    <path d="M88,402 A52,17 0 0 0 192,402" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M88,350 L88,376 A52,17 0 0 0 192,376 L192,350 Z" fill="url(#side)"/>
+    <path d="M88,376 A52,17 0 0 0 192,376" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <ellipse cx="140" cy="350" rx="52" ry="17" fill="url(#face)" stroke="#9c6f1c" stroke-width="3"/>
+    <ellipse cx="140" cy="350" rx="38" ry="12" fill="none" stroke="#b9862a" stroke-width="3"/>
+    <path d="M204,402 L204,428 A52,17 0 0 0 308,428 L308,402 Z" fill="url(#side)"/>
+    <path d="M204,428 A52,17 0 0 0 308,428" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M204,376 L204,402 A52,17 0 0 0 308,402 L308,376 Z" fill="url(#side)"/>
+    <path d="M204,402 A52,17 0 0 0 308,402" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M204,350 L204,376 A52,17 0 0 0 308,376 L308,350 Z" fill="url(#side)"/>
+    <path d="M204,376 A52,17 0 0 0 308,376" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M204,324 L204,350 A52,17 0 0 0 308,350 L308,324 Z" fill="url(#side)"/>
+    <path d="M204,350 A52,17 0 0 0 308,350" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M204,298 L204,324 A52,17 0 0 0 308,324 L308,298 Z" fill="url(#side)"/>
+    <path d="M204,324 A52,17 0 0 0 308,324" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M204,272 L204,298 A52,17 0 0 0 308,298 L308,272 Z" fill="url(#side)"/>
+    <path d="M204,298 A52,17 0 0 0 308,298" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <ellipse cx="256" cy="272" rx="52" ry="17" fill="url(#face)" stroke="#9c6f1c" stroke-width="3"/>
+    <ellipse cx="256" cy="272" rx="38" ry="12" fill="none" stroke="#b9862a" stroke-width="3"/>
+    <path d="M320,402 L320,428 A52,17 0 0 0 424,428 L424,402 Z" fill="url(#side)"/>
+    <path d="M320,428 A52,17 0 0 0 424,428" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,376 L320,402 A52,17 0 0 0 424,402 L424,376 Z" fill="url(#side)"/>
+    <path d="M320,402 A52,17 0 0 0 424,402" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,350 L320,376 A52,17 0 0 0 424,376 L424,350 Z" fill="url(#side)"/>
+    <path d="M320,376 A52,17 0 0 0 424,376" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,324 L320,350 A52,17 0 0 0 424,350 L424,324 Z" fill="url(#side)"/>
+    <path d="M320,350 A52,17 0 0 0 424,350" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,298 L320,324 A52,17 0 0 0 424,324 L424,298 Z" fill="url(#side)"/>
+    <path d="M320,324 A52,17 0 0 0 424,324" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,272 L320,298 A52,17 0 0 0 424,298 L424,272 Z" fill="url(#side)"/>
+    <path d="M320,298 A52,17 0 0 0 424,298" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,246 L320,272 A52,17 0 0 0 424,272 L424,246 Z" fill="url(#side)"/>
+    <path d="M320,272 A52,17 0 0 0 424,272" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,220 L320,246 A52,17 0 0 0 424,246 L424,220 Z" fill="url(#side)"/>
+    <path d="M320,246 A52,17 0 0 0 424,246" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <path d="M320,194 L320,220 A52,17 0 0 0 424,220 L424,194 Z" fill="url(#side)"/>
+    <path d="M320,220 A52,17 0 0 0 424,220" fill="none" stroke="#7a5512" stroke-width="3"/>
+    <ellipse cx="372" cy="194" rx="52" ry="17" fill="url(#face)" stroke="#9c6f1c" stroke-width="3"/>
+    <ellipse cx="372" cy="194" rx="38" ry="12" fill="none" stroke="#b9862a" stroke-width="3"/>
   </g>
-  <!-- trend line + arrowhead -->
-  <polyline points="84,392 170,330 262,262 350,176 420,112" fill="none" stroke="#b98bff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="446,86 452,152 386,114" fill="#b98bff"/>
+  <polyline points="80,300 160,268 256,190 336,122 404,84" fill="none" stroke="#070a09" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+  <polyline points="80,300 160,268 256,190 336,122 404,84" fill="none" stroke="#b98bff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="448,62 432,128 382,74" fill="#b98bff"/>
 </svg>
