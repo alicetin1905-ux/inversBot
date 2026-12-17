@@ -15,6 +15,7 @@ const config = require('../config');
 
 const PLACE_ORDER = process.argv.includes('--order');
 let problems = 0;
+let allFunded = false;
 const ok = (msg) => console.log('  ✅ ' + msg);
 const warn = (msg) => console.log('  ⚠️  ' + msg);
 const bad = (msg) => { problems++; console.log('  ❌ ' + msg); };
@@ -97,7 +98,8 @@ async function main() {
     if (lines.length) console.log('     coins: ' + lines.join(', '));
     console.log('     ' + funded + '/' + config.SYMBOLS.length + ' coins hold ≥ ' + usd(start * 0.9) + ' worth');
     const need = (config.SYMBOLS.length - funded) * start * 1.03;
-    if (funded === config.SYMBOLS.length) ok('every coin is funded');
+    allFunded = funded === config.SYMBOLS.length;
+    if (allFunded) ok('every coin is funded');
     else if (usdt >= need) ok('enough USDT for --fund (≈ ' + usd(need) + ' needed)');
     else bad('--fund needs ≈ ' + usd(need) + ' USDT, wallet has ' + usd(usdt) + ' — top up demo USDT (Demo Trading → Assets)');
   });
@@ -137,7 +139,7 @@ async function main() {
     console.log('\n6. Order test skipped — run with --order to place and cancel one BTCUSD order far below the market');
   }
 
-  console.log('\n' + (problems ? '❌ ' + problems + ' problem(s) — fix the ones above and run again.' : '✅ Key works. Next: node src/run.js --fund'));
+  console.log('\n' + (problems ? '❌ ' + problems + ' problem(s) — fix the ones above and run again.' : '✅ Key works. Next: ' + (allFunded ? 'node src/run.js' : 'node src/run.js --fund')));
   process.exit(problems ? 1 : 0);
 }
 
