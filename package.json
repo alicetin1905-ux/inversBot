@@ -1,0 +1,17 @@
+{
+  "name": "inversbot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TradeBot's ATLAS + GoldenRatio + CRUCIBLE strategy on Bybit inverse (coin-margined) perps, Demo Trading: P&L in coins, one balance per coin.",
+  "main": "src/run.js",
+  "scripts": {
+    "start": "node src/run.js",
+    "reset": "bash scripts/reset.sh demo",
+    "fund": "node src/run.js --fund",
+    "test": "node --test test/exchange.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
