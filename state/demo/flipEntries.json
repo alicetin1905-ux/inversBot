@@ -38,5 +38,9 @@
   "SUIUSD:240": {
     "bias": 1,
     "price": 0.5639
+  },
+  "BCHUSD:240": {
+    "bias": -1,
+    "price": 179.67
   }
 }
