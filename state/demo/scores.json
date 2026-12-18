@@ -1,28 +1,28 @@
 {
   "BTCUSD": {
-    "score": 16,
+    "score": 21,
     "bias": 0,
-    "at": 1797627797927,
+    "at": 1797631396118,
     "src": "bybit",
     "atr": 1124,
     "adx": 19.8,
     "candle": 1797609600000
   },
   "ETHUSD": {
-    "score": 59,
+    "score": 64,
     "bias": 1,
-    "at": 1797627782874,
+    "at": 1797631383081,
     "src": "bybit",
     "atr": 40.2389,
     "adx": 21.6,
     "candle": 1797609600000,
     "wait": "weak",
-    "why": "score 59 is below the entry minimum of 65"
+    "why": "score 64 is below the entry minimum of 65"
   },
   "XRPUSD": {
     "score": 43,
     "bias": 1,
-    "at": 1797627783802,
+    "at": 1797631384651,
     "src": "bybit",
     "atr": 0.0163159,
     "adx": 25.2,
@@ -31,15 +31,15 @@
     "why": "score 43 is below the entry minimum of 65"
   },
   "SOLUSD": {
-    "score": 39,
+    "score": 42,
     "bias": 1,
-    "at": 1797627785382,
+    "at": 1797631385708,
     "src": "bybit",
     "atr": 1.42851,
     "adx": 19.4,
     "candle": 1797609600000,
     "wait": "weak",
-    "why": "score 39 is below the entry minimum of 65"
+    "why": "score 42 is below the entry minimum of 65"
   },
   "ADAUSD": {
     "score": 50,
@@ -53,15 +53,15 @@
     "why": "score 50 is below the entry minimum of 65"
   },
   "DOGEUSD": {
-    "score": 57,
+    "score": 54,
     "bias": 1,
-    "at": 1797627786274,
+    "at": 1797631386316,
     "src": "bybit",
     "atr": 0.00115049,
     "adx": 23.7,
     "candle": 1797609600000,
     "wait": "weak",
-    "why": "score 57 is below the entry minimum of 65"
+    "why": "score 54 is below the entry minimum of 65"
   },
   "DOTUSD": {
     "score": 49,
@@ -75,9 +75,9 @@
     "why": "score 49 is below the entry minimum of 65"
   },
   "MNTUSD": {
-    "score": -18,
+    "score": -21,
     "bias": 0,
-    "at": 1797627786905,
+    "at": 1797631386924,
     "src": "bybit",
     "atr": 0.0119657,
     "adx": 38.4,
@@ -106,58 +106,58 @@
     "why": "score 44 is below the entry minimum of 65"
   },
   "NEARUSD": {
-    "score": 21,
+    "score": 20,
     "bias": 0,
-    "at": 1797627787523,
+    "at": 1797631388310,
     "src": "bybit",
     "atr": 0.070002,
     "adx": 25.5,
     "candle": 1797609600000
   },
   "SUIUSD": {
-    "score": 46,
+    "score": 52,
     "bias": 1,
-    "at": 1797627789559,
+    "at": 1797631389659,
     "src": "bybit",
     "atr": 0.0149799,
     "adx": 29,
     "candle": 1797609600000,
     "wait": "weak",
-    "why": "score 46 is below the entry minimum of 65"
+    "why": "score 52 is below the entry minimum of 65"
   },
   "BCHUSD": {
-    "score": -42,
+    "score": -45,
     "bias": -1,
-    "at": 1797627790611,
+    "at": 1797631390484,
     "src": "bybit",
     "atr": 4.14552,
     "adx": 19.1,
     "candle": 1797609600000,
     "wait": "weak",
-    "why": "score -42 is below the entry minimum of 65"
+    "why": "score -45 is below the entry minimum of 65"
   },
   "HYPEUSD": {
-    "score": 46,
+    "score": 40,
     "bias": 1,
-    "at": 1797627791662,
+    "at": 1797631391539,
     "src": "bybit",
     "atr": 1.83763,
     "adx": 16.6,
     "candle": 1797609600000,
     "wait": "weak",
-    "why": "score 46 is below the entry minimum of 65"
+    "why": "score 40 is below the entry minimum of 65"
   },
   "AAVEUSD": {
-    "score": 71,
+    "score": 66,
     "bias": 1,
-    "at": 1797627793096,
+    "at": 1797631392435,
     "src": "bybit",
     "atr": 2.42568,
     "adx": 26.4,
     "candle": 1797609600000,
     "check": {
       "candle": 1797609600000,
-      "at": 1797627799011,
+      "at": 1797631397839,
       "code": "used",
       "why": "already traded this signal — waits for the score to go neutral or flip first"
     },
@@ -165,9 +165,9 @@
     "why": "already traded this signal — waits for the score to go neutral or flip first"
   },
   "AVAXUSD": {
-    "score": 68,
+    "score": 63,
     "bias": 1,
-    "at": 1797627794801,
+    "at": 1797631393632,
     "src": "bybit",
     "atr": 0.122857,
     "adx": 22.8,
@@ -182,7 +182,7 @@
   "XLMUSD": {
     "score": -9,
     "bias": 0,
-    "at": 1797627795837,
+    "at": 1797631395068,
     "src": "bybit",
     "atr": 0.00265727,
     "adx": 18.2,
