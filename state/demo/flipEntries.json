@@ -31,12 +31,12 @@
     "bias": -1,
     "price": 0.1938
   },
-  "NEARUSD:240": {
-    "bias": -1,
-    "price": 2.232
-  },
-  "SUIUSD:240": {
+  "DOGEUSD:240": {
     "bias": 1,
-    "price": 0.5639
+    "price": 0.04595
+  },
+  "BCHUSD:240": {
+    "bias": -1,
+    "price": 177.09
   }
 }
