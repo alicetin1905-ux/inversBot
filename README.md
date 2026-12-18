@@ -127,6 +127,16 @@ From the phone, `control/commands.json` (each `id` runs once):
   isn't a bot trade (bought/moved by hand): take the wallet as it is now as
   the reference for the balance check. The bot's balances don't change.
 
+## TradingView
+
+`tradingview/inversbot.pine` is the same strategy as a Pine Script v6
+strategy: paste it into TradingView's Pine Editor and add it to a 4H chart of
+the coin's USDT perp (e.g. `BYBIT:SOLUSDT.P`). The score matches the
+backtest's score on 99% of 4H candles; the other 1% are exact ties that
+rounding tips either way. The live order-flow part of the score is not in
+it. Not included: the limits across all coins (max open, per direction, per
+candle, daily loss). TradingView counts P&L in USD, not in the coin.
+
 ## Safety
 
 - `TRADEBOT_HALT=1` in `.env` stops new entries; stops/targets stay on Bybit.
