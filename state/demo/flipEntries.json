@@ -42,5 +42,13 @@
   "SUIUSD:240": {
     "bias": 1,
     "price": 0.5639
+  },
+  "ETHUSD:240": {
+    "bias": 1,
+    "price": 1439.57
+  },
+  "NEARUSD:240": {
+    "bias": -1,
+    "price": 2.243
   }
 }
