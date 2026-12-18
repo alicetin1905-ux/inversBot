@@ -50,5 +50,9 @@
   "HYPEUSD:240": {
     "bias": 1,
     "price": 65.101
+  },
+  "SOLUSD:240": {
+    "bias": 1,
+    "price": 56.3
   }
 }
