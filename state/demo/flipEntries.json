@@ -38,9 +38,5 @@
   "NEARUSD:240": {
     "bias": -1,
     "price": 2.232
-  },
-  "BCHUSD:240": {
-    "bias": -1,
-    "price": 179.81
   }
 }
