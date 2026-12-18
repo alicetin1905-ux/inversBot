@@ -19,7 +19,11 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     steps:
+      # Always main: that's where the Mac pushes its runs, whatever the
+      # repo's default branch (scheduled runs start on the default branch).
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
