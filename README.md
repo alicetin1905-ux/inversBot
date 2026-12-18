@@ -54,7 +54,8 @@ pool. Every coin has its **own balance, counted in that coin**
   3 new per 4H candle. The daily loss limit adds every coin's realized P&L in
   USD (each fill at its own close price).
 - **Dashboard and pushes** show P&L in coins (`+0.25 LTC`) with its USD worth
-  at today's price next to it; "Coins" lists every coin's start, balance,
+  at today's price next to it. Every target shows what it books if it fills
+  (after fees) and, once it has, the profit taken; "Coins" lists every coin's start, balance,
   change in coins and %. "If just held" is what the starting coins would be
   worth now — the total above it is what they've become.
 

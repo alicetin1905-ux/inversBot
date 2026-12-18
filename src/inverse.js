@@ -28,4 +28,12 @@ function contractsFor({ balance, riskBalance, price, stopRatio, riskPct, marginP
   return Math.min(byRisk, byMargin);
 }
 
-module.exports = { pnl, lossAtStop, margin, contractsFor };
+// Coins gained when `qty` contracts close at a target, after the maker fee on
+// both sides of that slice (limit entry and limit target, 0.02% each).
+const MAKER_FEE = 0.0002;
+function targetGain(bias, qty, entry, price) {
+  if (!(qty > 0) || !(entry > 0) || !(price > 0)) return 0;
+  return pnl(bias, qty, entry, price) - qty * (1 / entry + 1 / price) * MAKER_FEE;
+}
+
+module.exports = { pnl, lossAtStop, margin, contractsFor, targetGain };
