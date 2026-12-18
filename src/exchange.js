@@ -312,7 +312,7 @@ async function trackPosition({ client, st, sym, bias, score, live, ratios, inst,
   };
   events.push({
     symbol: sym, coin: coinOf(sym), type: 'enter', bias, score, entry, stop: stopLoss,
-    t1: tp[0], t2: tp[1], t3: tp[2], qty: live.size, margin: posMargin, riskAmt: st.positions[sym].riskAmt, note,
+    t1: tp[0], t2: tp[1], t3: tp[2], qty: live.size, qtyT: [q1, q2, q3], margin: posMargin, riskAmt: st.positions[sym].riskAmt, note,
   });
   return posMargin;
 }

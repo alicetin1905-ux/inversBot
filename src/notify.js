@@ -9,6 +9,7 @@
 
 const config = require('../config');
 const { coinOf } = require('./symbols');
+const { targetGain } = require('./inverse');
 
 const LABEL = (symbol) => coinOf(symbol);
 
@@ -24,6 +25,15 @@ function amt(x) {
   return String(+a.toPrecision(a >= 1 ? Math.max(4, Math.floor(Math.log10(a)) + 3) : 4));
 }
 function money(x, coin) { return `${x < 0 ? '-' : '+'}${amt(x)} ${coin}`; }
+// " (≈ $7.28)": a coin amount at a price, in USD
+function usd(x, price) { return price > 0 ? ` (≈ ${x < 0 ? '-' : '+'}$${Math.abs(x * price).toFixed(2)})` : ''; }
+// What each target books if it fills, and all three together (after fees).
+function gainsLine(ev, coin) {
+  if (!ev.qtyT) return '';
+  const g = ['t1', 't2', 't3'].map((k, i) => targetGain(ev.bias, ev.qtyT[i], ev.entry, ev[k]));
+  const all = g.reduce((a, b) => a + b, 0);
+  return `Profit at T1 ${money(g[0], coin)} · T2 ${money(g[1], coin)} · T3 ${money(g[2], coin)} · all ${money(all, coin)}${usd(all, ev.t3)}\n`;
+}
 
 // Turns run events into ntfy messages. Events that repeat or carry no news
 // (holds, flats, info lines, the "P&L record pending" placeholder that is
@@ -38,7 +48,7 @@ function messagesFor(events, st) {
       const dir = ev.bias === 1 ? 'LONG' : 'SHORT';
       add({
         title: `${coin} ${dir} opened${ev.note ? ' (limit filled)' : ''}`,
-        message: `Entry ${px(ev.entry)} · SL ${px(ev.stop)}\nT1 ${px(ev.t1)} · T2 ${px(ev.t2)} · T3 ${px(ev.t3)}\n$${ev.qty} contracts · margin ${amt(ev.margin)} ${coin} · loss at stop ${amt(ev.riskAmt)} ${coin} · score ${ev.score}`,
+        message: `Entry ${px(ev.entry)} · SL ${px(ev.stop)}\nT1 ${px(ev.t1)} · T2 ${px(ev.t2)} · T3 ${px(ev.t3)}\n${gainsLine(ev, coin)}$${ev.qty} contracts · margin ${amt(ev.margin)} ${coin} · loss at stop ${amt(ev.riskAmt)} ${coin} · score ${ev.score}`,
         tags: [ev.bias === 1 ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'],
       }, coin);
     } else if (ev.type === 'order') {
@@ -53,13 +63,13 @@ function messagesFor(events, st) {
     } else if (ev.type === 'partial') {
       add({
         title: `${coin} ${ev.reason.split(',')[0]} ${money(ev.pnl, coin)}`,
-        message: `${ev.reason} @ ${px(ev.price)}`,
+        message: `${ev.reason} @ ${px(ev.price)}\nProfit taken: ${money(ev.pnl, coin)}${usd(ev.pnl, ev.price)}`,
         tags: ['dart'],
       }, coin);
     } else if (ev.type === 'exit' && !/record pending/.test(ev.reason)) {
       add({
         title: `${coin} closed ${money(ev.pnl, coin)}`,
-        message: `${ev.reason}${ev.price ? ' @ ' + px(ev.price) : ''}`,
+        message: `${ev.reason}${ev.price ? ' @ ' + px(ev.price) : ''}\n${ev.pnl >= 0 ? 'Profit taken' : 'Loss'}: ${money(ev.pnl, coin)}${usd(ev.pnl, ev.price)}`,
         tags: [ev.pnl >= 0 ? 'white_check_mark' : 'x'],
       }, coin);
     }

@@ -816,6 +816,23 @@ test('ntfy alerts: entries and fills in coins, coin balance in the footer', asyn
   } finally { process.env.NTFY_TOPIC = 'off'; }
 });
 
+test('ntfy alerts: profit per target up front, profit taken (in USD too) when a target fills', () => {
+  const notify = require('../src/notify');
+  const inverse = require('../src/inverse');
+  const st = reportState();
+  st.positions.AVAXUSD = {};
+  // the live AVAX trade of 18 Dec: 735 contracts, 183 / 183 / 369
+  const enter = { symbol: 'AVAXUSD', type: 'enter', bias: 1, score: 68, entry: 5.976, stop: 5.817, t1: 6.215, t2: 6.374, t3: 6.533,
+    qty: 735, qtyT: [183, 183, 369], margin: 12.3, riskAmt: 3.36 };
+  const g = [[183, 6.215], [183, 6.374], [369, 6.533]].map(([q, x]) => inverse.targetGain(1, q, 5.976, x));
+  assert.ok(Math.abs(g[0] - 1.165) < 0.005 && Math.abs(g[2] - 5.241) < 0.005, g.join());
+  const [m1, m2] = notify.messagesFor([enter, { symbol: 'AVAXUSD', type: 'partial', reason: 'T1 hit, stop moved to breakeven', pnl: 1.17, price: 6.215 }], st);
+  assert.match(m1.message, /Profit at T1 \+1\.166 AVAX · T2 \+1\.9 AVAX · T3 \+5\.241 AVAX · all \+8\.307 AVAX \(≈ \+\$54\.27\)/);
+  assert.match(m2.message, /Profit taken: \+1\.17 AVAX \(≈ \+\$7\.27\)/);
+  // a short's targets sit below entry and still gain
+  assert.ok(inverse.targetGain(-1, 100, 100, 95) > 0);
+});
+
 test('daily summary: coins won/lost since start, their USD worth, stats', () => {
   const summary = require('../src/summary');
   const at = (h, day = 23) => new Date(2026, 8, day, h, 10).getTime();

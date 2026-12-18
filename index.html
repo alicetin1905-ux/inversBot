@@ -868,10 +868,15 @@
         if (m) taken['t' + m[1]] = (taken['t' + m[1]] || 0) + t.pnl;
         takenSum += t.pnl;
       });
+      // what each target books if it fills (after maker fees, as src/inverse.js targetGain)
+      var tGain = function (q, x) { return q > 0 && x > 0 ? invPnl(pos.bias, q, pos.entry, x) - q * (1 / pos.entry + 1 / x) * 0.0002 : 0; };
+      var plan = { t1: tGain(pos.qtyT1, pos.t1), t2: tGain(pos.qtyT2, pos.t2), t3: tGain(pos.qtyT3, pos.t3) };
+      var planAll = plan.t1 + plan.t2 + plan.t3;
       var tStat = function (k) {
         var hit = pos.filled && pos.filled[k];
-        var extra = taken[k] != null ? '<div class="tpTaken ' + coinClass(taken[k], pos.symbol) + '">' + fmtCoinSigned(taken[k]) + '</div>'
-          : hit ? '<div class="tpTaken flat">booking…</div>' : '';
+        var extra = taken[k] != null ? '<div class="tpTaken ' + coinClass(taken[k], pos.symbol) + '">' + fmtCoinSigned(taken[k]) + ' taken</div>'
+          : hit ? '<div class="tpTaken flat">booking…</div>'
+          : plan[k] > 0 ? '<div class="tpTaken flat">' + fmtCoinSigned(plan[k]) + ' if hit</div>' : '';
         return stat(k.toUpperCase(), fmtPrice(pos[k]) + (hit ? ' ✓' : '') + extra, hit);
       };
 
@@ -883,6 +888,7 @@
           '</div>' +
           markHtml +
           (takenSum ? '<div class="entryNote">taken so far <span class="' + coinClass(takenSum, pos.symbol) + '">' + fmtCoinSigned(takenSum, e.s.coin) + '</span></div>' : '') +
+          (planAll > 0 ? '<div class="entryNote">all targets hit: <span class="' + coinClass(planAll, pos.symbol) + '">' + fmtCoinSigned(planAll, e.s.coin) + '</span> ≈ ' + fmtSigned(planAll * pos.t3) + '</div>' : '') +
           '<div class="posStats">' +
             stat('Stop', fmtPrice(pos.stop)) +
             tStat('t1') + tStat('t2') + tStat('t3') +
