@@ -1,1 +1,26 @@
-{}
+{
+  "AAVEUSD": {
+    "symbol": "AAVEUSD",
+    "coin": "AAVE",
+    "bias": 1,
+    "score": 68,
+    "orderId": "7e981cec-0a9c-4393-b462-10e0175c704f",
+    "price": 92.83,
+    "qty": 583,
+    "stopLoss": 89.75,
+    "ratios": {
+      "t1": 1.049798495686996,
+      "t2": 1.08299749281166,
+      "t3": 1.116196489936324
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.01,
+      "status": "Trading"
+    },
+    "margin": 0.6280297317677476,
+    "placedAt": 1797609794501,
+    "expiresAt": 1797624194501
+  }
+}
