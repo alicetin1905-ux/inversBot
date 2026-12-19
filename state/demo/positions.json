@@ -33,8 +33,8 @@
       "t3": "728be97c-8d5f-4861-9c1f-f13533f22a66"
     },
     "tickSize": 0.001,
-    "markPrice": 6.166,
-    "unrealisedPnl": 2.84628621
+    "markPrice": 6.17,
+    "unrealisedPnl": 2.90432394
   },
   "HYPEUSD": {
     "symbol": "HYPEUSD",
@@ -70,7 +70,7 @@
       "t3": "f11bf59f-2c41-47a5-97d5-58bf12473d68"
     },
     "tickSize": 0.001,
-    "markPrice": 65.919,
-    "unrealisedPnl": -0.01377098
+    "markPrice": 65.949,
+    "unrealisedPnl": -0.01004452
   }
 }
