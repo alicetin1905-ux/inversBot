@@ -31,10 +31,6 @@
     "bias": 1,
     "price": 0.04595
   },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 186.02
-  },
   "ETHUSD:240": {
     "bias": 1,
     "price": 1439.57
@@ -62,5 +58,9 @@
   "BTCUSD:240": {
     "bias": 1,
     "price": 46914.1
+  },
+  "XLMUSD:240": {
+    "bias": 1,
+    "price": 0.1195
   }
 }
