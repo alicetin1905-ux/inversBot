@@ -55,8 +55,12 @@
     "bias": 1,
     "price": 57.63
   },
-  "NEARUSD:240": {
+  "XLMUSD:240": {
     "bias": 1,
-    "price": 2.355
+    "price": 0.118
+  },
+  "BTCUSD:240": {
+    "bias": 1,
+    "price": 45718
   }
 }
