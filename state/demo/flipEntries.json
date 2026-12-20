@@ -42,5 +42,9 @@
   "SOLUSD:240": {
     "bias": 1,
     "price": 57.63
+  },
+  "AVAXUSD:240": {
+    "bias": 1,
+    "price": 6.024
   }
 }
