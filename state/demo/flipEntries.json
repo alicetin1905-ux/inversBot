@@ -15,14 +15,6 @@
     "bias": 1,
     "price": 7.447
   },
-  "AAVEUSD:240": {
-    "bias": 1,
-    "price": 92.17
-  },
-  "AVAXUSD:240": {
-    "bias": 1,
-    "price": 5.951
-  },
   "UNIUSD:240": {
     "bias": 1,
     "price": 4.009
@@ -50,9 +42,5 @@
   "SOLUSD:240": {
     "bias": 1,
     "price": 57.63
-  },
-  "BTCUSD:240": {
-    "bias": 1,
-    "price": 46481.1
   }
 }
