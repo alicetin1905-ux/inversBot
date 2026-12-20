@@ -38,5 +38,9 @@
   "HYPEUSD:240": {
     "bias": 1,
     "price": 66.891
+  },
+  "ETHUSD:240": {
+    "bias": 1,
+    "price": 1554.66
   }
 }
