@@ -50,5 +50,9 @@
   "SOLUSD:240": {
     "bias": 1,
     "price": 57.63
+  },
+  "BTCUSD:240": {
+    "bias": 1,
+    "price": 46481.1
   }
 }
