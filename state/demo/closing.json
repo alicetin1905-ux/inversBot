@@ -1,1 +1,40 @@
-{}
+{
+  "AVAXUSD": {
+    "symbol": "AVAXUSD",
+    "coin": "AVAX",
+    "bias": 1,
+    "entry": 5.976,
+    "stop": 5.988,
+    "initialStop": 5.817,
+    "t1": 6.215,
+    "t2": 6.374,
+    "t3": 6.533,
+    "qtyTotal": 735,
+    "qtyRemaining": 552,
+    "qtyT1": 183,
+    "qtyT2": 183,
+    "qtyT3": 369,
+    "margin": 12.299196787148594,
+    "notional": 122.99196787148594,
+    "riskAmt": 3.361822742232468,
+    "filled": {
+      "t1": true,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": true,
+    "beAfter": "t1",
+    "openedAt": 1797627121909,
+    "score": 68,
+    "orders": {
+      "entry": "8ff92cf1-0aea-4d21-867c-702de8d7a51f",
+      "t1": "e5951506-42a2-435a-90e2-9f4d99b63968",
+      "t2": "64045ac5-25e4-4eb6-b45b-eec777fd7aa2",
+      "t3": "728be97c-8d5f-4861-9c1f-f13533f22a66"
+    },
+    "tickSize": 0.001,
+    "markPrice": 6.019,
+    "unrealisedPnl": 0.6598916,
+    "closedDetectedAt": 1797736021595
+  }
+}

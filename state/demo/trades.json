@@ -17,5 +17,24 @@
     "t2": 6.374,
     "t3": 6.533,
     "qtyTotal": 735
+  },
+  {
+    "symbol": "AVAXUSD",
+    "coin": "AVAX",
+    "bias": 1,
+    "entry": 5.976,
+    "exit": 5.991,
+    "qty": 552,
+    "pnl": 0.12804507,
+    "pnlUsd": 0.76711801437,
+    "reason": "breakeven stop hit",
+    "openedAt": 1797627121909,
+    "closedAt": 1797735829238,
+    "score": 68,
+    "stop": 5.817,
+    "t1": 6.215,
+    "t2": 6.374,
+    "t3": 6.533,
+    "qtyTotal": 735
   }
 ]
