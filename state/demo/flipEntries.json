@@ -27,28 +27,16 @@
     "bias": 1,
     "price": 1439.57
   },
-  "SUIUSD:240": {
-    "bias": 1,
-    "price": 0.5604
-  },
-  "HYPEUSD:240": {
-    "bias": 1,
-    "price": 65.101
-  },
-  "XRPUSD:240": {
-    "bias": 1,
-    "price": 0.7664
-  },
   "SOLUSD:240": {
     "bias": 1,
     "price": 57.63
   },
-  "AVAXUSD:240": {
-    "bias": 1,
-    "price": 6.024
+  "NEARUSD:240": {
+    "bias": -1,
+    "price": 2.317
   },
-  "AAVEUSD:240": {
-    "bias": 1,
-    "price": 95.47
+  "XLMUSD:240": {
+    "bias": -1,
+    "price": 0.1169
   }
 }
