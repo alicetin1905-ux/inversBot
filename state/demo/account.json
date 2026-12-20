@@ -86,24 +86,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 46835.8,
-    "ETHUSD": 1553.63,
+    "BTCUSD": 46809.55,
+    "ETHUSD": 1552.94,
     "XRPUSD": 0.7873,
-    "SOLUSD": 60.28,
+    "SOLUSD": 60.27,
     "ADAUSD": 0.1337,
-    "DOGEUSD": 0.04952,
-    "DOTUSD": 0.5882,
+    "DOGEUSD": 0.04956,
+    "DOTUSD": 0.5884,
     "MNTUSD": 0.2014,
-    "LTCUSD": 43.92,
-    "LINKUSD": 7.943,
+    "LTCUSD": 43.98,
+    "LINKUSD": 7.944,
     "NEARUSD": 2.34,
     "SUIUSD": 0.5939,
     "BCHUSD": 184.68,
-    "HYPEUSD": 67.037,
-    "AAVEUSD": 95.53,
-    "AVAXUSD": 6.044,
-    "XLMUSD": 0.11784,
-    "UNIUSD": 4.467
+    "HYPEUSD": 67.03,
+    "AAVEUSD": 95.51,
+    "AVAXUSD": 6.041,
+    "XLMUSD": 0.11779,
+    "UNIUSD": 4.465
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -127,37 +127,37 @@
       "balance": 5.5e-7,
       "equity": 5.5e-7,
       "available": 5.5e-7,
-      "usdValue": 0.02592936
+      "usdValue": 0.02591663
     },
     "ETH": {
       "balance": 0.14491961,
       "equity": 0.14491961,
       "available": 0.14491961,
-      "usdValue": 225.30369513
+      "usdValue": 225.18097329
     },
     "XRP": {
       "balance": 274.99473,
       "equity": 274.99473,
       "available": 274.99473,
-      "usdValue": 216.7392964
+      "usdValue": 216.68649741
     },
     "SOL": {
       "balance": 3.69737329,
       "equity": 3.69737329,
       "available": 3.69737329,
-      "usdValue": 222.99238409
+      "usdValue": 222.87979168
     },
     "ADA": {
       "balance": 0.00564,
       "equity": 0.00564,
       "available": 0.00564,
-      "usdValue": 0.00075482
+      "usdValue": 0.00075483
     },
     "DOGE": {
       "balance": 4538.9565,
       "equity": 4538.9565,
       "available": 4538.9565,
-      "usdValue": 224.9747406
+      "usdValue": 225.01286784
     },
     "DOT": {
       "balance": 0.000474,
@@ -169,67 +169,67 @@
       "balance": 1075.8231,
       "equity": 1075.8231,
       "available": 1075.8231,
-      "usdValue": 217.65084718
+      "usdValue": 217.56262968
     },
     "LTC": {
       "balance": 0.00000783,
       "equity": 0.00000783,
       "available": 0.00000783,
-      "usdValue": 0.00034447
+      "usdValue": 0.00034485
     },
     "LINK": {
       "balance": 0.000482,
       "equity": 0.000482,
       "available": 0.000482,
-      "usdValue": 0.00383382
+      "usdValue": 0.0038348
     },
     "NEAR": {
       "balance": 91.33857,
       "equity": 91.33857,
       "available": 91.33857,
-      "usdValue": 213.85702228
+      "usdValue": 213.92936243
     },
     "SUI": {
       "balance": 374.05605305,
       "equity": 374.05605305,
       "available": 374.05605305,
-      "usdValue": 222.48854035
+      "usdValue": 222.34677311
     },
     "BCH": {
       "balance": 1.1515473,
       "equity": 1.1515473,
       "available": 1.1515473,
-      "usdValue": 212.92785535
+      "usdValue": 212.8759862
     },
     "HYPE": {
       "balance": 3.21985442,
-      "equity": 3.34366339,
-      "available": 2.4094774799999996,
-      "usdValue": 224.21087707
+      "equity": 3.341861,
+      "available": 2.40929724,
+      "usdValue": 224.0017616
     },
     "AAVE": {
       "balance": 2.2776201,
       "equity": 2.2776201,
       "available": 2.2776201,
-      "usdValue": 217.8807169
+      "usdValue": 217.84320905
     },
     "AVAX": {
       "balance": 36.83702437,
       "equity": 36.83702437,
       "available": 36.83702437,
-      "usdValue": 222.87563793
+      "usdValue": 222.75974865
     },
     "XLM": {
       "balance": 1776.5217,
       "equity": 1776.5217,
       "available": 1776.5217,
-      "usdValue": 209.33288147
+      "usdValue": 209.26715017
     },
     "UNI": {
       "balance": 0.00875,
       "equity": 0.00875,
       "available": 0.00875,
-      "usdValue": 0.03913655
+      "usdValue": 0.03912748
     },
     "USDT": {
       "balance": 149.46605329,
@@ -357,7 +357,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797796922958,
+  "updatedAt": 1797796999470,
   "fundingError": null,
   "health": {},
   "riskBase": "total",

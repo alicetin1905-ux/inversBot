@@ -31,8 +31,12 @@
     "bias": -1,
     "price": 0.1169
   },
-  "ETHUSD:240": {
+  "NEARUSD:240": {
+    "bias": -1,
+    "price": 2.339
+  },
+  "HYPEUSD:240": {
     "bias": 1,
-    "price": 1533.03
+    "price": 66.891
   }
 }
