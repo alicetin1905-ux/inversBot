@@ -1,28 +1,4 @@
 {
-  "XRPUSD": {
-    "symbol": "XRPUSD",
-    "coin": "XRP",
-    "bias": -1,
-    "score": -68,
-    "orderId": "03db00db-5ebe-4210-95ab-fb00ca6186cd",
-    "price": 0.7523,
-    "qty": 814,
-    "stopLoss": 0.7709,
-    "ratios": {
-      "t1": 0.962977123229808,
-      "t2": 0.9382952053830134,
-      "t3": 0.9136132875362186
-    },
-    "inst": {
-      "qtyStep": 1,
-      "minOrderQty": 1,
-      "tickSize": 0.0001,
-      "status": "Trading"
-    },
-    "margin": 108.20151535291772,
-    "placedAt": 1797868996155,
-    "expiresAt": 1797883396155
-  },
   "SUIUSD": {
     "symbol": "SUIUSD",
     "coin": "SUI",
