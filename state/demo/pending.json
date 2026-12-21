@@ -1,1 +1,50 @@
-{}
+{
+  "XRPUSD": {
+    "symbol": "XRPUSD",
+    "coin": "XRP",
+    "bias": -1,
+    "score": -68,
+    "orderId": "03db00db-5ebe-4210-95ab-fb00ca6186cd",
+    "price": 0.7523,
+    "qty": 814,
+    "stopLoss": 0.7709,
+    "ratios": {
+      "t1": 0.962977123229808,
+      "t2": 0.9382952053830134,
+      "t3": 0.9136132875362186
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.0001,
+      "status": "Trading"
+    },
+    "margin": 108.20151535291772,
+    "placedAt": 1797868996155,
+    "expiresAt": 1797883396155
+  },
+  "SUIUSD": {
+    "symbol": "SUIUSD",
+    "coin": "SUI",
+    "bias": -1,
+    "score": -66,
+    "orderId": "39031745-d713-4c50-9f70-d3dffa1bb92a",
+    "price": 0.5699,
+    "qty": 682,
+    "stopLoss": 0.5873,
+    "ratios": {
+      "t1": 0.9541893219562025,
+      "t2": 0.9236488699270046,
+      "t3": 0.8931084178978062
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.0001,
+      "status": "Trading"
+    },
+    "margin": 119.67011756448501,
+    "placedAt": 1797868996155,
+    "expiresAt": 1797883396155
+  }
+}
