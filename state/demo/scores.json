@@ -2,38 +2,38 @@
   "BTCUSD": {
     "score": -50,
     "bias": -1,
-    "at": 1797858200243,
+    "at": 1797861793772,
     "src": "bybit",
     "atr": 948.587,
     "adx": 13.8,
     "candle": 1797840000000
   },
   "ETHUSD": {
-    "score": -44,
+    "score": -39,
     "bias": -1,
-    "at": 1797858183602,
+    "at": 1797861782373,
     "src": "bybit",
     "atr": 37.6165,
     "adx": 22.2,
     "candle": 1797840000000,
     "wait": "weak",
-    "why": "score -44 is below the entry minimum of 65"
+    "why": "score -39 is below the entry minimum of 65"
   },
   "XRPUSD": {
-    "score": -41,
+    "score": -46,
     "bias": -1,
-    "at": 1797858184652,
+    "at": 1797861782902,
     "src": "bybit",
     "atr": 0.0147904,
     "adx": 24.6,
     "candle": 1797840000000,
     "wait": "weak",
-    "why": "score -41 is below the entry minimum of 65"
+    "why": "score -46 is below the entry minimum of 65"
   },
   "SOLUSD": {
     "score": -38,
     "bias": -1,
-    "at": 1797858186013,
+    "at": 1797861783361,
     "src": "bybit",
     "atr": 1.28761,
     "adx": 21.4,
@@ -53,15 +53,13 @@
     "why": "score 50 is below the entry minimum of 65"
   },
   "DOGEUSD": {
-    "score": -32,
-    "bias": -1,
-    "at": 1797858187418,
+    "score": -22,
+    "bias": 0,
+    "at": 1797861784542,
     "src": "bybit",
     "atr": 0.00114317,
     "adx": 23.5,
-    "candle": 1797840000000,
-    "wait": "weak",
-    "why": "score -32 is below the entry minimum of 65"
+    "candle": 1797840000000
   },
   "DOTUSD": {
     "score": 49,
@@ -75,15 +73,15 @@
     "why": "score 49 is below the entry minimum of 65"
   },
   "MNTUSD": {
-    "score": -59,
+    "score": -56,
     "bias": -1,
-    "at": 1797858189430,
+    "at": 1797861785035,
     "src": "bybit",
     "atr": 0.00858704,
     "adx": 39.8,
     "candle": 1797840000000,
     "wait": "weak",
-    "why": "score -59 is below the entry minimum of 65"
+    "why": "score -56 is below the entry minimum of 65"
   },
   "LTCUSD": {
     "score": 58,
@@ -108,20 +106,20 @@
     "why": "score 44 is below the entry minimum of 65"
   },
   "NEARUSD": {
-    "score": -54,
+    "score": -51,
     "bias": -1,
-    "at": 1797858190828,
+    "at": 1797861786071,
     "src": "bybit",
     "atr": 0.0679934,
     "adx": 16.5,
     "candle": 1797840000000,
     "wait": "weak",
-    "why": "score -54 is below the entry minimum of 65"
+    "why": "score -51 is below the entry minimum of 65"
   },
   "SUIUSD": {
     "score": -54,
     "bias": -1,
-    "at": 1797858192913,
+    "at": 1797861787030,
     "src": "bybit",
     "atr": 0.014073,
     "adx": 25.7,
@@ -132,7 +130,7 @@
   "BCHUSD": {
     "score": -58,
     "bias": -1,
-    "at": 1797858194264,
+    "at": 1797861787759,
     "src": "bybit",
     "atr": 3.76665,
     "adx": 12.3,
@@ -141,38 +139,38 @@
     "why": "score -58 is below the entry minimum of 65"
   },
   "HYPEUSD": {
-    "score": 29,
-    "bias": 1,
-    "at": 1797858195669,
+    "score": 24,
+    "bias": 0,
+    "at": 1797861788988,
     "src": "bybit",
     "atr": 1.56378,
     "adx": 25.7,
     "candle": 1797840000000
   },
   "AAVEUSD": {
-    "score": -10,
+    "score": -5,
     "bias": 0,
-    "at": 1797858196566,
+    "at": 1797861790383,
     "src": "bybit",
     "atr": 2.07975,
     "adx": 33.7,
     "candle": 1797840000000
   },
   "AVAXUSD": {
-    "score": -61,
+    "score": -58,
     "bias": -1,
-    "at": 1797858197952,
+    "at": 1797861791797,
     "src": "bybit",
     "atr": 0.11299,
     "adx": 20.8,
     "candle": 1797840000000,
     "wait": "weak",
-    "why": "score -61 is below the entry minimum of 65"
+    "why": "score -58 is below the entry minimum of 65"
   },
   "XLMUSD": {
     "score": -61,
     "bias": -1,
-    "at": 1797858199337,
+    "at": 1797861793158,
     "src": "bybit",
     "atr": 0.00246992,
     "adx": 14.5,
