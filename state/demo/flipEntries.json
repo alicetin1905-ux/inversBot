@@ -46,5 +46,9 @@
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.939
+  },
+  "BTCUSD:240": {
+    "bias": -1,
+    "price": 45954
   }
 }
