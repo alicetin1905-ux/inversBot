@@ -19,14 +19,6 @@
     "bias": 1,
     "price": 4.009
   },
-  "DOGEUSD:240": {
-    "bias": 1,
-    "price": 0.04595
-  },
-  "SOLUSD:240": {
-    "bias": 1,
-    "price": 57.63
-  },
   "XLMUSD:240": {
     "bias": -1,
     "price": 0.1169
@@ -35,12 +27,8 @@
     "bias": 1,
     "price": 66.891
   },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1554.66
-  },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 184.74
+  "NEARUSD:240": {
+    "bias": -1,
+    "price": 2.318
   }
 }
