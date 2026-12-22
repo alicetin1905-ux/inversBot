@@ -47,10 +47,6 @@
     "bias": -1,
     "price": 1452.03
   },
-  "SOLUSD:240": {
-    "bias": -1,
-    "price": 56.97
-  },
   "BCHUSD:240": {
     "bias": -1,
     "price": 175.76
@@ -58,9 +54,5 @@
   "AAVEUSD:240": {
     "bias": -1,
     "price": 91.09
-  },
-  "HYPEUSD:240": {
-    "bias": -1,
-    "price": 64.906
   }
 }
