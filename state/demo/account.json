@@ -8,7 +8,7 @@
       "walletBase": 0.14491961
     },
     "XRP": {
-      "balance": 260.688,
+      "balance": 233.2901566,
       "startingBalance": 260.688,
       "startPrice": 0.7672,
       "startedAt": 1797521773506,
@@ -86,24 +86,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 48103.61,
-    "ETHUSD": 1552.23,
-    "XRPUSD": 0.7856,
-    "SOLUSD": 61.32,
-    "ADAUSD": 0.1309,
-    "DOGEUSD": 0.05144,
-    "DOTUSD": 0.5646,
-    "MNTUSD": 0.198,
-    "LTCUSD": 42.96,
-    "LINKUSD": 7.971,
-    "NEARUSD": 2.262,
-    "SUIUSD": 0.5822,
-    "BCHUSD": 185.63,
-    "HYPEUSD": 69.335,
-    "AAVEUSD": 93.9,
-    "AVAXUSD": 5.868,
-    "XLMUSD": 0.11594,
-    "UNIUSD": 4.484
+    "BTCUSD": 48555.71,
+    "ETHUSD": 1559.45,
+    "XRPUSD": 0.7853,
+    "SOLUSD": 61.53,
+    "ADAUSD": 0.1312,
+    "DOGEUSD": 0.05145,
+    "DOTUSD": 0.5643,
+    "MNTUSD": 0.1974,
+    "LTCUSD": 43.33,
+    "LINKUSD": 7.972,
+    "NEARUSD": 2.273,
+    "SUIUSD": 0.5853,
+    "BCHUSD": 186.33,
+    "HYPEUSD": 69.071,
+    "AAVEUSD": 93.55,
+    "AVAXUSD": 5.887,
+    "XLMUSD": 0.11617,
+    "UNIUSD": 4.448
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -357,7 +357,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797976998862,
+  "updatedAt": 1797980523593,
   "fundingError": null,
   "health": {
     "mismatch": {
