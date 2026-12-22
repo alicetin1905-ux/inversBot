@@ -82,7 +82,8 @@ const config = module.exports = {
   TARGET_SPLIT: [0.40, 0.35, 0.25], // T1 / T2 / T3 shares, must sum to 1
   // T1 / T2 / T3 at these multiples of the stop distance (R) from entry.
   // null = the strategy's own levels (1R / 2R / 3R, T2 liquidity-refined).
-  TARGETS_R: [1.5, 2.5, 3.5],
+  // Backtest 2020-26 (live rules): 1/2/3R PF 1.43 -> 1.48, higher every year.
+  TARGETS_R: [1, 2, 3],
   // Stop = entry -/+ this many ATRs, widened to the Chandelier Exit stop when that's further.
   STOP_ATR: 1.5,
   // The final stop distance (after the Chandelier and liquidity checks) times
