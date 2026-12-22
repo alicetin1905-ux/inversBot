@@ -42,5 +42,33 @@
   "SUIUSD:240": {
     "bias": -1,
     "price": 0.5706
+  },
+  "ETHUSD:240": {
+    "bias": -1,
+    "price": 1452.03
+  },
+  "SOLUSD:240": {
+    "bias": -1,
+    "price": 56.97
+  },
+  "DOGEUSD:240": {
+    "bias": -1,
+    "price": 0.04703
+  },
+  "BCHUSD:240": {
+    "bias": -1,
+    "price": 175.76
+  },
+  "HYPEUSD:240": {
+    "bias": -1,
+    "price": 63.985
+  },
+  "AAVEUSD:240": {
+    "bias": -1,
+    "price": 91.09
+  },
+  "BTCUSD:240": {
+    "bias": -1,
+    "price": 44932.9
   }
 }
