@@ -54,9 +54,5 @@
   "AAVEUSD:240": {
     "bias": -1,
     "price": 91.09
-  },
-  "SOLUSD:240": {
-    "bias": -1,
-    "price": 57.93
   }
 }

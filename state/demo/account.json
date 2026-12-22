@@ -86,24 +86,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 47245.11,
-    "ETHUSD": 1529.14,
-    "XRPUSD": 0.7709,
-    "SOLUSD": 60.02,
-    "ADAUSD": 0.1273,
-    "DOGEUSD": 0.05051,
-    "DOTUSD": 0.5493,
-    "MNTUSD": 0.1926,
-    "LTCUSD": 42.93,
-    "LINKUSD": 7.824,
-    "NEARUSD": 2.194,
-    "SUIUSD": 0.5675,
-    "BCHUSD": 182.29,
-    "HYPEUSD": 68.03,
-    "AAVEUSD": 92.52,
-    "AVAXUSD": 5.748,
-    "XLMUSD": 0.114,
-    "UNIUSD": 4.35
+    "BTCUSD": 48103.61,
+    "ETHUSD": 1552.23,
+    "XRPUSD": 0.7856,
+    "SOLUSD": 61.32,
+    "ADAUSD": 0.1309,
+    "DOGEUSD": 0.05144,
+    "DOTUSD": 0.5646,
+    "MNTUSD": 0.198,
+    "LTCUSD": 42.96,
+    "LINKUSD": 7.971,
+    "NEARUSD": 2.262,
+    "SUIUSD": 0.5822,
+    "BCHUSD": 185.63,
+    "HYPEUSD": 69.335,
+    "AAVEUSD": 93.9,
+    "AVAXUSD": 5.868,
+    "XLMUSD": 0.11594,
+    "UNIUSD": 4.484
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -357,9 +357,14 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797973624327,
+  "updatedAt": 1797976998862,
   "fundingError": null,
-  "health": {},
+  "health": {
+    "mismatch": {
+      "runs": 1,
+      "since": 1797976998861
+    }
+  },
   "riskBase": "total",
   "maxCoinRiskPct": 10,
   "retired": {
