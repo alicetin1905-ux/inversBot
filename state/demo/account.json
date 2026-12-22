@@ -86,22 +86,22 @@
     }
   },
   "prices": {
-    "BTCUSD": 45762.8,
-    "ETHUSD": 1505.55,
-    "XRPUSD": 0.7563,
-    "SOLUSD": 58.06,
+    "BTCUSD": 45705.4,
+    "ETHUSD": 1503.4,
+    "XRPUSD": 0.7558,
+    "SOLUSD": 58.01,
     "ADAUSD": 0.1262,
-    "DOGEUSD": 0.04807,
-    "DOTUSD": 0.5508,
-    "MNTUSD": 0.1951,
-    "LTCUSD": 41.78,
-    "LINKUSD": 7.716,
-    "NEARUSD": 2.153,
+    "DOGEUSD": 0.04805,
+    "DOTUSD": 0.5507,
+    "MNTUSD": 0.1956,
+    "LTCUSD": 41.77,
+    "LINKUSD": 7.713,
+    "NEARUSD": 2.152,
     "SUIUSD": 0.5615,
-    "BCHUSD": 184,
-    "HYPEUSD": 65.231,
-    "AAVEUSD": 93.11,
-    "AVAXUSD": 5.752,
+    "BCHUSD": 183.73,
+    "HYPEUSD": 65.209,
+    "AAVEUSD": 93.1,
+    "AVAXUSD": 5.75,
     "XLMUSD": 0.1119,
     "UNIUSD": 4.348
   },
@@ -127,115 +127,115 @@
       "balance": 5.5e-7,
       "equity": 5.5e-7,
       "available": 5.5e-7,
-      "usdValue": 0.02533097
+      "usdValue": 0.02530581
     },
     "ETH": {
       "balance": 0.14491961,
       "equity": 0.14491961,
       "available": 0.14491961,
-      "usdValue": 218.19957349
+      "usdValue": 217.93198985
     },
     "XRP": {
       "balance": 274.69150173,
-      "equity": 268.96882473,
-      "available": 166.52665657000003,
-      "usdValue": 203.63683514
+      "equity": 269.68084674,
+      "available": 166.45545437000004,
+      "usdValue": 204.05158556
     },
     "SOL": {
       "balance": 3.69737329,
       "equity": 3.69737329,
       "available": 3.69737329,
-      "usdValue": 214.67010705
+      "usdValue": 214.48471336
     },
     "ADA": {
       "balance": 0.00564,
       "equity": 0.00564,
       "available": 0.00564,
-      "usdValue": 0.00071217
+      "usdValue": 0.0007121
     },
     "DOGE": {
       "balance": 4538.9565,
       "equity": 4538.9565,
       "available": 4538.9565,
-      "usdValue": 218.15858963
+      "usdValue": 218.06690271
     },
     "DOT": {
       "balance": 0.000474,
       "equity": 0.000474,
       "available": 0.000474,
-      "usdValue": 0.0002614
+      "usdValue": 0.00026128
     },
     "MNT": {
       "balance": 1075.8231,
       "equity": 1075.8231,
       "available": 1075.8231,
-      "usdValue": 209.99744165
+      "usdValue": 210.38796543
     },
     "LTC": {
       "balance": 0.00000783,
       "equity": 0.00000783,
       "available": 0.00000783,
-      "usdValue": 0.00032776
+      "usdValue": 0.00032758
     },
     "LINK": {
       "balance": 0.000482,
       "equity": 0.000482,
       "available": 0.000482,
-      "usdValue": 0.00372465
+      "usdValue": 0.0037222
     },
     "NEAR": {
       "balance": 91.33857,
       "equity": 91.33857,
       "available": 91.33857,
-      "usdValue": 196.65504672
+      "usdValue": 196.71012387
     },
     "SUI": {
       "balance": 374.05605305,
       "equity": 374.05605305,
       "available": 374.05605305,
-      "usdValue": 210.20790608
+      "usdValue": 210.00479364
     },
     "BCH": {
       "balance": 1.1515473,
       "equity": 1.1515473,
       "available": 1.1515473,
-      "usdValue": 211.9432778
+      "usdValue": 211.58174262
     },
     "HYPE": {
       "balance": 3.21659045,
-      "equity": 3.11641871,
-      "available": 2.38381543,
-      "usdValue": 203.26981333
+      "equity": 3.11362582,
+      "available": 2.38353615,
+      "usdValue": 203.03793324
     },
     "AAVE": {
       "balance": 2.2776201,
       "equity": 2.2776201,
       "available": 2.2776201,
-      "usdValue": 212.32898374
+      "usdValue": 212.27590836
     },
     "AVAX": {
       "balance": 36.83702437,
       "equity": 36.83702437,
       "available": 36.83702437,
-      "usdValue": 211.8076961
+      "usdValue": 211.74941993
     },
     "XLM": {
       "balance": 1776.5217,
       "equity": 1776.5217,
       "available": 1776.5217,
-      "usdValue": 198.99174866
+      "usdValue": 199.01661996
     },
     "UNI": {
       "balance": 0.00875,
       "equity": 0.00875,
       "available": 0.00875,
-      "usdValue": 0.03811965
+      "usdValue": 0.0380973
     },
     "USDT": {
       "balance": 149.46605329,
       "equity": 149.46605329,
       "available": 149.46605329,
-      "usdValue": 149.29835238
+      "usdValue": 149.29790398
     }
   },
   "settings": {
@@ -357,7 +357,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1797912123142,
+  "updatedAt": 1797912197611,
   "fundingError": null,
   "health": {},
   "riskBase": "total",
