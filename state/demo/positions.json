@@ -1,41 +1,4 @@
 {
-  "HYPEUSD": {
-    "symbol": "HYPEUSD",
-    "coin": "HYPE",
-    "bias": 1,
-    "entry": 66.03000003,
-    "stop": 63.593,
-    "initialStop": 63.593,
-    "t1": 69.685,
-    "t2": 72.122,
-    "t3": 74.559,
-    "qtyTotal": 540,
-    "qtyRemaining": 540,
-    "qtyT1": 135,
-    "qtyT2": 135,
-    "qtyT3": 270,
-    "margin": 0.8178100859528351,
-    "notional": 8.178100859528351,
-    "riskAmt": 0.31339977733419616,
-    "filled": {
-      "t1": false,
-      "t2": false,
-      "t3": false
-    },
-    "breakeven": false,
-    "beAfter": "t1",
-    "openedAt": 1797642193593,
-    "score": 74,
-    "orders": {
-      "entry": "0cf67e41-f572-4d5f-ab25-ab62746e5fc1",
-      "t1": "40b9c730-3386-4c1d-9312-bc6616bea225",
-      "t2": "cd4b50bc-42cc-4b41-a6ee-da5dd7648855",
-      "t3": "f11bf59f-2c41-47a5-97d5-58bf12473d68"
-    },
-    "tickSize": 0.001,
-    "markPrice": 64.908,
-    "unrealisedPnl": -0.14136669
-  },
   "XRPUSD": {
     "symbol": "XRPUSD",
     "coin": "XRP",
@@ -70,7 +33,7 @@
       "t3": "aba647b8-dccc-4eae-982a-b7669690aeaf"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.7535,
-    "unrealisedPnl": -1.72318272
+    "markPrice": 0.7413,
+    "unrealisedPnl": 16.05580289
   }
 }
