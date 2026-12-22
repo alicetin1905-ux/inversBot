@@ -22,7 +22,7 @@ AAVE, AVAX, XLM, UNI — `BTCUSD`, `ETHUSD`, … in `config.js`.
   still run to their own exits. Backtest 2021-2026: shorts alone added
   +40% (2022) and +45% (2026) in coins in the bear years, longs alone +1% and
   -14%; in bull years both directions together did best.
-- **Exits:** stop on the exchange, T1/T2/T3 at 1.5/2.5/3.5R (25/25/50%), stop
+- **Exits:** stop on the exchange, T1/T2/T3 at 1/2/3R (25/25/50%), stop
   to breakeven after T1, to T1 after T2, close on a firm score flip. The stop
   is the further of 1.5 ATR and the Chandelier Exit, then pulled in by
   `STOP_SCALE` (live **0.85**: 15% closer; the targets follow in R).
