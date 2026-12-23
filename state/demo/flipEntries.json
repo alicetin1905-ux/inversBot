@@ -34,5 +34,13 @@
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.672
+  },
+  "MNTUSD:240": {
+    "bias": -1,
+    "price": 0.1924
+  },
+  "BTCUSD:240": {
+    "bias": 1,
+    "price": 47023.5
   }
 }
