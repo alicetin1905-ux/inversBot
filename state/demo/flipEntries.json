@@ -19,28 +19,28 @@
     "bias": 1,
     "price": 4.009
   },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 184.9
-  },
-  "SOLUSD:240": {
-    "bias": 1,
-    "price": 60.39
-  },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1546.09
-  },
   "DOGEUSD:240": {
     "bias": 1,
     "price": 0.05121
   },
-  "HYPEUSD:240": {
-    "bias": 1,
-    "price": 68.516
-  },
   "BTCUSD:240": {
     "bias": 1,
     "price": 48019.9
+  },
+  "NEARUSD:240": {
+    "bias": -1,
+    "price": 2.155
+  },
+  "SUIUSD:240": {
+    "bias": -1,
+    "price": 0.5569
+  },
+  "AAVEUSD:240": {
+    "bias": -1,
+    "price": 89.74
+  },
+  "AVAXUSD:240": {
+    "bias": -1,
+    "price": 5.672
   }
 }
