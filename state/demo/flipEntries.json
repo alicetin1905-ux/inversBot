@@ -31,10 +31,6 @@
     "bias": 1,
     "price": 47023.5
   },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1527.48
-  },
   "AAVEUSD:240": {
     "bias": -1,
     "price": 90.81
@@ -43,8 +39,8 @@
     "bias": -1,
     "price": 0.1899
   },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 181.26
+  "SUIUSD:240": {
+    "bias": -1,
+    "price": 0.5605
   }
 }
