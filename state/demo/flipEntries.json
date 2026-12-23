@@ -19,14 +19,6 @@
     "bias": 1,
     "price": 4.009
   },
-  "DOGEUSD:240": {
-    "bias": 1,
-    "price": 0.05121
-  },
-  "BTCUSD:240": {
-    "bias": 1,
-    "price": 48019.9
-  },
   "NEARUSD:240": {
     "bias": -1,
     "price": 2.155
