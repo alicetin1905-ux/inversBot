@@ -54,5 +54,9 @@
   "AAVEUSD:240": {
     "bias": -1,
     "price": 90.81
+  },
+  "XRPUSD:240": {
+    "bias": 1,
+    "price": 0.7746
   }
 }
