@@ -1,1 +1,39 @@
-{}
+{
+  "HYPEUSD": {
+    "symbol": "HYPEUSD",
+    "coin": "HYPE",
+    "bias": 1,
+    "entry": 67.96500001,
+    "stop": 64.755,
+    "initialStop": 64.755,
+    "t1": 71.175,
+    "t2": 74.385,
+    "t3": 77.595,
+    "qtyTotal": 387,
+    "qtyRemaining": 387,
+    "qtyT1": 96,
+    "qtyT2": 96,
+    "qtyT3": 195,
+    "margin": 0.5694107260252468,
+    "notional": 5.694107260252467,
+    "riskAmt": 0.2822652206370396,
+    "filled": {
+      "t1": false,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": false,
+    "beAfter": "t1",
+    "openedAt": 1798060621955,
+    "score": 69,
+    "orders": {
+      "entry": "00ddaf16-ef8a-4cb1-b88f-b9ec9f5f8465",
+      "t1": "b278edf6-f11c-449a-b575-6252bebcb263",
+      "t2": "6ccdfe89-7de3-460b-a7e6-a12b926102a2",
+      "t3": "3913bcbd-64ed-4e99-b2fe-26e9c53123d8"
+    },
+    "tickSize": 0.001,
+    "markPrice": 67.456,
+    "unrealisedPnl": -0.04296579
+  }
+}
