@@ -27,10 +27,6 @@
     "bias": -1,
     "price": 5.672
   },
-  "BTCUSD:240": {
-    "bias": 1,
-    "price": 47023.5
-  },
   "AAVEUSD:240": {
     "bias": -1,
     "price": 90.81
@@ -42,9 +38,5 @@
   "SUIUSD:240": {
     "bias": -1,
     "price": 0.5605
-  },
-  "HYPEUSD:240": {
-    "bias": 1,
-    "price": 66.438
   }
 }
