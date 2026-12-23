@@ -1,1 +1,26 @@
-{}
+{
+  "HYPEUSD": {
+    "symbol": "HYPEUSD",
+    "coin": "HYPE",
+    "bias": 1,
+    "score": 69,
+    "orderId": "00ddaf16-ef8a-4cb1-b88f-b9ec9f5f8465",
+    "price": 67.965,
+    "qty": 387,
+    "stopLoss": 64.755,
+    "ratios": {
+      "t1": 1.0472280307315451,
+      "t2": 1.09445606146309,
+      "t3": 1.1416840921946352
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.001,
+      "status": "Trading"
+    },
+    "margin": 0.5694107261090267,
+    "placedAt": 1798056196097,
+    "expiresAt": 1798070596097
+  }
+}
