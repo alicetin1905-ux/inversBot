@@ -50,5 +50,9 @@
   "AAVEUSD:240": {
     "bias": 1,
     "price": 94.8
+  },
+  "DOGEUSD:240": {
+    "bias": 1,
+    "price": 0.04928
   }
 }
