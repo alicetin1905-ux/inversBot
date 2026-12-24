@@ -1,5 +1,5 @@
 {
-  "RISK_PCT": 1,
+  "RISK_PCT": 2,
   "RISK_BASE": "total",
   "MAX_COIN_RISK_PCT": 20,
   "MARGIN_PCT": 90,
