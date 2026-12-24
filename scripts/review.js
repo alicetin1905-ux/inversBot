@@ -92,6 +92,15 @@ for (const p of positions) {
 
 /* ---------- history: signals, limit orders, balance ---------- */
 
+// A fresh cloud clone is shallow (~50 commits): the run history would be cut
+// short without a word. Fetch the rest first.
+if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
+  process.stderr.write('shallow clone: fetching the full history of main…\n');
+  try { git('fetch', '-q', '--unshallow', 'origin', 'main'); } catch (e) {
+    process.stderr.write('WARNING: could not fetch the full history; older runs are missing from this review\n');
+  }
+}
+
 const log = git('log', '--reverse', `--since=${new Date(from || 0).toISOString()}`, '--format=%H %ct', 'origin/main', '--', STATE)
   .trim().split('\n').filter(Boolean).map(l => { const [c, t] = l.split(' '); return { c, t: +t * 1000 }; });
 
