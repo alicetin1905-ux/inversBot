@@ -19,10 +19,6 @@
     "bias": 1,
     "price": 4.009
   },
-  "AAVEUSD:240": {
-    "bias": -1,
-    "price": 90.81
-  },
   "MNTUSD:240": {
     "bias": -1,
     "price": 0.1899
@@ -46,5 +42,13 @@
   "ETHUSD:240": {
     "bias": 1,
     "price": 1514.65
+  },
+  "XRPUSD:240": {
+    "bias": 1,
+    "price": 0.7749
+  },
+  "DOGEUSD:240": {
+    "bias": 1,
+    "price": 0.04977
   }
 }
