@@ -47,8 +47,16 @@
     "bias": 1,
     "price": 0.04977
   },
-  "MNTUSD:240": {
-    "bias": -1,
-    "price": 0.1925
+  "SUIUSD:240": {
+    "bias": 1,
+    "price": 0.5745
+  },
+  "AVAXUSD:240": {
+    "bias": 1,
+    "price": 5.921
+  },
+  "XLMUSD:240": {
+    "bias": 1,
+    "price": 0.1162
   }
 }
