@@ -43,7 +43,7 @@ pool. Every coin has its **own balance, counted in that coin**
 - **Sizing:** a trade is sized so its stop loses `RISK_PCT` % of
   `RISK_BASE`, paid in the coin. `RISK_BASE` is `"coin"`, which means that coin's
   balance, or `"total"`, which means all coins together in USD, converted to the
-  coin. Live it is **1% of the total**, but never more than
+  coin. Live it is **2% of the total**, but never more than
   `MAX_COIN_RISK_PCT` (**20%**) of that coin per stop. The margin never exceeds `MARGIN_PCT` of
   that coin's own balance (90% at 10x). Size is in contracts of 1 USD (`qty` =
   dollars).
