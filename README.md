@@ -138,6 +138,24 @@ rounding tips either way. The live order-flow part of the score is not in
 it. Not included: the limits across all coins (max open, per direction, per
 candle, daily loss). TradingView counts P&L in USD, not in the coin.
 
+## Weekly review
+
+Every Sunday evening a scheduled Claude session reviews the week's trades and
+writes a report in Dutch to `reports/` (`reports/YYYY-MM-DD.md`), with
+improvement proposals. Each proposal has been tested on the 6-year backtest
+and holds up in both halves. The session follows `agent/REVIEW.md`.
+
+It never changes settings or code: it only proposes. The owner decides.
+
+`npm run review` (or `node scripts/review.js --days 30` / `--all`) prints the
+numbers it starts from:
+- closed trades in R and coins;
+- open positions;
+- limit orders, filled or expired;
+- every strong signal, with why it was or wasn't taken.
+
+These come from the Mac's committed runs.
+
 ## Safety
 
 - `TRADEBOT_HALT=1` in `.env` stops new entries; stops/targets stay on Bybit.

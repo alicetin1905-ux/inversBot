@@ -10,7 +10,8 @@
     "fund": "node src/run.js --fund",
     "test": "node --test test/exchange.test.js",
     "check": "node scripts/check-key.js",
-    "backtest": "node scripts/backtest.js"
+    "backtest": "node scripts/backtest.js",
+    "review": "node scripts/review.js"
   },
   "engines": {
     "node": ">=18"
