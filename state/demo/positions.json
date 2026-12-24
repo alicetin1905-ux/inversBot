@@ -33,7 +33,44 @@
       "t3": "3913bcbd-64ed-4e99-b2fe-26e9c53123d8"
     },
     "tickSize": 0.001,
-    "markPrice": 69.561,
-    "unrealisedPnl": 0.13064497
+    "markPrice": 69.402,
+    "unrealisedPnl": 0.11789908
+  },
+  "DOGEUSD": {
+    "symbol": "DOGEUSD",
+    "coin": "DOGE",
+    "bias": 1,
+    "entry": 0.04987,
+    "stop": 0.0484,
+    "initialStop": 0.0484,
+    "t1": 0.05134,
+    "t2": 0.0528,
+    "t3": 0.05427,
+    "qtyTotal": 1416,
+    "qtyRemaining": 1416,
+    "qtyT1": 354,
+    "qtyT2": 354,
+    "qtyT3": 708,
+    "margin": 2839.382394224985,
+    "notional": 28393.823942249852,
+    "riskAmt": 862.3744048575875,
+    "filled": {
+      "t1": false,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": false,
+    "beAfter": "t1",
+    "openedAt": 1798112221541,
+    "score": 68,
+    "orders": {
+      "entry": "a215565e-8ac8-44f7-aef5-1cd42f6a2b3f",
+      "t1": "de7e5449-f99e-4979-87de-27020a933248",
+      "t2": "043e36de-0c83-4f99-b67a-157dd9858008",
+      "t3": "a4990b47-4d2b-406e-b8dd-ee8b2b2f34cf"
+    },
+    "tickSize": 0.00001,
+    "markPrice": 0.05004,
+    "unrealisedPnl": 96.46183193
   }
 }
