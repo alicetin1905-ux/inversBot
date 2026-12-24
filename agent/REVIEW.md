@@ -15,7 +15,8 @@ node scripts/review.js --days 7 --json > /tmp/review-week.json
 ```
 
 `scripts/review.js` reads `state/demo/*.json`, which the Mac commits every
-hour, and walks that git history. It gives you:
+hour, and walks that git history. A shallow clone is completed first, with
+`git fetch --unshallow`, so no run is missed. It gives you:
 
 - every closed trade, with R multiples and exits;
 - the open positions;
