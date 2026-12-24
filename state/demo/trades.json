@@ -74,5 +74,24 @@
     "t2": 0.7059,
     "t3": 0.6873,
     "qtyTotal": 814
+  },
+  {
+    "symbol": "DOGEUSD",
+    "coin": "DOGE",
+    "bias": 1,
+    "entry": 0.04987,
+    "exit": 0.05134,
+    "qty": 354,
+    "pnl": 200.44883819,
+    "pnlUsd": 10.291043352674599,
+    "reason": "T1 hit, stop moved to breakeven",
+    "openedAt": 1798112221541,
+    "closedAt": 1798125177484,
+    "score": 68,
+    "stop": 0.0484,
+    "t1": 0.05134,
+    "t2": 0.0528,
+    "t3": 0.05427,
+    "qtyTotal": 1416
   }
 ]
