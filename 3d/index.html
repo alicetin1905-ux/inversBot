@@ -32,6 +32,7 @@
   .tag.open b::before{ content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--amber); margin-right:5px; vertical-align:1px; }
 
   body::before{ content:''; position:fixed; inset:0 0 auto; height:calc(120px + var(--t)); background:linear-gradient(rgba(3,5,11,.8),transparent); pointer-events:none; z-index:1; }
+  .tag{ text-align:left; } .lv,.ax{ position:absolute; left:0; top:0; white-space:nowrap; font-size:12px; text-shadow:0 0 3px #000,0 0 6px #000; will-change:transform; } .ax{ color:var(--dim); } .lv{ background:rgba(3,5,11,.6); border-radius:5px; padding:0 5px; }
   .top{ z-index:2; position:fixed; top:calc(14px + var(--t)); left:calc(18px + var(--l)); right:calc(18px + var(--r)); display:flex; justify-content:space-between; gap:16px; pointer-events:none; text-shadow:0 0 10px var(--bg); }
   #total{ font-size:34px; font-weight:500; line-height:1; letter-spacing:-.01em; }
   #run{ color:var(--dim); font-size:13px; margin-top:5px; } #run.down{ color:var(--down); }
@@ -55,6 +56,9 @@
   .card p{ margin:9px 0 12px; } .card dl{ display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:10px 16px; }
   .card dt{ font-size:13px; color:var(--dim); } .card dd{ margin:0; font-size:17px; font-weight:500; }
 
+  .ctl{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:14px; text-shadow:0 0 8px #000; }
+  .ctl button{ pointer-events:auto; } #frames{ display:flex; border:1px solid var(--line); border-radius:9px; background:var(--glass); overflow:hidden; } #frames button{ padding:7px 12px; color:var(--dim); } #frames button[aria-pressed=true]{ color:var(--ink); background:rgba(159,214,255,.16); }
+  #replay{ padding:7px 12px; border:1px solid var(--line); border-radius:9px; background:var(--glass); min-width:96px; text-align:center; }
   #press{ --buy:50%; } .bar{ height:4px; border-radius:2px; background:rgba(159,214,255,.18); }
   .live .bar{ background:linear-gradient(90deg,var(--up) calc(var(--buy) - .3%),transparent calc(var(--buy) - .3%) calc(var(--buy) + .3%),var(--down) calc(var(--buy) + .3%)); }
   .cap{ display:flex; justify-content:space-between; gap:12px; margin-top:7px; font-size:13px; text-shadow:0 0 8px #000; } #buy{ color:var(--up); } #sell{ color:var(--down); } #vol{ color:var(--dim); text-align:center; flex:1; } #buy:empty,#sell:empty{ display:none; }
@@ -62,29 +66,30 @@
   #legend{ position:fixed; z-index:3; top:calc(62px + var(--t)); right:calc(18px + var(--r)); width:min(320px,calc(100vw - 36px)); padding:15px 17px; background:rgba(7,13,24,.9); }
   #legend[hidden]{ display:none; } #legend p+p{ margin-top:9px; }
   .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail{ display:grid; } .nogl :is(.top,.bottom,#tags){ display:none; }
+  @media (min-width:561px){ .tag b,.tag em{ display:inline; font-size:13px; } .tag b{ margin-right:5px; } }
   @media (max-width:560px){ #total{ font-size:30px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } #panel{ width:100%; } #vol{ font-size:12px; } }
   @media (max-height:480px){ #panel{ max-height:52vh; overflow:auto; } }
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="Bewegend 3D-beeld van de markt, met BTC in het midden"></canvas>
+<canvas id="scene" aria-label="Bewegend 3D-beeld van de markt, als berglandschap met BTC als zon"></canvas>
 <div id="tags"></div>
 <div class="top">
   <div><div id="total">–</div><div id="run">laden</div></div>
   <div class="right"><div id="filter"></div><button type="button" id="info" aria-label="Uitleg" aria-expanded="false" aria-controls="legend">?</button></div>
 </div>
 <div id="legend" hidden>
-  <p><b>Groene en rode puls</b>: echte trades op Bybit. <span class="up">Groen</span> is kopen, <span class="down">rood</span> is verkopen.</p>
-  <p><b>Blauwe, paarse en gouden puls</b>: ruststroom, geen trade.</p>
-  <p><b>Bol en ring om BTC</b>: de BTC-filter. Een signaal tegen BTC in botst op de bol.</p>
-  <p><b>Draad naar BTC</b>: hoe hoger de score, hoe feller. <span class="up">Groen</span> is long, <span class="down">rood</span> is short.</p>
-  <p><b>Boog om een coin</b>: de score. Het streepje is de grens om in te stappen. Een tweede, draaiende ring is een open trade.</p>
-  <p><b>Landschap</b>: koers over 24 uur. Heuvels stijgen, putten dalen.</p>
-  <p><b>Grootte</b>: marktwaarde, wat samengedrukt zodat kleine coins zichtbaar blijven.</p>
-  <p class="dim">Tik op een coin voor details. Sleep om te draaien, knijp om te zoomen.</p>
+  <p><b>Bergkam</b>: het echte koersverloop van een coin. Links is vroeger, de coin zelf staat op nu.</p>
+  <p><b>Lichte hoogtelijn</b>: de beginprijs. Erboven is <span class="up">winst</span>, eronder <span class="down">verlies</span>. Alle coins hebben dezelfde schaal, heel grote dalers raken de bodem.</p>
+  <p><b>Zon en kaarsen achteraan</b>: BTC, de filter. De kleur van de lucht toont welke richting open is. De kaarsen hebben een eigen schaal.</p>
+  <p><b>Pulsen</b>: <span class="up">groen</span> is een echte koop en <span class="down">rood</span> een echte verkoop op Bybit. Blauw, paars en goud is ruststroom.</p>
+  <p><b>Lijnen door een berg</b>: stop en doelen van je open trade.</p>
+  <p><b>Boog om een coin</b>: de score. Het streepje is de grens om in te stappen.</p>
+  <p class="dim">Grotere coin is grotere marktwaarde, wat samengedrukt. Tik op een coin voor details, sleep om te draaien.</p>
 </div>
 <div class="bottom">
   <div id="panel"></div>
+  <div class="ctl"><div id="frames" role="group" aria-label="Periode"><button type="button" data-p="24u">24u</button><button type="button" data-p="7d">7d</button><button type="button" data-p="30d">30d</button></div><span id="breadth"></span><button type="button" id="replay" aria-label="Speel de periode opnieuw af"><span id="when">Herhaal</span></button></div>
   <div id="press"><div class="bar"></div><div class="cap"><span id="buy"></span><span id="vol"></span><span id="sell"></span></div></div>
 </div>
 <div class="fail"><p>Deze browser kan geen 3D tonen (WebGL staat uit).</p></div>
