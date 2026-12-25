@@ -5,7 +5,7 @@
 //
 //   swipe up/down    next or previous coin; the front layer shows its own info
 //   swipe sideways   go back in time along the front ridge
-//   ridge + candles  the real price over the chosen period, own scale per coin
+//   ridge            the real price over the chosen period, own scale per coin
 //   bright contour   the starting price: above it is profit, below it loss
 //   sun              BTC, the bot's filter, and the last layer; the sky takes
 //                    the colour of the direction it lets through
@@ -151,7 +151,7 @@ function go(c) { const i = typeof c === 'number' ? c : layers.indexOf(c); nav.fo
 
 /* ================= price history ================= */
 
-const N = 128, NB = 44;               // points on a ridge, candles on the front ridge
+const N = 128, NB = 44;               // points on a ridge, steps to find high and low
 const FRAMES = {
   '24u': { by: '15', okx: '15m', gate: '15m', ms: 9e5, n: 96 },
   '7d': { by: '60', okx: '1H', gate: '1h', ms: 36e5, n: 168 },
@@ -175,9 +175,9 @@ async function loadHistory(p) {
 }
 
 // per coin: change since the start of the period at N points, volume 0..1,
-// candles, and the range its own scale covers
+// and the range its own scale covers
 const Y0 = 1.5, YR = 4.3;              // a ridge lives between Y0 and Y0 + YR
-const pctT = {}, volT = {}, H = {}, rng = {}, candles = {};
+const pctT = {}, volT = {}, H = {}, rng = {};
 for (const c of ORDER) { pctT[c] = new Float32Array(N); volT[c] = new Float32Array(N); H[c] = new Float32Array(N).fill(Y0); rng[c] = { lo: -1, hi: 1, loT: -1, hiT: 1, iMax: 0, iMin: 0, p0: null, vol: 0 }; }
 const rowsOf = (c) => (hist[period] && hist[period][c]) || null;
 const nowPx = (c) => { const r = rowsOf(c); return M[c].lin || (r ? r[r.length - 1].c : null); };
@@ -190,15 +190,15 @@ function shape(c) {
   const p0 = r[0].o, n = r.length, live = nowPx(c), P = pctT[c], V = volT[c], vm = Math.max(...r.map((k) => k.v)) || 1, g = rng[c];
   const close = (i) => (i <= 0 ? p0 : i >= n ? live : r[i - 1].c);
   for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * n, k = Math.floor(x); P[i] = (lerp(close(k), close(k + 1), x - k) / p0 - 1) * 100; V[i] = Math.sqrt(r[Math.min(n - 1, k)].v / vm); }
-  const out = []; g.p0 = p0; g.vol = 0; for (const k of r) g.vol += k.v;
+  g.p0 = p0; g.vol = 0; for (const k of r) g.vol += k.v;
   let lo = 0, hi = 0; g.max = -1e9; g.min = 1e9;
   for (let i = 0; i < NB; i++) {
     const s = r.slice(Math.floor((i * n) / NB), Math.max(Math.floor((i * n) / NB) + 1, Math.floor(((i + 1) * n) / NB))), k = { o: s[0].o, c: i === NB - 1 ? live : s[s.length - 1].c, h: Math.max(...s.map((x) => x.h)), l: Math.min(...s.map((x) => x.l)) };
     if (i === NB - 1) { k.h = Math.max(k.h, live); k.l = Math.min(k.l, live); }
-    for (const q of 'ohlc') k[q] = (k[q] / p0 - 1) * 100; out.push(k);
+    for (const q of 'ohlc') k[q] = (k[q] / p0 - 1) * 100;
     if (k.h > g.max) { g.max = k.h; g.iMax = i; } if (k.l < g.min) { g.min = k.l; g.iMin = i; }
   }
-  candles[c] = out; lo = Math.min(lo, g.min); hi = Math.max(hi, g.max);
+  lo = Math.min(lo, g.min); hi = Math.max(hi, g.max);
   // an open trade: keep its stop in view as well
   if (px(c)) for (const x of levelsOf(c)) if (x.fit) { const v = pctOf(c, x.price); lo = Math.min(lo, v); hi = Math.max(hi, v); }
   const pad = Math.max(0.5, hi - lo) * 0.04; g.loT = lo - pad; g.hiT = hi + pad;
@@ -463,24 +463,12 @@ function drawRange(dt, t) {
   shared.uNow.value = play.u; shared.uTime.value = t; shared.uSun.value.copy(coins.BTC.pos); shared.uGlow.value.copy(shell.material.uniforms.uColor.value).lerp(AMBER, 0.45);
 }
 
-// the front coin's candles stand on its ridge
-const boxG = new T.BoxGeometry(1, 1, 1);
-const bodies = new T.InstancedMesh(boxG, new T.MeshBasicMaterial(), NB), wicks = new T.InstancedMesh(boxG, new T.MeshBasicMaterial(), NB);
-bodies.frustumCulled = wicks.frustumCulled = false; scene.add(bodies, wicks);
-const obj = new T.Object3D(), ccol = new T.Color(); let grow = 0, onCoin = null;
-function drawCandles(dt) {
-  const c = layers[clamp(Math.round(nav.foc), 0, layers.length - 1)], list = candles[c], d = depth(c), W = widthAt(d), step = W / NB;
+// the tags of the front layer fade in once it has arrived
+let grow = 0, onCoin = null;
+function settle(dt) {
+  const c = layers[clamp(Math.round(nav.foc), 0, layers.length - 1)];
   if (c !== onCoin) { onCoin = c; grow = 0; }
-  grow = clamp(grow + dt * (Math.abs(d) < 0.12 ? 1.4 : -4), 0, 1);
-  for (let i = 0; i < NB; i++) {
-    const k = list && list[i], on = k && (play.on ? (i + 0.6) / NB <= play.u : true) ? smooth(clamp(grow * 2.2 - (i / NB) * 1.2, 0, 1)) : 0;
-    if (!on) { obj.scale.setScalar(0); obj.updateMatrix(); bodies.setMatrixAt(i, obj.matrix); wicks.setMatrixAt(i, obj.matrix); continue; }
-    const yo = yOf(c, k.o), yc = yOf(c, k.c), yh = yOf(c, k.h), yl = yOf(c, k.l), x = (-0.5 + (i + 0.5) / NB) * W, up = k.c >= k.o, late = !play.on && (i + 0.5) / NB > play.u;
-    obj.position.set(x, lift(d) + (yo + yc) / 2, -d * GAP + 0.1); obj.scale.set(step * 0.55 * on, Math.max(0.05, Math.abs(yc - yo)) * on, 0.16); obj.updateMatrix(); bodies.setMatrixAt(i, obj.matrix);
-    obj.position.y = lift(d) + (yh + yl) / 2; obj.scale.set(0.028, Math.max(0.05, yh - yl) * on, 0.028); obj.updateMatrix(); wicks.setMatrixAt(i, obj.matrix);
-    ccol.copy(up ? UP : DOWN).multiplyScalar(late ? 0.14 : i === NB - 1 ? 1.1 : 0.62); bodies.setColorAt(i, ccol); wicks.setColorAt(i, ccol);
-  }
-  for (const m of [bodies, wicks]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  grow = clamp(grow + dt * (Math.abs(depth(c)) < 0.12 ? 1.4 : -4), 0, 1);
 }
 
 const sky = new T.Mesh(new T.SphereGeometry(180, 32, 20), new T.ShaderMaterial({
@@ -710,7 +698,7 @@ function drawLevels() {
       const s = screen(vS.set(x0, y, 0.25)); tag(`${label} ${price(value)}${out ? ' ↑' : ''}`, color, s.x, s.y, 1, out ? -1 : 1);
     };
     if (!play.on) {
-      const at_ = (i, pc, dy, label, col) => { const s = screen(vS.set((-0.5 + (i + 0.5) / NB) * W, yOf(c, pc), 0.1)); tag(`${label} ${price(g.p0 * (1 + pc / 100))}`, col, s.x, s.y + dy, 0, Math.sign(dy)); };
+      const at_ = (i, pc, dy, label, col) => { const u = (i + 0.5) / NB, s = screen(vS.set((u - 0.5) * W, dy < 0 ? Math.max(lerpAt(H[c], u - 0.02), lerpAt(H[c], u), lerpAt(H[c], u + 0.02)) : lerpAt(H[c], u), 0.1)); tag(`${label} ${price(g.p0 * (1 + pc / 100))}`, col, s.x, s.y + dy, 0, Math.sign(dy)); };
       if (!play.scrub) { at_(g.iMax, g.max, -13, 'hoog', HEX.up); at_(g.iMin, g.min, 15, 'laag', HEX.down); }
     }
     if (!play.on && !play.scrub && px(c)) for (const x of levelsOf(c)) put(x.price, x.label, x.color === DOWN ? HEX.down : x.color === AMBER ? HEX.amber : HEX.ice, x.color, -W / 2 + 0.2, x.label === 'instap' ? 0.35 : 0.9);
@@ -731,7 +719,7 @@ function frame(now) {
   const su = shell.material.uniforms, sc = coins.BTC.r / BTC_R; su.uTime.value = t; su.uBeat.value *= Math.exp(-dt * 1.8); su.uColor.value.lerp(filterOn() ? (btcBias() ? biasColor(btcBias()) : AMBER) : ICE, 0.04); for (const h of su.uHits.value) h.w += dt;
   shell.scale.setScalar(Math.max(0.001, sc)); shell.position.copy(coins.BTC.pos); bandTilt.position.copy(coins.BTC.pos); bandTilt.scale.setScalar(Math.max(0.001, sc)); band.rotation.y = bandBack.rotation.y = -t * 0.16; bandTilt.rotation.x = 0.2 + Math.sin(t * 0.3) * 0.06;
   const ku = sky.material.uniforms; sky.position.copy(camera.position); ku.uTime.value = t; ku.uC.value.copy(su.uColor.value); ku.uSun.value.subVectors(coins.BTC.pos, camera.position).normalize();
-  drawRange(dt, t); drawCandles(dt); drawPoints(dt, t); drawLevels();
+  drawRange(dt, t); settle(dt); drawPoints(dt, t); drawLevels();
   composer.render(dt);
 }
 
