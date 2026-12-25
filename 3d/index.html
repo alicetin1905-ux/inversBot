@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>InversBot 3D</title>
+<meta name="theme-color" content="#03050b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bot 3D">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#03050b; --ink:#e8f1fa; --dim:#8fa3b8; --line:rgba(159,214,255,.16); --glass:rgba(7,13,24,.62); --up:#2dffa8; --down:#ff5674; --amber:#ffac33;
+    --t:env(safe-area-inset-top,0px); --b:env(safe-area-inset-bottom,0px); --l:env(safe-area-inset-left,0px); --r:env(safe-area-inset-right,0px); }
+  *{ box-sizing:border-box; margin:0; }
+  html,body{ height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font:400 15px/1.35 'Saira Semi Condensed','Arial Narrow',system-ui,sans-serif; font-variant-numeric:tabular-nums; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; overscroll-behavior:none; }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; }
+  button:focus-visible{ outline:2px solid var(--amber); outline-offset:3px; border-radius:8px; }
+  #scene{ position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active{ cursor:grabbing; }
+  .up{ color:var(--up); } .down{ color:var(--down); } .dim{ color:var(--dim); }
+  b{ font-weight:600; }
+
+  #tags{ position:fixed; inset:0; pointer-events:none; }
+  .tag{ position:absolute; left:0; top:0; pointer-events:auto; text-align:center; white-space:nowrap; line-height:1.1; font-size:13px; padding:2px 7px 3px; border-radius:7px; background:rgba(3,5,11,.42); text-shadow:0 0 2px #000,0 0 5px #000,0 0 10px #000; will-change:transform; }
+  .tag b{ display:block; } .tag em{ font-style:normal; font-size:12px; }
+  .tag.open b::before{ content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--amber); margin-right:5px; vertical-align:1px; }
+
+  body::before{ content:''; position:fixed; inset:0 0 auto; height:calc(120px + var(--t)); background:linear-gradient(rgba(3,5,11,.8),transparent); pointer-events:none; z-index:1; }
+  .top{ z-index:2; position:fixed; top:calc(14px + var(--t)); left:calc(18px + var(--l)); right:calc(18px + var(--r)); display:flex; justify-content:space-between; gap:16px; pointer-events:none; text-shadow:0 0 10px var(--bg); }
+  #total{ font-size:34px; font-weight:500; line-height:1; letter-spacing:-.01em; }
+  #run{ color:var(--dim); font-size:13px; margin-top:5px; } #run.down{ color:var(--down); }
+  .right{ text-align:right; display:flex; gap:12px; align-items:flex-start; }
+  #filter{ max-width:15ch; font-size:15px; line-height:1.25; }
+  #info{ pointer-events:auto; flex:none; width:32px; height:32px; margin-top:-3px; border:1px solid var(--line); border-radius:50%; text-align:center; background:var(--glass); }
+
+  .bottom{ position:fixed; left:calc(18px + var(--l)); right:calc(18px + var(--r)); bottom:calc(14px + var(--b)); pointer-events:none; }
+  #panel{ display:flex; flex-direction:column; gap:8px; width:min(330px,100%); margin-bottom:14px; }
+  .trade,.card,#legend{ pointer-events:auto; background:var(--glass); border:1px solid var(--line); border-radius:12px; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .trade{ display:block; width:100%; padding:10px 13px; }
+  .waits{ display:flex; flex-wrap:wrap; gap:8px; } .trade.wait{ flex:1 1 140px; width:auto; padding:7px 11px; font-size:13px; color:var(--dim); white-space:nowrap; } .trade.wait b{ color:var(--ink); }
+  .row{ display:flex; justify-content:space-between; gap:12px; } .row.dim{ font-size:13px; }
+  .track{ display:block; position:relative; height:3px; margin:9px 0 8px; background:rgba(159,214,255,.18); border-radius:2px; }
+  .track s{ position:absolute; inset:0 auto 0 0; background:var(--up); border-radius:2px; }
+  .track i{ position:absolute; top:-3px; width:2px; height:9px; margin-left:-1px; background:var(--dim); } .track i.hit{ background:var(--up); }
+  .none{ color:var(--dim); text-shadow:0 0 8px #000; }
+  .card{ padding:14px 16px 16px; }
+  .card header{ display:flex; align-items:center; gap:10px; } .card img{ width:30px; height:30px; border-radius:50%; } .card h2{ font-size:21px; font-weight:600; flex:1; }
+  #close{ width:36px; height:36px; margin:-6px -8px -6px 0; font-size:24px; line-height:34px; text-align:center; color:var(--dim); }
+  .card p{ margin:9px 0 12px; } .card dl{ display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:10px 16px; }
+  .card dt{ font-size:13px; color:var(--dim); } .card dd{ margin:0; font-size:17px; font-weight:500; }
+
+  #press{ --buy:50%; } .bar{ height:4px; border-radius:2px; background:rgba(159,214,255,.18); }
+  .live .bar{ background:linear-gradient(90deg,var(--up) calc(var(--buy) - .3%),transparent calc(var(--buy) - .3%) calc(var(--buy) + .3%),var(--down) calc(var(--buy) + .3%)); }
+  .cap{ display:flex; justify-content:space-between; gap:12px; margin-top:7px; font-size:13px; text-shadow:0 0 8px #000; } #buy{ color:var(--up); } #sell{ color:var(--down); } #vol{ color:var(--dim); text-align:center; flex:1; } #buy:empty,#sell:empty{ display:none; }
+
+  #legend{ position:fixed; z-index:3; top:calc(62px + var(--t)); right:calc(18px + var(--r)); width:min(320px,calc(100vw - 36px)); padding:15px 17px; background:rgba(7,13,24,.9); }
+  #legend[hidden]{ display:none; } #legend p+p{ margin-top:9px; }
+  .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail{ display:grid; } .nogl :is(.top,.bottom,#tags){ display:none; }
+  @media (max-width:560px){ #total{ font-size:30px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } #panel{ width:100%; } #vol{ font-size:12px; } }
+  @media (max-height:480px){ #panel{ max-height:52vh; overflow:auto; } }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Bewegend 3D-beeld van de markt, met BTC in het midden"></canvas>
+<div id="tags"></div>
+<div class="top">
+  <div><div id="total">–</div><div id="run">laden</div></div>
+  <div class="right"><div id="filter"></div><button type="button" id="info" aria-label="Uitleg" aria-expanded="false" aria-controls="legend">?</button></div>
+</div>
+<div id="legend" hidden>
+  <p><b>Gekleurde puls</b>: echte trades op Bybit. <span class="up">Groen</span> is kopen, <span class="down">rood</span> is verkopen.</p>
+  <p><b>Lichte puls</b>: ruststroom, geen trade.</p>
+  <p><b>Bol en ring om BTC</b>: de BTC-filter. Een signaal tegen BTC in botst op de bol.</p>
+  <p><b>Bliksem naar BTC</b>: hoe hoger de score, hoe feller. <span class="up">Groen</span> is long, <span class="down">rood</span> is short.</p>
+  <p><b>Boog om een coin</b>: de score. Het streepje is de grens om in te stappen. Een tweede, draaiende ring is een open trade.</p>
+  <p><b>Landschap</b>: koers over 24 uur. Heuvels stijgen, putten dalen.</p>
+  <p><b>Grootte</b>: marktwaarde, wat samengedrukt zodat kleine coins zichtbaar blijven.</p>
+  <p class="dim">Tik op een coin voor details. Sleep om te draaien, knijp om te zoomen.</p>
+</div>
+<div class="bottom">
+  <div id="panel"></div>
+  <div id="press"><div class="bar"></div><div class="cap"><span id="buy"></span><span id="vol"></span><span id="sell"></span></div></div>
+</div>
+<div class="fail"><p>Deze browser kan geen 3D tonen (WebGL staat uit).</p></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
