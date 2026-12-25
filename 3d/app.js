@@ -146,8 +146,11 @@ const view = { az: 0, el: 0.2, azT: 0, zoom: 1, dist: 60, target: new T.Vector3(
 // which layer is in front: foc moves smoothly towards focT (a whole number)
 let layers = Object.keys(COINS).slice(1).concat('BTC');
 const nav = { foc: 0, focT: 0, chosen: false };
-const front = () => layers[clamp(Math.round(nav.focT), 0, layers.length - 1)];
-function go(c) { const i = typeof c === 'number' ? c : layers.indexOf(c); nav.focT = clamp(i, 0, layers.length - 1); nav.chosen = true; view.idle = 0; hud(); }
+// the layers are a ring: foc may run on for ever, after BTC comes the first coin again
+const ring = (i) => ((i % layers.length) + layers.length) % layers.length;
+const nearest = (i) => i + layers.length * Math.round((nav.focT - i) / layers.length);   // the shortest way round to layer i
+const front = () => layers[ring(Math.round(nav.focT))];
+function go(c) { nav.focT = typeof c === 'number' ? c : nearest(layers.indexOf(c)); nav.chosen = true; view.idle = 0; hud(); }
 
 /* ================= price history ================= */
 
@@ -330,7 +333,7 @@ ORDER.forEach(makeCoin);
 
 // the layers, front to back: big coins first, BTC (the filter) last, by the sun
 const GAP = 7;
-const depth = (c) => coins[c].row - nav.foc;                       // 0 = in front, 1 = next, below 0 = passed
+const depth = (c) => ring(coins[c].row - nav.foc + 1.5) - 1.5;       // 0 = in front, 1 = next, below 0 = passed; jumps to the back out of sight
 const widthAt = (d) => lerp(19, 9.4, view.p) * (1 + 0.17 * Math.max(0, d));
 const lift = (d) => (d >= 0 ? d * lerp(2.6, 2.8, view.p) : d * 7);
 const alphaOf = (d) => (d >= 0 ? clamp((4.6 - d) / 1.4, 0, 1) : clamp(1 + d * 1.8, 0, 1));
@@ -339,7 +342,7 @@ function layout() {
   const cur = front();
   layers = ORDER.filter((c) => c !== 'BTC').sort((a, b) => M[b].cap - M[a].cap).concat('BTC');
   layers.forEach((c, i) => { coins[c].row = i; coins[c].rT = c === 'BTC' ? 5 : lerp(0.95, 0.72, i / 11); });
-  const i = layers.indexOf(cur); if (i !== Math.round(nav.focT)) { nav.foc += i - nav.focT; nav.focT = i; }
+  const i = nearest(layers.indexOf(cur)); if (i !== Math.round(nav.focT)) { nav.foc += i - nav.focT; nav.focT = i; }
 }
 
 /* ================= the BTC filter: shell, text ring ================= */
@@ -460,7 +463,7 @@ function drawSlopes(dt) { // lies along the slope, from just under the price to 
     m.scale.set(w, h, 1); m.rotation.x = -0.3; m.position.set(-(W * 0.96 - w) / 2, lift(d) + Y0 - 0.62 - h / 2, -d * GAP + 2.1); m.renderOrder = -9.6 - d;
     // behind: where this ridge stands highest above the one before it
     const na = a * clamp(d * 2.4 - 1.1, 0, 1) * clamp((3.7 - d) * 3, 0, 1) * lerp(1, 0.6, mistOf(d)); n.m.material.uniforms.uA.value = na; n.m.visible = na > 0.02; if (!n.m.visible) return;
-    const own = H[c], near = H[layers[row - 1]], k = lerp(1.25, 1.1, view.p), peak = d < 1.5 && layers[row - 1] ? (rng[layers[row - 1]].iMax + 0.5) / NB : -9, tagW = lerp(0.06, 0.13, view.p), half = (o.nw * px1 * k) / W / 2, room = (u) => {
+    const own = H[c], before = layers[ring(row - 1)], near = H[before], k = lerp(1.25, 1.1, view.p), peak = d < 1.5 ? (rng[before].iMax + 0.5) / NB : -9, tagW = lerp(0.06, 0.13, view.p), half = (o.nw * px1 * k) / W / 2, room = (u) => {
       let lo = 1e9, hi = 0; for (let q = -1; q <= 1; q += 0.25) { lo = Math.min(lo, lerpAt(own, u + q * half)); hi = Math.max(hi, near ? lerpAt(near, u + q * half) + (Math.abs(u + q * half - peak) < tagW ? 1 : 0) : 0); } return { lo, free: Math.min(lo - hi, 2) + lo * 0.05 };
     };
     if (!o.next || o.next < last) { o.next = last + 700; let best = o.uT, top = room(o.uT).free + 0.25; for (let u = half + 0.02; u < 0.84 - half; u += 0.04) { const f = room(u).free; if (f > top) { top = f; best = u; } } o.uT = best; }
@@ -534,7 +537,7 @@ function drawRange(dt, t) {
 // the tags of the front layer fade in once it has arrived
 let grow = 0, onCoin = null;
 function settle(dt) {
-  const c = layers[clamp(Math.round(nav.foc), 0, layers.length - 1)];
+  const c = layers[ring(Math.round(nav.foc))];
   if (c !== onCoin) { onCoin = c; grow = 0; }
   grow = clamp(grow + dt * (Math.abs(depth(c)) < 0.12 ? 1.4 : -4), 0, 1);
 }
@@ -651,7 +654,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (ptr.size > 1) { mode = 'zoom'; const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.zoom = clamp(view.zoom * (pinch / d), 0.6, 1.5); pinch = d; return; }
   const dx = e.clientX - from.x, dy = e.clientY - from.y;
   if (!mode && Math.hypot(dx, dy) > 9) mode = Math.abs(dy) >= Math.abs(dx) ? 'layer' : 'time';
-  if (mode === 'layer') nav.focT = clamp(from.f + dy / (view.h * 0.19), -0.35, layers.length - 0.65);
+  if (mode === 'layer') nav.focT = from.f + dy / (view.h * 0.19);
   if (mode === 'time') { play.on = false; play.scrub = true; const W = widthAt(0), a = screen(vS.set(-W / 2, 3, 0)).x, b = screen(vS.set(W / 2, 3, 0)).x; play.u = clamp((e.clientX - a) / (b - a), 0, 1); }
 });
 const ray = new T.Raycaster(), nd = new T.Vector2();
@@ -660,10 +663,11 @@ const up = (e) => {
   if (mode === 'layer') { const dy = e.clientY - from.y, fast = Math.abs(dy) > 24 && performance.now() - from.t < 320; go(fast && Math.abs(nav.focT - from.f) < 1 ? from.f + Math.sign(dy) : Math.round(nav.focT)); }
   play.scrub = false;
   if (mode || e.type !== 'pointerup') return;
+  const tb = coins.BTC.label.getBoundingClientRect(); if (e.clientX > tb.left && e.clientX < tb.right && e.clientY > tb.top && e.clientY < tb.bottom) { go('BTC'); return; }
   nd.set((e.clientX / view.w) * 2 - 1, -(e.clientY / view.h) * 2 + 1); ray.setFromCamera(nd, camera);
   const hit = ray.intersectObjects(ORDER.filter((c) => alphaOf(depth(c)) > 0.3 || c === 'BTC').map((c) => coins[c].body), true)[0];
   if (hit && hit.object.userData.sym) { go(hit.object.userData.sym); return; }
-  for (const c of layers) { // or the mountain itself, nearest first
+  for (const c of [...layers].sort((x, y) => depth(x) - depth(y))) { // or the mountain itself, nearest first
     const d = depth(c), W = widthAt(d); if (d < -0.3 || alphaOf(d) < 0.3) continue;
     const at = (u) => screen(vS.set((u - 0.5) * W, lift(d) + lerpAt(H[c], u), -d * GAP)), a = at(0).x, b = at(1).x, u = (e.clientX - a) / (b - a);
     if (u > 0 && u < 1 && e.clientY > at(u).y) { go(c); return; }
@@ -710,12 +714,12 @@ function stepPlay(dt, t) {
 const sun = { on: false, d: 9 };
 function placeCoins(dt, t) {
   // the sun keeps its distance while you pass the coins, and comes close at BTC
-  const B = coins.BTC, k = smooth(clamp(depth('BTC') / 4.2, 0, 1)), p = view.p;
-  B.rT = lerp(lerp(3.4, 3.6, p), lerp(7.6, 6.4, p), k); B.pos.set(lerp(lerp(3.5, 0, p), lerp(4, 0, p), k), lerp(lerp(12.4, 13.4, p), lerp(23, 25.5, p), k) + Math.sin(t * 0.5) * 0.15, -lerp(9, 42, k));
+  const B = coins.BTC, dB = depth('BTC'), k = smooth(clamp(dB > 0 ? dB / 4.2 : -dB / 1.3, 0, 1)), p = view.p;
+  B.rT = lerp(lerp(3, 3.6, p), lerp(7.6, 6.4, p), k); B.pos.set(lerp(lerp(3.5, 0, p), lerp(4, 0, p), k), lerp(lerp(12.4, 13.4, p), lerp(23, 25.5, p), k) + Math.sin(t * 0.5) * 0.15, -lerp(2.8, 42, k));
   sun.on = p > 0.5; if (sun.on) {
     // upright: right under the header, in front of the layers it would otherwise vanish behind
     const tall = clamp((view.floor - 470) / 170, 0, 1), rp = lerp(lerp(54, 88, tall), lerp(52, 66, tall), k), cy = view.head + rp * 1.12 + 4;
-    sun.d = lerp(1.2, tall > 0.6 ? 1.45 : 0.4, k); const z = -sun.d * GAP;
+    sun.d = lerp(0.4, tall > 0.6 ? 1.45 : 0.4, k); const z = -sun.d * GAP;
     vD.set(0, -(cy / view.h) * 2 + 1, 0.5).unproject(camera).sub(camera.position); vD.multiplyScalar((z - camera.position.z) / vD.z).add(camera.position);
     B.pos.copy(vD); B.rT = rp / ppuAt(vD.distanceTo(camera.position)); B.r += (B.rT * B.shown - B.r) * 0.2;
   }
@@ -741,7 +745,7 @@ function drawCoins(dt, t) {
     const p = screen(o.pos), r = o.r * ppuAt(p.d);
     // names only on the layers behind; the front one has its own panel
     if (big) { // BTC: its live price sits on the coin itself, whichever layer is in front
-      o.lx = -999; o.ly0 = -999; o.label.style.opacity = p.off || o.shown < 0.6 ? 0 : 1; o.label.style.pointerEvents = 'auto';
+      o.lx = -999; o.ly0 = -999; o.label.style.opacity = p.off || o.shown < 0.6 ? 0 : 1; o.label.style.pointerEvents = 'none';   // swipes pass through, see up()
       const y = Math.max(p.y + r * lerp(0.7, 0.8, view.p), lerp(40, 100, view.p));
       o.label.style.transform = `translate(${clamp(p.x, o.lw / 2 + 6, view.w - o.lw / 2 - 6).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; return;
     }
@@ -903,7 +907,7 @@ function coinInfo(c) {
 
 function applyBot() {
   drawBand(); layout();
-  if (!nav.chosen && bot.ok) { const p = Object.values(bot.positions).map((x) => known(x.symbol)).find(Boolean); nav.chosen = true; if (p) nav.focT = layers.indexOf(p); } // start at the open trade
+  if (!nav.chosen && bot.ok) { const p = Object.values(bot.positions).map((x) => known(x.symbol)).find(Boolean); nav.chosen = true; if (p) nav.focT = nearest(layers.indexOf(p)); } // start at the open trade
   hud();
 }
 function hud() {
