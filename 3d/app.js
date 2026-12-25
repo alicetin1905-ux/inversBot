@@ -659,9 +659,14 @@ function drawCoins(dt, t) {
     u.uColor.value.lerp(biasColor(s.bias || 0), 0.08); u.uPos.value += ((pos ? 1 : pend ? 0.45 : 0) - u.uPos.value) * 0.05; u.uTime.value = t; u.uDim.value = o.dim * o.shown * (big ? 0.7 : 1);
     const p = screen(o.pos), r = o.r * ppuAt(p.d);
     // names only on the layers behind; the front one has its own panel
-    const show = !p.off && o.shown > 0.6 && (big ? d > 0.5 : d > 0.45 && d < 3.6);
-    o.lx = big ? Math.min(p.x + r * 1.15, view.w - o.lw - 4) : Math.min(p.x + r * 1.35 + 2, view.w - o.lw - 2); o.ly0 = big ? p.y + r * 0.72 : p.y;
-    o.label.style.opacity = show ? (big ? 0.9 : lerp(1, 0.55, mistOf(d))).toFixed(2) : 0; o.label.style.pointerEvents = show ? 'auto' : 'none'; if (!show) o.ly0 = -999;
+    if (big) { // BTC: its live price sits on the coin itself, whichever layer is in front
+      o.lx = -999; o.ly0 = -999; o.label.style.opacity = p.off || o.shown < 0.6 ? 0 : 1; o.label.style.pointerEvents = 'auto';
+      const y = Math.max(p.y + r * lerp(0.7, 0.8, view.p), lerp(40, 100, view.p));
+      o.label.style.transform = `translate(${clamp(p.x, o.lw / 2 + 6, view.w - o.lw / 2 - 6).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; return;
+    }
+    const show = !p.off && o.shown > 0.6 && d > 0.45 && d < 3.6;
+    o.lx = Math.min(p.x + r * 1.35 + 2, view.w - o.lw - 2); o.ly0 = p.y;
+    o.label.style.opacity = show ? lerp(1, 0.55, mistOf(d)).toFixed(2) : 0; o.label.style.pointerEvents = show ? 'auto' : 'none'; if (!show) o.ly0 = -999;
   });
   placeLabels(dt);
 }
@@ -796,8 +801,16 @@ function hud() {
 $('info').addEventListener('click', () => { const on = $('legend').hidden; $('legend').hidden = !on; $('info').setAttribute('aria-expanded', on); });
 $('legend').addEventListener('click', () => { $('legend').hidden = true; $('info').setAttribute('aria-expanded', false); });
 
+let btcShown = null;
+function btcTag() { // live, five times a second, flashing in the direction of the last move
+  const o = coins.BTC, x = px('BTC'), v = rowsOf('BTC') ? pctT.BTC[N - 1] : M.BTC.chg; if (!x) return;
+  o.label.classList.add('sun'); html(o.label, `<b>$${nl(x, x >= 1000 ? 1 : 3)}</b><em class="${cls(v)}">${pct(v)}</em>`); o.lw = o.label.offsetWidth;
+  if (btcShown != null && x !== btcShown) { const k = x > btcShown ? 'tickUp' : 'tickDown'; o.label.classList.remove('tickUp', 'tickDown'); void o.label.offsetWidth; o.label.classList.add(k); }
+  btcShown = x;
+}
+setInterval(btcTag, 200);
 function labels() {
-  for (const c of ORDER) { const o = coins[c], v = rowsOf(c) ? lerpAt(pctT[c], play.u) : M[c].chg; html(o.labelText, `<em class="${cls(v)}">${pct(v)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); o.lw = o.label.offsetWidth; }
+  for (const c of ORDER) { if (c === 'BTC') continue; const o = coins[c], v = rowsOf(c) ? lerpAt(pctT[c], play.u) : M[c].chg; html(o.labelText, `<em class="${cls(v)}">${pct(v)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); o.lw = o.label.offsetWidth; }
   html($('panel'), coinCard(front()));
   text($('when'), play.u < 1 ? new Date(whenAt(play.u)).toLocaleString('nl-BE', period === '30d' ? { day: 'numeric', month: 'short' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
 }

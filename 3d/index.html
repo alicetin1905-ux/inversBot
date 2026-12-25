@@ -33,6 +33,9 @@
 
   body::before{ content:''; position:fixed; inset:0 0 auto; height:calc(120px + var(--t)); background:linear-gradient(rgba(3,5,11,.8),transparent); pointer-events:none; z-index:1; }
   .tag{ text-align:left; } .lv,.ax{ position:absolute; left:0; top:0; white-space:nowrap; font-size:12px; text-shadow:0 0 3px #000,0 0 6px #000; will-change:transform; } .ax{ color:var(--dim); } .lv{ background:rgba(3,5,11,.6); border-radius:5px; padding:0 5px; }
+  .tag.sun{ text-align:center; padding:3px 10px 4px; border-radius:10px; background:rgba(3,5,11,.72); border:1px solid rgba(255,172,51,.35); z-index:1; }
+  .tag.sun b{ display:block; margin:0; font-size:20px; font-weight:600; line-height:1.05; } .tag.sun em{ display:block; font-size:12px; }
+  .tickUp b{ animation:tu .7s; } .tickDown b{ animation:td .7s; } @keyframes tu{ from{ color:var(--up); } } @keyframes td{ from{ color:var(--down); } }
   .top{ z-index:2; position:fixed; top:calc(14px + var(--t)); left:calc(18px + var(--l)); right:calc(18px + var(--r)); display:flex; justify-content:space-between; gap:16px; pointer-events:none; text-shadow:0 0 10px var(--bg); }
   #total{ font-size:34px; font-weight:500; line-height:1; letter-spacing:-.01em; }
   #run{ color:var(--dim); font-size:13px; margin-top:5px; } #run.down{ color:var(--down); }
@@ -101,6 +104,6 @@
     else document.body.classList.add('broken');
   }, true);
 </script>
-<script type="module" src="app.js?v=fd329d1c44"></script>
+<script type="module" src="app.js?v=c994505649"></script>
 </body>
 </html>
