@@ -112,5 +112,24 @@
     "t2": 0.0528,
     "t3": 0.05427,
     "qtyTotal": 1416
+  },
+  {
+    "symbol": "HYPEUSD",
+    "coin": "HYPE",
+    "bias": 1,
+    "entry": 67.96500001,
+    "exit": 71.17500042,
+    "qty": 96,
+    "pnl": 0.0626632,
+    "pnlUsd": 4.460053286318544,
+    "reason": "T1 hit, stop moved to breakeven",
+    "openedAt": 1798060621955,
+    "closedAt": 1798165913203,
+    "score": 69,
+    "stop": 64.755,
+    "t1": 71.175,
+    "t2": 74.385,
+    "t3": 77.595,
+    "qtyTotal": 387
   }
 ]

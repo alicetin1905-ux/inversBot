@@ -4,13 +4,13 @@
     "coin": "HYPE",
     "bias": 1,
     "entry": 67.96500001,
-    "stop": 64.755,
+    "stop": 68.101,
     "initialStop": 64.755,
     "t1": 71.175,
     "t2": 74.385,
     "t3": 77.595,
     "qtyTotal": 387,
-    "qtyRemaining": 387,
+    "qtyRemaining": 291,
     "qtyT1": 96,
     "qtyT2": 96,
     "qtyT3": 195,
@@ -18,11 +18,11 @@
     "notional": 5.694107260252467,
     "riskAmt": 0.2822652206370396,
     "filled": {
-      "t1": false,
+      "t1": true,
       "t2": false,
       "t3": false
     },
-    "breakeven": false,
+    "breakeven": true,
     "beAfter": "t1",
     "openedAt": 1798060621955,
     "score": 69,
@@ -33,7 +33,7 @@
       "t3": "3913bcbd-64ed-4e99-b2fe-26e9c53123d8"
     },
     "tickSize": 0.001,
-    "markPrice": 70.241,
-    "unrealisedPnl": 0.1845046
+    "markPrice": 70.353,
+    "unrealisedPnl": 0.14533136
   }
 }
