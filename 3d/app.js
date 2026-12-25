@@ -142,7 +142,7 @@ function startStreams() {
   stopStreams = () => { a(); b(); stopStreams = null; };
 }
 
-const view = { az: 0, el: 0.2, azT: 0, zoom: 1, dist: 60, target: new T.Vector3(0, 6, 0), idle: 9, w: 1, h: 1, fit: 24, p: 0, lift: 0, floor: 0 };   // lift: upright phones move the mountain up until its time axis clears the bar (floor)
+const view = { az: 0, el: 0.2, azT: 0, zoom: 1, dist: 60, target: new T.Vector3(0, 6, 0), idle: 9, w: 1, h: 1, fit: 24, p: 0, lift: 0, floor: 0 };   // lift: the mountain moves until its time axis stands just above the bar (floor)
 // which layer is in front: foc moves smoothly towards focT (a whole number)
 let layers = Object.keys(COINS).slice(1).concat('BTC');
 const nav = { foc: 0, focT: 0, chosen: false };
@@ -179,7 +179,7 @@ async function loadHistory(p) {
 
 // per coin: change since the start of the period at N points, volume 0..1,
 // and the range its own scale covers
-const Y0 = 1.5, YR = 4.3;              // a ridge lives between Y0 and Y0 + YR
+const Y0 = 5.9, YR = 3.7;              // the price lives between Y0 and Y0 + YR; the slope below carries the text
 const pctT = {}, volT = {}, H = {}, rng = {};
 for (const c of ORDER) { pctT[c] = new Float32Array(N); volT[c] = new Float32Array(N); H[c] = new Float32Array(N).fill(Y0); rng[c] = { lo: -1, hi: 1, loT: -1, hiT: 1, iMax: 0, iMin: 0, p0: null, vol: 0 }; }
 const rowsOf = (c) => (hist[period] && hist[period][c]) || null;
@@ -329,10 +329,10 @@ function makeCoin(sym) {
 ORDER.forEach(makeCoin);
 
 // the layers, front to back: big coins first, BTC (the filter) last, by the sun
-const GAP = 7, RISE = 2.3;
+const GAP = 7;
 const depth = (c) => coins[c].row - nav.foc;                       // 0 = in front, 1 = next, below 0 = passed
 const widthAt = (d) => lerp(19, 9.4, view.p) * (1 + 0.17 * Math.max(0, d));
-const lift = (d) => (d >= 0 ? d * RISE : d * 7);
+const lift = (d) => (d >= 0 ? d * lerp(2.6, 3.2, view.p) : d * 7);
 const alphaOf = (d) => (d >= 0 ? clamp((4.6 - d) / 1.4, 0, 1) : clamp(1 + d * 1.8, 0, 1));
 const mistOf = (d) => 1 - Math.exp(-Math.max(0, d) * 0.42);
 function layout() {
@@ -435,6 +435,71 @@ ORDER.forEach((c, r) => {
   }));
   m.frustumCulled = false; scene.add(m); range[c] = m;
 });
+
+/* What used to be a card is written on the slope of the mountain in front; the
+   ones behind carry their ticker and change. Painted on canvases per coin,
+   drawn right after their own ridge, so nearer ridges cover them. */
+const TW = 1024, TH = 512, NW = 512, NH = 96, slopes = {};
+function slopeText(w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uMap: { value: map }, uA: { value: 0 } },
+    // depth a little nearer than it is: over its own rough slope, still behind the next layer
+    vertexShader: 'varying vec2 vT; void main(){ vT=uv; vec4 v=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; v.z+=3.; vec4 n=projectionMatrix*v; gl_Position.z=n.z/n.w*gl_Position.w; }',
+    fragmentShader: `varying vec2 vT; uniform sampler2D uMap; uniform float uA; void main(){ vec4 t=texture2D(uMap,vT); gl_FragColor=vec4(t.rgb*1.12,t.a*uA); }`,
+  }));
+  m.frustumCulled = false; scene.add(m); return { m, g: cv.getContext('2d'), map };
+}
+for (const c of ORDER) slopes[c] = { ...slopeText(TW, TH), name: slopeText(NW, NH), nw: NW, key: '', u: 0.3, uT: 0.3 };
+function drawSlopes(dt) { // lies along the slope, from just under the price to the foot
+  const px1 = Math.min(widthAt(0) * 0.92, 9) / TW;                  // world size of a canvas pixel
+  layers.forEach((c, row) => {
+    const o = slopes[c], d = depth(c), a = alphaOf(d), W = widthAt(d), w = TW * px1, h = TH * px1, { m, name: n } = o;
+    m.material.uniforms.uA.value = clamp(1.15 - Math.abs(d) * 2.4, 0, 1); m.visible = m.material.uniforms.uA.value > 0.02;
+    m.scale.set(w, h, 1); m.rotation.x = -0.3; m.position.set(-(W * 0.96 - w) / 2, lift(d) + Y0 - 0.62 - h / 2, -d * GAP + 2.1); m.renderOrder = -9.6 - d;
+    // behind: where this ridge stands highest above the one before it
+    const na = a * clamp(d * 2.4 - 1.1, 0, 1) * clamp((3.7 - d) * 3, 0, 1) * lerp(1, 0.6, mistOf(d)); n.m.material.uniforms.uA.value = na; n.m.visible = na > 0.02; if (!n.m.visible) return;
+    const own = H[c], near = H[layers[row - 1]], k = lerp(1.25, 1.1, view.p), peak = d < 1.5 && layers[row - 1] ? (rng[layers[row - 1]].iMax + 0.5) / NB : -9, tagW = lerp(0.06, 0.13, view.p), half = (o.nw * px1 * k) / W / 2, room = (u) => {
+      let lo = 1e9, hi = 0; for (let q = -1; q <= 1; q += 0.25) { lo = Math.min(lo, lerpAt(own, u + q * half)); hi = Math.max(hi, near ? lerpAt(near, u + q * half) + (Math.abs(u + q * half - peak) < tagW ? 1 : 0) : 0); } return { lo, free: Math.min(lo - hi, 2) + lo * 0.05 };
+    };
+    if (!o.next || o.next < last) { o.next = last + 700; let best = o.uT, top = room(o.uT).free + 0.25; for (let u = half + 0.02; u < 0.84 - half; u += 0.04) { const f = room(u).free; if (f > top) { top = f; best = u; } } o.uT = best; }
+    o.u += (o.uT - o.u) * (1 - Math.exp(-dt * 2.5)); const y = room(o.u).lo; o.y = o.y == null ? y : o.y + (y - o.y) * (1 - Math.exp(-dt * 4));
+    n.m.scale.set(NW * px1 * k, NH * px1 * k, 1); n.m.position.set((o.u - 0.5) * W + ((NW - o.nw) * px1 * k) / 2, lift(d) + o.y - 0.62, -d * GAP + 0.5); n.m.renderOrder = -9.6 - d;
+  });
+}
+const INK = { ink: '#eef5fc', dim: '#b9cadb', up: '#3dffb0', down: '#ff7189', '': '#eef5fc' };
+const FONT = '"Saira Semi Condensed", "Arial Narrow", sans-serif';
+function paintSlope(c, i) {
+  const { map, name } = slopes[c]; let { g } = slopes[c]; g.clearRect(0, 0, TW, TH);
+  const put = (t, x, y, size, weight, col, align = 'left', max = TW) => {
+    g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.fillStyle = INK[col] || col;
+    g.shadowColor = 'rgba(1,5,12,.95)'; for (const b of [22, 9]) { g.shadowBlur = b; g.fillText(t, x, y, max); } g.shadowBlur = 0; return g.measureText(t).width;
+  };
+  const wp = put(i.price, TW - 14, 84, 92, 500, 'ink', 'right'), wn = Math.min(put(i.name, 14, 84, 84, 600, 'ink', 'left', 520), 520);
+  put(i.pct, 14 + wn + 24, 84, 54, 500, i.dir, 'left', TW - wn - wp - 76);
+  g.font = `400 50px ${FONT}`; const lines = [''];                 // at most two lines
+  for (const q of i.st.split(' ')) { const n = lines.length - 1, t = lines[n] ? lines[n] + ' ' + q : q; if (n < 1 && g.measureText(t).width > TW - 28) lines.push(q); else lines[n] = t; }
+  lines.forEach((t, n) => put(t, 14, 162 + n * 54, 50, 400, 'ink', 'left', TW - 28));
+  i.cells.forEach(([k, v, col], n) => { const x = [14, 226, 500, 768][n]; put(k, x, 288, 44, 400, 'dim'); put(v, x, 350, 64, 600, col || 'ink', 'left', 246); });
+  const y = 392, B = TW - 28; g.fillStyle = 'rgba(1,5,12,.7)'; g.fillRect(10, y - 4, B + 8, 20);
+  if (i.all) {
+    const b = (B * i.share) / 100; g.fillStyle = INK.up; g.fillRect(14, y, Math.max(0, b - 4), 12); g.fillStyle = INK.down; g.fillRect(14 + b + 4, y, Math.max(0, B - b - 4), 12);
+    put(`${i.share}% koop`, 14, 456, 46, 500, 'up'); put(`${i.all} in 1 min`, TW / 2, 456, 46, 400, 'dim', 'center'); put(`${100 - i.share}% verkoop`, TW - 14, 456, 46, 500, 'down', 'right');
+  } else put('Nog geen live trades', 14, 456, 46, 400, 'dim');
+  g = name.g; g.clearRect(0, 0, NW, NH); const wt = put(c, 10, 72, 76, 600, 'ink'), wc = put(i.pct, 10 + wt + 18, 72, 62, 500, i.dir, 'left', NW - wt - 38);
+  slopes[c].nw = Math.min(NW, wt + wc + 38); map.needsUpdate = name.map.needsUpdate = true;
+}
+let slopeNext = 0;
+function writeSlopes() { // the front one at once, the others in turn
+  const f = front(), rest = layers.filter((c) => c !== f && alphaOf(depth(c)) > 0.02), todo = [f];
+  if (rest.length && !play.on) todo.push(rest[slopeNext++ % rest.length]);
+  for (const c of ORDER) if (!slopes[c].key && !todo.includes(c)) todo.push(c);
+  for (const c of todo) {
+    const i = coinInfo(c), k = JSON.stringify(i); if (k !== slopes[c].key) { slopes[c].key = k; paintSlope(c, i); }
+    if (c === f && !play.on) html($('panel'), `<h2>${i.name}</h2> ${i.price} ${i.pct}. ${i.st} ${i.cells.map((x) => `${x[0]} ${x[1]}`).join(', ')}`);
+  }
+}
 
 // the crest: one fine bright line per coin, exactly the price
 const crest = fatLines(NR * (N - 1), 1.7), levels = fatLines(12, 1.4);
@@ -552,7 +617,7 @@ function resize() {
   view.p = clamp((1.25 - camera.aspect) / 0.75, 0, 1);                // 0 = landscape, 1 = phone upright
   camera.fov = lerp(46, 60, view.p); camera.updateProjectionMatrix();
   const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
-  view.fit = Math.max((widthAt(0) / 2 + 1.5) / (tan * camera.aspect) / lerp(0.67, 1, view.p), lerp(19, 22, view.p));
+  view.fit = Math.max((widthAt(0) / 2 + 1.5) / (tan * camera.aspect) / lerp(0.6, 1, view.p), lerp(21, 22, view.p));
   layout();
   setQuality();
 }
@@ -594,7 +659,12 @@ const up = (e) => {
   if (mode || e.type !== 'pointerup') return;
   nd.set((e.clientX / view.w) * 2 - 1, -(e.clientY / view.h) * 2 + 1); ray.setFromCamera(nd, camera);
   const hit = ray.intersectObjects(ORDER.filter((c) => alphaOf(depth(c)) > 0.3 || c === 'BTC').map((c) => coins[c].body), true)[0];
-  if (hit && hit.object.userData.sym) go(hit.object.userData.sym);
+  if (hit && hit.object.userData.sym) { go(hit.object.userData.sym); return; }
+  for (const c of layers) { // or the mountain itself, nearest first
+    const d = depth(c), W = widthAt(d); if (d < -0.3 || alphaOf(d) < 0.3) continue;
+    const at = (u) => screen(vS.set((u - 0.5) * W, lift(d) + lerpAt(H[c], u), -d * GAP)), a = at(0).x, b = at(1).x, u = (e.clientX - a) / (b - a);
+    if (u > 0 && u < 1 && e.clientY > at(u).y) { go(c); return; }
+  }
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 let wAcc = 0, wLast = 0, wStep = 0;
@@ -613,10 +683,10 @@ function moveCamera(dt, t) {
   // a slow drift, so the layers keep sliding along each other
   view.az = Math.sin(t * 0.17) * lerp(0.1, 0.07, p); view.el = lerp(0.19, 0.2, p) + Math.sin(t * 0.11 + 1) * 0.025;
   view.dist += (view.fit * view.zoom - view.dist) * (1 - Math.exp(-dt * 2));
-  view.target.lerp(vD.set(lerp(0.4, 0.35, p), lerp(3.6, 3.4, p), 0), 1 - Math.exp(-dt * 2));
+  view.target.lerp(vD.set(lerp(0.4, 0.35, p), 6.2, 0), 1 - Math.exp(-dt * 2));
   const ce = Math.cos(view.el);
   camera.position.set(view.target.x + Math.sin(view.az) * ce * view.dist, view.target.y + Math.sin(view.el) * view.dist, Math.cos(view.az) * ce * view.dist);
-  camera.setViewOffset(view.w, view.h, -view.w * lerp(0.15, 0, p), view.h * (lerp(-0.02, 0.12, p) + view.lift * p), view.w, view.h);
+  camera.setViewOffset(view.w, view.h, -view.w * lerp(0.15, 0, p), view.h * view.lift, view.w, view.h);
   camera.lookAt(view.target);
 }
 
@@ -637,7 +707,7 @@ function stepPlay(dt, t) {
 function placeCoins(dt, t) {
   // the sun keeps its distance while you pass the coins, and comes close at BTC
   const B = coins.BTC, k = smooth(clamp(depth('BTC') / 4.2, 0, 1)), p = view.p;
-  B.rT = lerp(lerp(3.4, 3.6, p), lerp(7.6, 6.4, p), k); B.pos.set(lerp(lerp(3.5, 0, p), lerp(4, 0, p), k), lerp(lerp(8.2, 9.4, p), lerp(16.4, 18.6, p), k) + Math.sin(t * 0.5) * 0.15, -lerp(9, 42, k));
+  B.rT = lerp(lerp(3.4, 3.6, p), lerp(7.6, 6.4, p), k); B.pos.set(lerp(lerp(3.5, 0, p), lerp(4, 0, p), k), lerp(lerp(12.4, 13.4, p), lerp(23, 25.5, p), k) + Math.sin(t * 0.5) * 0.15, -lerp(9, 42, k));
   for (const c of layers) { if (c === 'BTC') continue; const o = coins[c], d = depth(c); o.pos.set((play.u - 0.5) * widthAt(d), lift(d) + lerpAt(H[c], play.u) + o.r * 1.02 + Math.sin(t * 1.1 + o.phase) * 0.04, -d * GAP); }
 }
 function drawCoins(dt, t) {
@@ -664,7 +734,7 @@ function drawCoins(dt, t) {
       const y = Math.max(p.y + r * lerp(0.7, 0.8, view.p), lerp(40, 100, view.p));
       o.label.style.transform = `translate(${clamp(p.x, o.lw / 2 + 6, view.w - o.lw / 2 - 6).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; return;
     }
-    const show = !p.off && o.shown > 0.6 && d > 0.45 && d < 3.6;
+    const show = false;
     o.lx = Math.min(p.x + r * 1.35 + 2, view.w - o.lw - 2); o.ly0 = p.y;
     o.label.style.opacity = show ? lerp(1, 0.55, mistOf(d)).toFixed(2) : 0; o.label.style.pointerEvents = show ? 'auto' : 'none'; if (!show) o.ly0 = -999;
   });
@@ -714,7 +784,7 @@ function drawLevels() {
   for (let i = used; i < pool.length; i++) pool[i].style.opacity = 0;
   levels.flush(); let low = 0;
   for (const a of axis) { const s = screen(vS.set((a.u - 0.5) * W, 0.55, 2.6)); text(a.el, a.u === 1 ? 'nu' : stamp(whenAt(a.u))); a.el.style.opacity = grow; const w = a.el.offsetWidth; low = Math.max(low, s.y); a.el.style.transform = `translate(${clamp(s.x - w / 2, 6, view.w - w - 6).toFixed(1)}px,${s.y.toFixed(1)}px)`; }
-  if (view.p > 0.5 && view.floor && Math.abs(view.az) < 0.5) view.lift = clamp(view.lift + ((low + 22 - view.floor) / view.h) * 0.08, -0.02, 0.13); else view.lift *= 0.95;
+  if (view.floor) view.lift = clamp(view.lift + ((low + 22 - view.floor) / view.h) * 0.08, -0.25, 0.25);
 }
 const priceAt = (c, u) => (rowsOf(c) ? rng[c].p0 * (1 + lerpAt(pctT[c], u) / 100) : px(c));
 
@@ -727,7 +797,7 @@ function frame(now) {
   const su = shell.material.uniforms, sc = coins.BTC.r / BTC_R; su.uTime.value = t; su.uBeat.value *= Math.exp(-dt * 1.8); su.uColor.value.lerp(filterOn() ? (btcBias() ? biasColor(btcBias()) : AMBER) : ICE, 0.04); for (const h of su.uHits.value) h.w += dt;
   shell.scale.setScalar(Math.max(0.001, sc)); shell.position.copy(coins.BTC.pos); bandTilt.position.copy(coins.BTC.pos); bandTilt.scale.setScalar(Math.max(0.001, sc)); band.rotation.y = bandBack.rotation.y = -t * 0.16; bandTilt.rotation.x = 0.2 + Math.sin(t * 0.3) * 0.06;
   const ku = sky.material.uniforms; sky.position.copy(camera.position); ku.uTime.value = t; ku.uC.value.copy(su.uColor.value); ku.uSun.value.subVectors(coins.BTC.pos, camera.position).normalize();
-  drawRange(dt, t); settle(dt); drawPoints(dt, t); drawLevels();
+  drawRange(dt, t); drawSlopes(dt); settle(dt); drawPoints(dt, t); drawLevels();
   composer.render(dt);
 }
 
@@ -778,7 +848,7 @@ function drawPos() {
   document.body.classList.toggle('haspos', !!c); document.body.classList.toggle('onpos', !!c && c === front());
   html($('postabs'), `<span>${!c ? 'Geen open positie' : o.length > 1 ? 'Open posities' : 'Open positie'}</span>${o.length > 1 ? o.map((x) => `<button type="button" data-c="${x}" aria-pressed="${x === c}"><img src="logos/${x}.webp" alt="${x}" style="background:${COINS[x].face}"></button>`).join('') : ''}`);
   html($('posbody'), c ? posView(c) : '');
-  view.floor = $('pos').getBoundingClientRect().top;
+  view.floor = $(view.p > 0.5 ? 'pos' : 'frames').getBoundingClientRect().top;
 }
 
 
@@ -787,25 +857,26 @@ const WHY = {
   chase: () => 'De koers is te ver van het signaal weggelopen.', adx: () => 'De trend is al te ver opgerekt.', btc: () => 'Tegengehouden door de BTC-filter.',
   used: () => 'Dit signaal is al gebruikt. De bot wacht op een nieuw.', fib: () => 'Geen goed Fibonacci-niveau.',
 };
-function coinCard(c) {
+function coinInfo(c) {
   const m = M[c], s = scoreOf(c), min = (bot.account && bot.account.settings && bot.account.settings.ENTRY_MIN_SCORE) || 65, p = bot.positions[c + 'USD'], o = bot.pending[c + 'USD'];
   const w = bot.account && bot.account.wallet && bot.account.wallet[c];
   let st;
   if (c === 'BTC') st = !filterOn() ? 'De BTC-filter staat uit.' : btcBias() === 1 ? 'BTC wijst omhoog: longs mogen, shorts worden tegengehouden.' : btcBias() === -1 ? 'BTC wijst omlaag: shorts mogen, longs worden tegengehouden.' : 'BTC kiest geen richting: longs en shorts mogen allebei.';
-  else if (p) st = '';
+  else if (p) st = `${side(p.bias) === 'long' ? 'Long' : 'Short'} open vanaf ${price(p.entry)}.`;
   else if (o) st = `Wacht tot ${hhmm(o.expiresAt)} op een ${side(o.bias)}-instap op ${price(o.price)}.`;
   else if (isBlocked(c)) st = 'Dit signaal gaat tegen BTC in en wordt tegengehouden.';
   else if (s.wait && WHY[s.wait]) st = WHY[s.wait](s, min);
   else st = s.bias ? 'Geen trade open.' : 'Geen richting, dus geen signaal.';
-  const cell = (k, v, x = '') => `<div><dt>${k}</dt><dd class="${x}">${v}</dd></div>`, u = play.u, g = rng[c], has = rowsOf(c);
-  const ch = has ? lerpAt(pctT[c], u) : m.chg, big = (x) => (x >= 1e9 ? '$' + nl(x / 1e9, 1) + ' mld' : x >= 1e6 ? '$' + nl(x / 1e6, 0) + ' mln' : '$' + nl(x / 1e3, 0) + 'k');
+  const u = play.u, g = rng[c], has = rowsOf(c);
+  const ch = has ? lerpAt(pctT[c], u) : m.chg, big = (x) => (x >= 1e12 ? '$' + nl(x / 1e12, 1) + ' bln' : x >= 1e9 ? '$' + nl(x / 1e9, 1) + ' mld' : x >= 1e6 ? '$' + nl(x / 1e6, 0) + ' mln' : '$' + nl(x / 1e3, 0) + 'k');
   let buy = 0, sell = 0; for (const x of flow.window) if (x.c === c) { buy += x.buy; sell += x.sell; }
   const all = buy + sell, share = all ? (buy / all) * 100 : 50;
-  return `<header><img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}"><h2>${NAMES[c]}</h2><div class="px"><b>${price(u < 1 ? priceAt(c, u) : px(c))}</b><em class="${cls(ch)}">${pct(ch)}</em></div></header>
-    ${st ? `<p>${st}</p>` : ''}<dl>
-    ${cell('Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias))}
-    ${c === 'BTC' ? cell('Filter', !filterOn() ? 'uit' : btcBias() === 1 ? 'long' : btcBias() === -1 ? 'short' : 'beide', cls(filterOn() ? btcBias() : 0)) : cell('In je wallet', w ? money(w.equity * (px(c) || 0), 0) : '–')}${cell('Omzet', has ? big(g.vol) : '–')}${cell('Hoogste', has ? price(g.p0 * (1 + g.max / 100)) : '–')}${cell('Laagste', has ? price(g.p0 * (1 + g.min / 100)) : '–')}${cell('Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`)}</dl>
-    <div class="press${all ? ' on' : ''}" style="--buy:${share.toFixed(1)}%"><div class="bar"></div><div class="cap">${all ? `<span class="up">${Math.round(share)}% koop</span><span class="dim">${big(all)} in 1 min</span><span class="down">${100 - Math.round(share)}% verkoop</span>` : '<span class="dim">Nog geen live trades</span>'}</div></div>`;
+  return {
+    name: NAMES[c], price: price(u < 1 ? priceAt(c, u) : px(c)), pct: pct(ch), dir: cls(ch), st, share: Math.round(share), all: all ? big(all) : '',
+    cells: [['Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias)],
+      c === 'BTC' ? ['Filter', !filterOn() ? 'uit' : btcBias() === 1 ? 'long' : btcBias() === -1 ? 'short' : 'beide', cls(filterOn() ? btcBias() : 0)] : ['In je wallet', w ? money(w.equity * (px(c) || 0), 0) : '–', ''],
+      ['Omzet', has ? big(g.vol) : '–', ''], ['Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`, '']],
+  };
 }
 
 function applyBot() {
@@ -844,7 +915,7 @@ function btcTag() { // live, five times a second, flashing in the direction of t
 setInterval(btcTag, 200);
 function labels() {
   for (const c of ORDER) { if (c === 'BTC') continue; const o = coins[c], v = rowsOf(c) ? lerpAt(pctT[c], play.u) : M[c].chg; html(o.labelText, `<em class="${cls(v)}">${pct(v)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); o.lw = o.label.offsetWidth; }
-  html($('panel'), coinCard(front())); drawPos();
+  writeSlopes(); drawPos();
   text($('when'), play.u < 1 ? new Date(whenAt(play.u)).toLocaleString('nl-BE', { '30d': DAY, '90d': DAY, '1j': DAY, 'Max': MONTH }[period] || { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
 }
 const dockBtn = {};
