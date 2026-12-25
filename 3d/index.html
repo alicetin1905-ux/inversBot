@@ -41,34 +41,32 @@
   #info{ pointer-events:auto; flex:none; width:32px; height:32px; margin-top:-3px; border:1px solid var(--line); border-radius:50%; text-align:center; background:var(--glass); }
 
   .bottom{ position:fixed; left:calc(18px + var(--l)); right:calc(18px + var(--r)); bottom:calc(14px + var(--b)); pointer-events:none; }
-  #panel{ display:flex; flex-direction:column; gap:8px; width:min(330px,100%); margin-bottom:14px; }
-  .trade,.card,#legend{ pointer-events:auto; background:var(--glass); border:1px solid var(--line); border-radius:12px; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
-  .trade{ display:block; width:100%; padding:10px 13px; }
-  .waits{ display:flex; flex-wrap:wrap; gap:8px; } .trade.wait{ flex:1 1 140px; width:auto; padding:7px 11px; font-size:13px; color:var(--dim); white-space:nowrap; } .trade.wait b{ color:var(--ink); }
+  #panel{ width:min(370px,100%); margin-bottom:12px; padding:13px 15px 12px; background:rgba(5,10,19,.72); border:1px solid var(--line); border-radius:14px; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  #legend{ pointer-events:auto; border:1px solid var(--line); border-radius:12px; }
   .row{ display:flex; justify-content:space-between; gap:12px; } .row.dim{ font-size:13px; }
   .track{ display:block; position:relative; height:3px; margin:9px 0 8px; background:rgba(159,214,255,.18); border-radius:2px; }
   .track s{ position:absolute; inset:0 auto 0 0; background:var(--up); border-radius:2px; }
   .track i{ position:absolute; top:-3px; width:2px; height:9px; margin-left:-1px; background:var(--dim); } .track i.hit{ background:var(--up); }
-  .none{ color:var(--dim); text-shadow:0 0 8px #000; }
-  .card{ padding:14px 16px 16px; }
-  .card header{ display:flex; align-items:center; gap:10px; } .card img{ width:30px; height:30px; border-radius:50%; } .card h2{ font-size:21px; font-weight:600; flex:1; }
-  #close{ width:36px; height:36px; margin:-6px -8px -6px 0; font-size:24px; line-height:34px; text-align:center; color:var(--dim); }
-  .card p{ margin:9px 0 12px; } .card dl{ display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between; gap:10px 16px; }
-  .card dt{ font-size:13px; color:var(--dim); } .card dd{ margin:0; font-size:17px; font-weight:500; }
-
+  #panel header{ display:flex; align-items:center; gap:10px; } #panel header img{ width:34px; height:34px; border-radius:50%; } #panel h2{ font-size:20px; font-weight:600; flex:1; line-height:1.1; }
+  .px{ text-align:right; line-height:1.1; } .px b{ font-size:24px; font-weight:500; display:block; } .px em{ font-style:normal; font-size:14px; }
+  #panel p{ margin:9px 0; color:#c3d2e1; min-height:20px; } #panel dl{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px 12px; margin-top:10px; }
+  #panel dt{ font-size:12px; color:var(--dim); } #panel dd{ margin:0; font-size:16px; font-weight:500; white-space:nowrap; }
   .ctl{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:14px; text-shadow:0 0 8px #000; }
   .ctl button{ pointer-events:auto; } #frames{ display:flex; border:1px solid var(--line); border-radius:9px; background:var(--glass); overflow:hidden; } #frames button{ padding:7px 12px; color:var(--dim); } #frames button[aria-pressed=true]{ color:var(--ink); background:rgba(159,214,255,.16); }
   #replay{ padding:7px 12px; border:1px solid var(--line); border-radius:9px; background:var(--glass); min-width:96px; text-align:center; }
-  #press{ --buy:50%; } .bar{ height:4px; border-radius:2px; background:rgba(159,214,255,.18); }
-  .live .bar{ background:linear-gradient(90deg,var(--up) calc(var(--buy) - .3%),transparent calc(var(--buy) - .3%) calc(var(--buy) + .3%),var(--down) calc(var(--buy) + .3%)); }
-  .cap{ display:flex; justify-content:space-between; gap:12px; margin-top:7px; font-size:13px; text-shadow:0 0 8px #000; } #buy{ color:var(--up); } #sell{ color:var(--down); } #vol{ color:var(--dim); text-align:center; flex:1; } #buy:empty,#sell:empty{ display:none; }
-
+  .press{ margin-top:12px; } .bar{ height:4px; border-radius:2px; background:rgba(159,214,255,.18); }
+  .press.on .bar{ background:linear-gradient(90deg,var(--up) calc(var(--buy) - .4%),transparent calc(var(--buy) - .4%) calc(var(--buy) + .4%),var(--down) calc(var(--buy) + .4%)); }
+  .cap{ display:flex; justify-content:space-between; gap:10px; margin-top:6px; font-size:12px; }
+  #dock{ display:flex; justify-content:space-between; gap:2px; width:min(560px,100%); margin:0 auto; pointer-events:auto; }
+  #dock button{ position:relative; flex:1; height:40px; display:grid; place-items:center; } #dock img{ width:22px; height:22px; border-radius:50%; opacity:.65; transition:transform .3s,opacity .3s,box-shadow .3s; }
+  #dock [aria-current=true] img{ transform:scale(1.45); opacity:1; box-shadow:0 0 0 1.5px var(--bg),0 0 0 2.5px var(--ink); }
+  #dock .open::after,#dock .wait::after{ content:''; position:absolute; bottom:0; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--amber); } #dock .wait::after{ background:#9fd6ff; }
   #legend{ position:fixed; z-index:3; top:calc(62px + var(--t)); right:calc(18px + var(--r)); width:min(320px,calc(100vw - 36px)); padding:15px 17px; background:rgba(7,13,24,.9); }
   #legend[hidden]{ display:none; } #legend p+p{ margin-top:9px; }
   .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail{ display:grid; } .nogl :is(.top,.bottom,#tags){ display:none; }
   @media (min-width:561px){ .tag b,.tag em{ display:inline; font-size:13px; } .tag b{ margin-right:5px; } }
-  @media (max-width:560px){ #total{ font-size:30px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } #panel{ width:100%; } #vol{ font-size:12px; } }
-  @media (max-height:480px){ #panel{ max-height:52vh; overflow:auto; } }
+  @media (max-width:560px){ #total{ font-size:28px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } }
+  @media (max-height:560px){ #panel p,#panel dl div:nth-child(n+4){ display:none; } }
 </style>
 </head>
 <body>
@@ -79,18 +77,18 @@
   <div class="right"><div id="filter"></div><button type="button" id="info" aria-label="Uitleg" aria-expanded="false" aria-controls="legend">?</button></div>
 </div>
 <div id="legend" hidden>
-  <p><b>Bergkam</b>: het echte koersverloop van een coin. Links is vroeger, de coin zelf staat op nu.</p>
-  <p><b>Lichte hoogtelijn</b>: de beginprijs. Erboven is <span class="up">winst</span>, eronder <span class="down">verlies</span>. Alle coins hebben dezelfde schaal, heel grote dalers raken de bodem.</p>
-  <p><b>Zon en kaarsen achteraan</b>: BTC, de filter. De kleur van de lucht toont welke richting open is. De kaarsen hebben een eigen schaal.</p>
-  <p><b>Pulsen</b>: <span class="up">groen</span> is een echte koop en <span class="down">rood</span> een echte verkoop op Bybit. Blauw, paars en goud is ruststroom.</p>
-  <p><b>Lijnen door een berg</b>: stop en doelen van je open trade.</p>
-  <p><b>Boog om een coin</b>: de score. Het streepje is de grens om in te stappen.</p>
-  <p class="dim">Grotere coin is grotere marktwaarde, wat samengedrukt. Tik op een coin voor details, sleep om te draaien.</p>
+  <p><b>Veeg omhoog of omlaag</b> om van coin te wisselen, of tik onderaan op een logo. Op de computer kan het ook met het muiswiel of de pijltjes.</p>
+  <p><b>Veeg opzij</b> om terug te gaan in de tijd.</p>
+  <p><b>Berg en kaarsen</b>: het echte koersverloop. Elke coin heeft zijn eigen schaal, vergelijk coins dus met het percentage.</p>
+  <p><b>Lichte hoogtelijn</b>: de beginprijs. Erboven is <span class="up">winst</span>, eronder <span class="down">verlies</span>.</p>
+  <p><b>Zon</b>: BTC, de filter en de laatste laag. De kleur van de lucht toont welke richting open is.</p>
+  <p><b>Vonken</b>: echte trades op Bybit. Kopen schiet omhoog, verkopen valt.</p>
+  <p><b>Stip onder een logo</b>: goud is een open trade, blauw een wachtende order.</p>
 </div>
 <div class="bottom">
   <div id="panel"></div>
   <div class="ctl"><div id="frames" role="group" aria-label="Periode"><button type="button" data-p="24u">24u</button><button type="button" data-p="7d">7d</button><button type="button" data-p="30d">30d</button></div><span id="breadth"></span><button type="button" id="replay" aria-label="Speel de periode opnieuw af"><span id="when">Herhaal</span></button></div>
-  <div id="press"><div class="bar"></div><div class="cap"><span id="buy"></span><span id="vol"></span><span id="sell"></span></div></div>
+  <div id="dock" role="group" aria-label="Kies een coin"></div>
 </div>
 <div class="fail"><p>Deze browser kan geen 3D tonen (WebGL staat uit).</p></div>
 <script type="module" src="app.js"></script>
