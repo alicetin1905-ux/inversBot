@@ -1,14 +1,15 @@
-// InversBot market landscape: the live market as a mountain range.
+// InversBot market layers: every coin is its own mountain layer.
 // Read-only and separate from ../index.html and the bot. It reads the state
 // files the Mac pushes to GitHub, PUBLIC prices (Bybit, else OKX / Gate) and
 // CoinGecko's market caps. No keys, no private API, nothing is ever sent.
 //
-//   mountain ridge   the real price of one coin over the chosen period;
-//                    left is the past, the coin rides on "now"
+//   swipe up/down    next or previous coin; the front layer shows its own info
+//   swipe sideways   go back in time along the front ridge
+//   ridge + candles  the real price over the chosen period, own scale per coin
 //   bright contour   the starting price: above it is profit, below it loss
-//   sun and candles  BTC, the bot's filter; the sky takes its direction
-//   green/red pulse  a real trade on Bybit (blue/violet/gold: idle)
-//   level lines      stop and targets of an open trade, on that coin's ridge
+//   sun              BTC, the bot's filter, and the last layer; the sky takes
+//                    the colour of the direction it lets through
+//   sparks           real trades on Bybit: buys shoot up, sells fall
 import * as T from './vendor/three.min.js';
 
 /* ================= settings ================= */
@@ -35,10 +36,10 @@ const COINS = {
   MNT:  { rim: '#8fd3c7', face: '#092c24', k: 0.94, id: 'mantle', cap: 0.7 },
 };
 let ORDER = Object.keys(COINS);
+const NAMES = { BTC: 'Bitcoin', ETH: 'Ethereum', XRP: 'XRP', SOL: 'Solana', HYPE: 'Hyperliquid', DOGE: 'Dogecoin', XLM: 'Stellar', BCH: 'Bitcoin Cash', NEAR: 'NEAR', AVAX: 'Avalanche', SUI: 'Sui', AAVE: 'Aave', MNT: 'Mantle' };
 
 const UP = new T.Color('#1dff9a'), DOWN = new T.Color('#ff2f55'), ICE = new T.Color('#9fd6ff'), AMBER = new T.Color('#ffac33');
-const IDLE = ['#2fa8ff', '#9a5cff', '#ffb52e', '#25e0ff'].map((c) => new T.Color(c)); // never green or red: those are trades
-const BTC_R = 3.3, SHELL_R = 4.45;   // the BTC model; layout() scales it to the sun
+const BTC_R = 3.3, SHELL_R = 4.45;   // the BTC model; placeSun() scales it
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 
 const $ = (id) => document.getElementById(id);
@@ -47,9 +48,6 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (x) => x * x * (3 - 2 * x);
 const rand = (a, b) => a + Math.random() * (b - a);
 const biasColor = (b) => (b === 1 ? UP : b === -1 ? DOWN : ICE);
-
-const view = { az: 0, el: 0.4, azU: 0, elU: 0, zoom: 1, dist: 60, target: new T.Vector3(), idle: 9, w: 1, h: 1, fit: 40, p: 0 };
-let selected = null;
 
 /* ================= market + bot data ================= */
 
@@ -135,9 +133,16 @@ function startStreams() {
   stopStreams = () => { a(); b(); stopStreams = null; };
 }
 
+const view = { az: 0, el: 0.2, azT: 0, zoom: 1, dist: 60, target: new T.Vector3(0, 6, 0), idle: 9, w: 1, h: 1, fit: 24, p: 0 };
+// which layer is in front: foc moves smoothly towards focT (a whole number)
+let layers = Object.keys(COINS).slice(1).concat('BTC');
+const nav = { foc: 0, focT: 0, chosen: false };
+const front = () => layers[clamp(Math.round(nav.focT), 0, layers.length - 1)];
+function go(c) { const i = typeof c === 'number' ? c : layers.indexOf(c); nav.focT = clamp(i, 0, layers.length - 1); nav.chosen = true; view.idle = 0; hud(); }
+
 /* ================= price history ================= */
 
-const N = 128, NB = 44;               // points on a ridge, BTC candles
+const N = 128, NB = 44;               // points on a ridge, candles on the front ridge
 const FRAMES = {
   '24u': { by: '15', okx: '15m', gate: '15m', ms: 9e5, n: 96 },
   '7d': { by: '60', okx: '1H', gate: '1h', ms: 36e5, n: 168 },
@@ -160,34 +165,45 @@ async function loadHistory(p) {
   }));
 }
 
-// per coin: change since the start of the period at N points, and volume 0..1
-const pctT = {}, volT = {}, H = {};
-for (const c of ORDER) { pctT[c] = new Float32Array(N); volT[c] = new Float32Array(N); H[c] = new Float32Array(N).fill(BASE()); }
-function BASE() { return 1.6; }        // height of the starting price
-let S = 0.5, SB = 0.8;                 // height per percent: coins, BTC candles
-let candles = [];
+// per coin: change since the start of the period at N points, volume 0..1,
+// candles, and the range its own scale covers
+const Y0 = 1.5, YR = 4.3;              // a ridge lives between Y0 and Y0 + YR
+const pctT = {}, volT = {}, H = {}, rng = {}, candles = {};
+for (const c of ORDER) { pctT[c] = new Float32Array(N); volT[c] = new Float32Array(N); H[c] = new Float32Array(N).fill(Y0); rng[c] = { lo: -1, hi: 1, loT: -1, hiT: 1, iMax: 0, iMin: 0, p0: null, vol: 0 }; }
 const rowsOf = (c) => (hist[period] && hist[period][c]) || null;
 const nowPx = (c) => { const r = rowsOf(c); return M[c].lin || (r ? r[r.length - 1].c : null); };
+const lerpAt = (A, u) => { const x = clamp(u, 0, 1) * (N - 1), i = Math.min(N - 2, Math.floor(x)); return lerp(A[i], A[i + 1], x - i); };
+// a contract price (stop, target) as a change on this ridge
+const pctOf = (c, price) => ((1 + pctT[c][N - 1] / 100) * (price / px(c)) - 1) * 100;
+const yOf = (c, p) => Y0 + ((p - rng[c].lo) / (rng[c].hi - rng[c].lo)) * YR;
 function shape(c) {
   const r = rowsOf(c); if (!r) return;
-  const p0 = r[0].o, n = r.length, live = nowPx(c), P = pctT[c], V = volT[c], vm = Math.max(...r.map((k) => k.v)) || 1;
+  const p0 = r[0].o, n = r.length, live = nowPx(c), P = pctT[c], V = volT[c], vm = Math.max(...r.map((k) => k.v)) || 1, g = rng[c];
   const close = (i) => (i <= 0 ? p0 : i >= n ? live : r[i - 1].c);
   for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * n, k = Math.floor(x); P[i] = (lerp(close(k), close(k + 1), x - k) / p0 - 1) * 100; V[i] = Math.sqrt(r[Math.min(n - 1, k)].v / vm); }
-  // one scale for all coins, set by the third-largest move: one crash must not flatten the rest
-  const alts = ORDER.filter((a) => a !== 'BTC'), third = (l) => l.sort((x, y) => y - x)[2];
-  const hi = Math.max(1, third(alts.map((a) => Math.max(...pctT[a])))), lo = -Math.max(1, third(alts.map((a) => -Math.min(...pctT[a]))));
-  S = Math.min(0.55, 3 / hi, (BASE() - 0.2) / -lo);
-  if (c === 'BTC') {
-    candles = [];
-    for (let i = 0; i < NB; i++) { const g = r.slice(Math.floor((i * n) / NB), Math.floor(((i + 1) * n) / NB)), e = g[g.length - 1], last = i === NB - 1, k = { o: g[0].o, c: last ? live : e.c, h: Math.max(...g.map((x) => x.h)), l: Math.min(...g.map((x) => x.l)) }; for (const q of 'ohlc') k[q] = (k[q] / p0 - 1) * 100; candles.push(k); }
-    const top = Math.max(...candles.map((k) => k.h), 0.5), bot0 = Math.min(...candles.map((k) => k.l), -0.5); SB = Math.min(1.5, 5 / (top - bot0)); candles.min = bot0;
+  const out = []; g.p0 = p0; g.vol = 0; for (const k of r) g.vol += k.v;
+  let lo = 0, hi = 0; g.max = -1e9; g.min = 1e9;
+  for (let i = 0; i < NB; i++) {
+    const s = r.slice(Math.floor((i * n) / NB), Math.max(Math.floor((i * n) / NB) + 1, Math.floor(((i + 1) * n) / NB))), k = { o: s[0].o, c: i === NB - 1 ? live : s[s.length - 1].c, h: Math.max(...s.map((x) => x.h)), l: Math.min(...s.map((x) => x.l)) };
+    if (i === NB - 1) { k.h = Math.max(k.h, live); k.l = Math.min(k.l, live); }
+    for (const q of 'ohlc') k[q] = (k[q] / p0 - 1) * 100; out.push(k);
+    if (k.h > g.max) { g.max = k.h; g.iMax = i; } if (k.l < g.min) { g.min = k.l; g.iMin = i; }
   }
+  candles[c] = out; lo = Math.min(lo, g.min); hi = Math.max(hi, g.max);
+  // an open trade: keep its stop in view as well
+  if (px(c)) for (const x of levelsOf(c)) if (x.fit) { const v = pctOf(c, x.price); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const pad = Math.max(0.5, hi - lo) * 0.04; g.loT = lo - pad; g.hiT = hi + pad;
 }
-const lerpAt = (A, u) => { const x = clamp(u, 0, 1) * (N - 1), i = Math.min(N - 2, Math.floor(x)); return lerp(A[i], A[i + 1], x - i); };
+function levelsOf(c) {
+  const p = bot.positions[c + 'USD'], q = bot.pending[c + 'USD'], l = [];
+  if (p) { const f = p.filled || {}; l.push({ price: p.stop, label: 'stop', color: DOWN, fit: true }, { price: p.entry, label: 'instap', color: ICE }); for (const t of ['t1', 't2', 't3']) if (!f[t]) l.push({ price: p[t], label: 'T' + t[1], color: AMBER }); }
+  if (q) l.push({ price: q.price, label: 'limiet', color: ICE, fit: true });
+  return l;
+}
 
-// the replay: "now" sweeps from the start of the period to the present
-const play = { u: 0, on: false, wait: true };
-function replay() { play.u = 0; play.on = true; play.wait = !rowsOf('BTC'); play.since = performance.now(); view.idle = 0; }
+// "now" along the ridges: the replay sweeps it, a sideways swipe drags it
+const play = { u: 0, on: false, wait: true, scrub: false };
+function replay() { play.u = 0; play.on = true; play.wait = !rowsOf(front()); play.since = performance.now(); view.idle = 0; }
 function setPeriod(p) { if (period === p) return; period = p; for (const c of ORDER) shape(c); loadHistory(p); replay(); hud(); }
 
 /* ================= renderer ================= */
@@ -294,7 +310,7 @@ function makeCoin(sym) {
   const label = document.createElement('button');
   label.className = 'tag'; label.type = 'button'; label.innerHTML = `<b>${sym}</b><span></span>`;
   label.setAttribute('aria-label', sym + ' bekijken');
-  label.addEventListener('click', (e) => { e.stopPropagation(); select(selected === sym ? null : sym); });
+  label.addEventListener('click', (e) => { e.stopPropagation(); go(sym); });
   $('tags').append(label);
   coins[sym] = {
     sym, group, body, dial, face, metal, edge, label, labelText: label.lastChild,
@@ -303,20 +319,18 @@ function makeCoin(sym) {
 }
 ORDER.forEach(makeCoin);
 
-// Size by market cap, compressed (radius ~ cap^0.22) so the smallest stay visible.
-const SUN_R = 4.6;
-const radiusOf = (c) => (c === 'BTC' ? SUN_R : clamp(1.6 * Math.pow(M[c].cap / M.BTC.cap, 0.22), 0.42, 1.12));
-
-let rows = [];                         // coins front (small) to back (big)
-const GAP = () => lerp(2.9, 3, view.p);
-const depthOf = (i) => -i * GAP();
-const widthAt = (z) => lerp(21, 9.6, view.p) + -z * lerp(0.42, 0.2, view.p); // wider to the back, so the range fills the screen
-const xAt = (u, z) => (u - 0.5) * widthAt(z);
+// the layers, front to back: big coins first, BTC (the filter) last, by the sun
+const GAP = 7, RISE = 2.3;
+const depth = (c) => coins[c].row - nav.foc;                       // 0 = in front, 1 = next, below 0 = passed
+const widthAt = (d) => lerp(19, 9.4, view.p) * (1 + 0.17 * Math.max(0, d));
+const lift = (d) => (d >= 0 ? d * RISE : d * 7);
+const alphaOf = (d) => (d >= 0 ? clamp((4.6 - d) / 1.4, 0, 1) : clamp(1 + d * 1.8, 0, 1));
+const mistOf = (d) => 1 - Math.exp(-Math.max(0, d) * 0.42);
 function layout() {
-  for (const c of ORDER) coins[c].rT = radiusOf(c);
-  rows = ORDER.filter((c) => c !== 'BTC').sort((a, b) => M[a].cap - M[b].cap);
-  rows.forEach((c, i) => { coins[c].row = i; coins[c].z = depthOf(i); });
-  buildLinks();
+  const cur = front();
+  layers = ORDER.filter((c) => c !== 'BTC').sort((a, b) => M[b].cap - M[a].cap).concat('BTC');
+  layers.forEach((c, i) => { coins[c].row = i; coins[c].rT = c === 'BTC' ? 5 : lerp(0.95, 0.72, i / 11); });
+  const i = layers.indexOf(cur); if (i !== Math.round(nav.focT)) { nav.foc += i - nav.focT; nav.focT = i; }
 }
 
 /* ================= the BTC filter: shell, text ring ================= */
@@ -366,101 +380,98 @@ function drawBand() {
   bandT.needsUpdate = bandT2.needsUpdate = true;
 }
 
-/* ================= the mountain range ================= */
+/* ================= the mountain layers ================= */
 
-const NR = ORDER.length - 1, KZ = 9;
+const NR = ORDER.length, KZ = 10;
 const hTex = new T.DataTexture(new Float32Array(N * NR * 2), N, NR, T.RGFormat, T.FloatType);
 hTex.minFilter = hTex.magFilter = T.NearestFilter; hTex.needsUpdate = true;
 const NOISE_GL = `float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }`;
-const terrain = (() => {
-  const rowsZ = (NR + 1) * KZ + 1, g = new T.BufferGeometry(), pos = new Float32Array(N * rowsZ * 3), idx = [];
-  for (let j = 0; j < rowsZ; j++) for (let i = 0; i < N; i++) pos.set([i, j / KZ - 1, 0], (j * N + i) * 3);
-  for (let j = 0; j < rowsZ - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i, b = a + 1, c = a + N, d = c + 1; idx.push(a, b, c, b, d, c); }
-  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx);
-  const m = new T.Mesh(g, new T.ShaderMaterial({
+const sheet = (() => {
+  const nz = KZ * 2 + 1, g = new T.BufferGeometry(), pos = new Float32Array(N * nz * 3), idx = [];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < N; i++) pos.set([i, j / KZ - 1, 0], (j * N + i) * 3);
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < N - 1; i++) { const a = j * N + i, b = a + 1, c = a + N, d = c + 1; idx.push(a, b, c, b, d, c); }
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+})();
+const shared = { uH: { value: hTex }, uNow: { value: 0 }, uTime: { value: 0 }, uSun: { value: new T.Vector3() }, uGlow: { value: ICE.clone() }, uUp: { value: UP }, uDown: { value: DOWN }, uIce: { value: ICE } };
+const range = {};
+ORDER.forEach((c, r) => {
+  const m = new T.Mesh(sheet, new T.ShaderMaterial({
     side: T.DoubleSide, transparent: true,
-    uniforms: {
-      uH: { value: hTex }, uNow: { value: 0 }, uGap: { value: 2 }, uW: { value: new T.Vector2(24, 0.3) }, uB: { value: BASE() }, uTime: { value: 0 }, uSel: { value: -1 }, uSelK: { value: 0 },
-      uSun: { value: new T.Vector3() }, uGlow: { value: ICE.clone() }, uUp: { value: UP }, uDown: { value: DOWN }, uIce: { value: ICE },
-    },
-    vertexShader: `uniform sampler2D uH; uniform float uNow,uGap; uniform vec2 uW; varying vec3 vW; varying float vU,vD;
-      ${NOISE_GL}
-      float hh(int i,int r){ if(r<0||r>=${NR}) return .02; return texelFetch(uH,ivec2(i,r),0).r; }
-      float prof(float d){ return pow(max(0.,1.-d),2.1); }
-      void main(){ int i=int(position.x+.5); float u=position.x/${N - 1}.; float D=position.y; float a=floor(D), f=D-a; int r=int(a);
-        float h=max(hh(i,r)*prof(f),hh(i,r+1)*prof(1.-f));
-        float rock=vn(vec2(position.x*.42,D*5.))+.5*vn(vec2(position.x*1.1,D*11.)); h*=1.-(rock-.7)*1.5*f*(1.-f);
-        h*=smoothstep(uNow+.012,uNow-.004,u);
-        float z=-D*uGap; vec3 p=vec3((u-.5)*(uW.x-z*uW.y),h,z); vW=p; vU=u; vD=D;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-    fragmentShader: `uniform sampler2D uH; uniform float uNow,uB,uTime,uSel,uSelK; uniform vec3 uSun,uGlow,uUp,uDown,uIce; varying vec3 vW; varying float vU,vD;
+    uniforms: { ...shared, uW: { value: 10 }, uB: { value: Y0 }, uA: { value: 0 }, uMist: { value: 0 }, uBrand: { value: new T.Color(COINS[c].rim) } },
+    vertexShader: `uniform sampler2D uH; uniform float uW; varying vec3 vL,vW; varying float vU,vD; ${NOISE_GL}
+      void main(){ int i=int(position.x+.5); float u=position.x/${N - 1}., D=position.y, f=abs(D);
+        float h=texelFetch(uH,ivec2(i,${r}),0).r*pow(max(0.,1.-f),1.7);
+        float rock=vn(vec2(position.x*.42+${r}.*17.,D*5.))+.5*vn(vec2(position.x*1.1+${r}.*31.,D*11.)); h*=1.-(rock-.7)*1.5*f*(1.-f);
+        vec3 p=vec3((u-.5)*uW,h,D*3.6); vL=p; vU=u; vD=D; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform sampler2D uH; uniform float uNow,uB,uTime,uA,uMist; uniform vec3 uSun,uGlow,uUp,uDown,uIce,uBrand; varying vec3 vL,vW; varying float vU,vD;
       float line(float x,float w){ float d=abs(fract(x-.5)-.5)/fwidth(x); return 1.-smoothstep(w,w+1.,d); }
       void main(){
-        float row=clamp(floor(vD+.5),0.,${NR - 1}.), x=clamp(vU,0.,1.)*${N - 1}.; int i=int(x); int j=min(i+1,${N - 1});
-        vec2 s=mix(texelFetch(uH,ivec2(i,int(row)),0).rg,texelFetch(uH,ivec2(j,int(row)),0).rg,fract(x));
+        float x=clamp(vU,0.,1.)*${N - 1}.; int i=int(x), j=min(i+1,${N - 1});
+        vec2 s=mix(texelFetch(uH,ivec2(i,${r}),0).rg,texelFetch(uH,ivec2(j,${r}),0).rg,fract(x));
         vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); if(n.y<0.) n=-n;
-        float live=smoothstep(uNow+.004,uNow-.004,vU), up=step(uB,s.r), k=clamp(vW.y/max(s.r,.01),0.,1.);
-        vec3 tint=mix(uDown,uUp,smoothstep(uB-.12,uB+.12,s.r)); float amt=.35+.65*smoothstep(0.,1.4,abs(s.r-uB));
+        float live=smoothstep(uNow+.004,uNow-.004,vU), k=clamp(vL.y/max(s.r,.01),0.,1.), near=1.-uMist;
+        vec3 tint=mix(uDown,uUp,smoothstep(uB-.1,uB+.1,s.r)); float amt=.45+.55*smoothstep(0.,1.2,abs(s.r-uB));
         float sun=max(dot(n,normalize(uSun-vW)),0.), fill=max(dot(n,normalize(vec3(-.5,.45,.75))),0.);
-        vec3 c=vec3(.008,.014,.032)+vec3(.022,.04,.085)*fill*fill+uGlow*pow(sun,3.)*.07;
-        c+=tint*pow(k,4.)*.13*amt*live*(.35+fill);
-        c+=tint*line(vW.y/.42,.0)*.10*amt*live*k;
-        c+=mix(uIce,tint,.3)*line((vW.y-uB)/40.,.35)*up*live*.2;
-        float rib=line(vU*64.,.15); c+=tint*rib*s.g*s.g*smoothstep(.75,.0,k)*.34*live;
-        float beat=fract(uTime*.11-row*.083)*1.35-.17; float sw=exp(-pow((vU-beat)*(vU<beat?9.:40.),2.)); c+=tint*sw*pow(k,1.6)*.42*live;
-        c+=uIce*line(vU*4.,.1)*.07;
-        float edge=exp(-pow((vU-uNow)*70.,2.)); c+=mix(uIce,tint,.5)*edge*.35;
-        c*=mix(1.,abs(row-uSel)<.5?1.25:.3,uSelK);
-        float side=smoothstep(0.,.05,vU)*smoothstep(1.,.99,vU)*smoothstep(-1.,-.7,vD);
-        gl_FragColor=vec4(c,side*mix(.22,1.,live)); }`,
+        vec3 c=vec3(.007,.012,.028)+(vec3(.012,.022,.05)+uBrand*uBrand*.055)*fill*fill+uGlow*pow(sun,3.)*.08;
+        c+=tint*pow(k,3.5)*.20*amt*live*(.35+fill);
+        c+=uBrand*line(vL.y/.5,.0)*.07*k*live*near;
+        c+=mix(uIce,tint,.2)*line((vL.y-uB)/60.,.4)*step(uB,s.r)*live*.32*near;
+        float rib=line(vU*44.,.15); c+=uBrand*rib*s.g*s.g*smoothstep(.85,.0,k)*.30*live*near;
+        float beat=fract(uTime*.09-${r}.*.17)*1.4-.2; c+=tint*exp(-pow((vU-beat)*(vU<beat?8.:36.),2.))*pow(k,1.6)*.30*live;
+        c+=mix(uIce,tint,.5)*exp(-pow((vU-uNow)*80.,2.))*.4*near;
+        c=mix(c,vec3(.012,.022,.05)+uGlow*.03,uMist*.62);
+        float side=smoothstep(0.,.04,vU)*smoothstep(1.,.985,vU), foot=smoothstep(.0,1.1,vL.y);
+        gl_FragColor=vec4(c,uA*side*foot*mix(.3,1.,live)); }`,
   }));
-  m.frustumCulled = false; m.renderOrder = -5; scene.add(m); return m;
-})();
+  m.frustumCulled = false; scene.add(m); range[c] = m;
+});
 
 // the crest: one fine bright line per coin, exactly the price
-const crest = fatLines(NR * (N - 1), 1.5);
-const levels = fatLines(40, 1.4);
+const crest = fatLines(NR * (N - 1), 1.7), levels = fatLines(12, 1.4);
 function fatLines(n, w) {
   const g = new T.LineSegmentsGeometry(), p = new Float32Array(n * 6), c = new Float32Array(n * 6); g.setPositions(p); g.setColors(c);
   const m = new T.LineSegments2(g, new T.LineMaterial({ vertexColors: true, linewidth: w, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
   m.frustumCulled = false; scene.add(m);
   return { m, p, c, flush() { for (const [k, a] of [['instanceStart', p], ['instanceColorStart', c]]) { g.attributes[k].data.array.set(a); g.attributes[k].data.needsUpdate = true; } } };
 }
-const heightAt = (c, u) => lerpAt(H[c], u);
+levels.m.material.depthTest = false; levels.m.renderOrder = 5;   // stop and targets stay visible in front of the ridge
 function drawRange(dt, t) {
-  const k = 1 - Math.exp(-dt * 3.2), D = hTex.image.data, P = crest.p, C = crest.c; let o = 0;
-  rows.forEach((c, r) => {
-    const h = H[c], pc = pctT[c], v = volT[c], z = coins[c].z, dim = coins[c].dim, open = bot.positions[c + 'USD'] ? 1.5 : 1;
-    for (let i = 0; i < N; i++) { h[i] += (clamp(BASE() + pc[i] * S, 0.15, BASE() + 4.6) - h[i]) * k; const q = (r * N + i) * 2; D[q] = h[i]; D[q + 1] += (v[i] - D[q + 1]) * k; }
+  const k = 1 - Math.exp(-dt * 3.6), D = hTex.image.data, P = crest.p, C = crest.c; let o = 0;
+  ORDER.forEach((c, r) => {
+    const h = H[c], pc = pctT[c], v = volT[c], g = rng[c], d = depth(c), a = alphaOf(d), W = widthAt(d), y = lift(d), z = -d * GAP, m = range[c], u = m.material.uniforms;
+    g.lo += (g.loT - g.lo) * k; g.hi += (g.hiT - g.hi) * k; const base = yOf(c, 0);
+    m.visible = a > 0.01; m.position.set(0, y, z); m.renderOrder = -10 - d; u.uW.value = W; u.uB.value = base; u.uA.value = a; u.uMist.value = mistOf(d);
+    for (let i = 0; i < N; i++) { h[i] += (Math.max(0.3, yOf(c, pc[i])) - h[i]) * k; const q = (r * N + i) * 2; D[q] = h[i]; D[q + 1] += (v[i] - D[q + 1]) * k; }
+    const glow = a * lerp(1.05, 0.28, mistOf(d));
     for (let i = 0; i < N - 1; i++, o += 6) {
-      const u0 = i / (N - 1), u1 = Math.min((i + 1) / (N - 1), play.u), vis = u0 < play.u ? 1 : 0, h1 = lerpAt(h, u1);
-      P[o] = xAt(u0, z); P[o + 1] = h[i] + 0.02; P[o + 2] = z; P[o + 3] = xAt(Math.max(u0, u1), z); P[o + 4] = h1 + 0.02; P[o + 5] = z;
-      for (let e = 0; e < 2; e++) { const col = (e ? h1 : h[i]) >= BASE() ? UP : DOWN, b = vis * dim * open * (0.5 + 0.6 * Math.pow(e ? u1 : u0, 2)); C[o + e * 3] = col.r * b; C[o + e * 3 + 1] = col.g * b; C[o + e * 3 + 2] = col.b * b; }
+      const u0 = i / (N - 1), past = u0 < play.u, u1 = past && !play.scrub ? Math.min((i + 1) / (N - 1), play.u) : (i + 1) / (N - 1), h1 = lerpAt(h, u1), b0 = glow * (past ? 1 : play.on ? 0 : 0.3);
+      P[o] = (u0 - 0.5) * W; P[o + 1] = y + h[i] + 0.02; P[o + 2] = z; P[o + 3] = (u1 - 0.5) * W; P[o + 4] = y + h1 + 0.02; P[o + 5] = z;
+      for (let e = 0; e < 2; e++) { const col = (e ? h1 : h[i]) >= base ? UP : DOWN; C[o + e * 3] = col.r * b0; C[o + e * 3 + 1] = col.g * b0; C[o + e * 3 + 2] = col.b * b0; }
     }
   });
   hTex.needsUpdate = true; crest.flush();
-  const u = terrain.material.uniforms; u.uNow.value = play.u; u.uGap.value = GAP(); u.uW.value.set(widthAt(0), widthAt(-1) - widthAt(0)); u.uTime.value = t; u.uSun.value.copy(coins.BTC.pos); u.uGlow.value.copy(shell.material.uniforms.uColor.value).lerp(AMBER, 0.45);
-  const sel = selected && selected !== 'BTC'; if (sel) u.uSel.value = coins[selected].row; u.uSelK.value += ((sel ? 1 : 0) - u.uSelK.value) * (1 - Math.exp(-dt * 4));
+  shared.uNow.value = play.u; shared.uTime.value = t; shared.uSun.value.copy(coins.BTC.pos); shared.uGlow.value.copy(shell.material.uniforms.uColor.value).lerp(AMBER, 0.45);
 }
 
-/* ================= BTC: candle skyline and sky ================= */
-
-const backZ = () => depthOf(NR - 1) - 4.5;
+// the front coin's candles stand on its ridge
 const boxG = new T.BoxGeometry(1, 1, 1);
 const bodies = new T.InstancedMesh(boxG, new T.MeshBasicMaterial(), NB), wicks = new T.InstancedMesh(boxG, new T.MeshBasicMaterial(), NB);
 bodies.frustumCulled = wicks.frustumCulled = false; scene.add(bodies, wicks);
-const cur = Array.from({ length: NB }, () => ({ o: 0, h: 0, l: 0, c: 0 })), obj = new T.Object3D(), ccol = new T.Color();
+const obj = new T.Object3D(), ccol = new T.Color(); let grow = 0, onCoin = null;
 function drawCandles(dt) {
-  const z = backZ(), w = widthAt(z) * 1.18, step = w / NB, k = 1 - Math.exp(-dt * 4), y0 = 1.2 - (candles.min || 0) * SB;
+  const c = layers[clamp(Math.round(nav.foc), 0, layers.length - 1)], list = candles[c], d = depth(c), W = widthAt(d), step = W / NB;
+  if (c !== onCoin) { onCoin = c; grow = 0; }
+  grow = clamp(grow + dt * (Math.abs(d) < 0.12 ? 1.4 : -4), 0, 1);
   for (let i = 0; i < NB; i++) {
-    const a = cur[i], b = candles[i]; if (b) for (const q of 'ohlc') a[q] += (b[q] * SB - a[q]) * k;
-    const on = b && i / NB <= play.u ? 1 : 0, x = -w / 2 + (i + 0.5) * step, up = a.c >= a.o, last = i === NB - 1 || (i + 1) / NB > play.u;
-    obj.position.set(x, y0 + (a.o + a.c) / 2, z); obj.scale.set(step * 0.6 * on, Math.max(0.07, Math.abs(a.c - a.o)) * on, 0.5 * on); obj.updateMatrix(); bodies.setMatrixAt(i, obj.matrix);
-    obj.position.y = y0 + (a.h + a.l) / 2; obj.scale.set(0.05 * on, Math.max(0.07, a.h - a.l) * on, 0.05 * on); obj.updateMatrix(); wicks.setMatrixAt(i, obj.matrix);
-    ccol.copy(up ? UP : DOWN).multiplyScalar((last ? 1.25 : 0.42 + 0.3 * (i / NB)) * lerp(0.35, 1, coins.BTC.dimB)); bodies.setColorAt(i, ccol); wicks.setColorAt(i, ccol.multiplyScalar(0.7));
+    const k = list && list[i], on = k && (play.on ? (i + 0.6) / NB <= play.u : true) ? smooth(clamp(grow * 2.2 - (i / NB) * 1.2, 0, 1)) : 0;
+    if (!on) { obj.scale.setScalar(0); obj.updateMatrix(); bodies.setMatrixAt(i, obj.matrix); wicks.setMatrixAt(i, obj.matrix); continue; }
+    const yo = yOf(c, k.o), yc = yOf(c, k.c), yh = yOf(c, k.h), yl = yOf(c, k.l), x = (-0.5 + (i + 0.5) / NB) * W, up = k.c >= k.o, late = !play.on && (i + 0.5) / NB > play.u;
+    obj.position.set(x, lift(d) + (yo + yc) / 2, -d * GAP + 0.1); obj.scale.set(step * 0.55 * on, Math.max(0.05, Math.abs(yc - yo)) * on, 0.16); obj.updateMatrix(); bodies.setMatrixAt(i, obj.matrix);
+    obj.position.y = lift(d) + (yh + yl) / 2; obj.scale.set(0.028, Math.max(0.05, yh - yl) * on, 0.028); obj.updateMatrix(); wicks.setMatrixAt(i, obj.matrix);
+    ccol.copy(up ? UP : DOWN).multiplyScalar(late ? 0.14 : i === NB - 1 ? 1.1 : 0.62); bodies.setColorAt(i, ccol); wicks.setColorAt(i, ccol);
   }
-  for (const m of [bodies, wicks]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  for (const m of [bodies, wicks]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
 }
 
 const sky = new T.Mesh(new T.SphereGeometry(180, 32, 20), new T.ShaderMaterial({
@@ -477,46 +488,11 @@ const sky = new T.Mesh(new T.SphereGeometry(180, 32, 20), new T.ShaderMaterial({
       c+=mix(uC,vec3(.25,.35,1.),smoothstep(.0,.45,d.y-lo)*.75)*max(cur,0.)*ray*.17;
       gl_FragColor=vec4(c,1.); }`,
 }));
-sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+sky.renderOrder = -40; sky.frustumCulled = false; scene.add(sky);
 
-/* ================= threads ================= */
+/* ================= sparks and dust ================= */
 
-let star = [], chain = [], arcs = null;
-const S1 = 26, S2 = 8;
-const SHELL = () => SHELL_R * (coins.BTC.r / BTC_R);
-function buildLinks() {
-  star = rows.map((c) => ({ a: c, b: 'BTC', seed: rand(0, 999), bow: 0.13 }));
-  chain = rows.slice(1).map((c, i) => ({ a: rows[i], b: c, seed: rand(0, 999), bow: 0.22 }));
-  if (!arcs) arcs = fatLines(star.length * S1 + chain.length * S2, 1);
-}
-const vA = new T.Vector3(), vB = new T.Vector3(), vM = new T.Vector3(), vD = new T.Vector3(), vS = new T.Vector3();
-// the curve between two coins, from rim to rim; stop = radius to end at
-function curve(l, stop) {
-  const a = coins[l.a], b = coins[l.b];
-  vA.copy(a.pos); vB.copy(b.pos); vD.subVectors(vB, vA); const len = vD.length() || 1; vD.divideScalar(len);
-  vA.addScaledVector(vD, a.r); vB.addScaledVector(vD, -(stop || b.r * 1.02));
-  vM.addVectors(vA, vB).multiplyScalar(0.5); vM.y += len * l.bow; vM.x += len * l.bow * (l.b === 'BTC' ? 0.2 : 0.9);
-}
-const at = (s, out) => { const k = 1 - s; return out.set(k * k * vA.x + 2 * k * s * vM.x + s * s * vB.x, k * k * vA.y + 2 * k * s * vM.y + s * s * vB.y, k * k * vA.z + 2 * k * s * vM.z + s * s * vB.z); };
-const cc = new T.Color();
-function drawArcs(t) {
-  let o = 0; const P = arcs.p, C = arcs.c;
-  const put = (l, n, color, power, stop) => {
-    curve(l, stop); at(0, vD);
-    for (let i = 1; i <= n; i++, o += 6) {
-      const k = power * (0.8 + 0.2 * Math.sin((i / n) * 9 - t * 2.4 + l.seed));
-      P[o] = vD.x; P[o + 1] = vD.y; P[o + 2] = vD.z; at(i / n, vD); P[o + 3] = vD.x; P[o + 4] = vD.y; P[o + 5] = vD.z;
-      C[o] = C[o + 3] = color.r * k; C[o + 1] = C[o + 4] = color.g * k; C[o + 2] = C[o + 5] = color.b * k;
-    }
-  };
-  for (const l of star) { const c = coins[l.a], s = scoreOf(l.a); cc.copy(ICE).lerp(biasColor(s.bias || 0), 0.6); put(l, S1, cc, (0.08 + (Math.abs(s.score || 0) / 100) * 0.3 + c.heat * 0.12) * c.dim * c.shown, isBlocked(l.a) ? SHELL() : 0); }
-  for (const l of chain) put(l, S2, ICE, 0.2 * Math.min(coins[l.a].dim, coins[l.b].dim) * coins[l.a].shown, 0);
-  arcs.flush();
-}
-
-/* ================= pulses, sparks, dust ================= */
-
-const MAXP = 90, TRAIL = 22, MAXS = 360, DUST = TOUCH ? 260 : 420, PN = MAXP * TRAIL + MAXS + DUST;
+const MAXS = 420, DUST = TOUCH ? 260 : 420, PN = MAXS + DUST;
 const pg = new T.BufferGeometry();
 const pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pSize = new Float32Array(PN);
 pg.setAttribute('position', new T.BufferAttribute(pPos, 3).setUsage(T.DynamicDrawUsage));
@@ -529,27 +505,12 @@ const pm = new T.ShaderMaterial({
 });
 const points = new T.Points(pg, pm); points.frustumCulled = false; scene.add(points);
 
-const pulses = [], sparks = Array.from({ length: MAXS }, () => ({ life: 0 }));
+const sparks = Array.from({ length: MAXS }, () => ({ life: 0 }));
 let sparkI = 0;
-const linkOf = (a, b) => star.concat(chain).find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-function pulse(from, to, color, size, real) {
-  if (pulses.length >= MAXP) return;
-  const l = linkOf(from, to); if (!l) return;
-  const starL = l.b === 'BTC';
-  pulses.push({
-    l, rev: l.a !== from, from, to,
-    color: color.clone(), size, t: 0, dur: rand(0.9, 1.4) * (starL ? 1 : 0.7), real, blocked: starL && isBlocked(l.a),
-  });
-}
-function burst(p, color, n, speed) {
-  for (let i = 0; i < n; i++) {
-    const s = sparks[sparkI++ % MAXS];
-    s.life = s.max = rand(0.35, 0.8); s.p = p.clone(); s.v = new T.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(rand(0.3, 1) * speed); s.c = color.clone();
-  }
-}
 // a real trade at the coin itself: buys shoot up, sells fall away
 function fountain(c, buy, usd) {
-  const o = coins[c], n = clamp(Math.round(Math.log10(usd) * 2.2 - 4), 2, 12), big = c === 'BTC' ? 2.2 : 1;
+  const o = coins[c], d = depth(c); if (d < -0.3 || d > 3) return;
+  const n = clamp(Math.round(Math.log10(usd) * 2.4 - 4), 2, 14), big = c === 'BTC' ? 2.4 : 1;
   for (let i = 0; i < n; i++) {
     const s = sparks[sparkI++ % MAXS]; s.life = s.max = rand(0.6, 1.3); s.c = (buy ? UP : DOWN).clone();
     s.p = o.pos.clone(); s.p.x += rand(-0.6, 0.6) * o.r; s.p.y += (buy ? 0.8 : -0.8) * o.r; s.p.z += 0.3; s.v = new T.Vector3(rand(-0.5, 0.5), (buy ? 1 : -1) * rand(1.6, 4.4), rand(0, 0.6)).multiplyScalar(big);
@@ -560,27 +521,6 @@ const dust = Array.from({ length: DUST }, () => ({ x: rand(-30, 30), y: rand(0.5
 function drawPoints(dt, t) {
   let i = 0;
   const put = (x, y, z, c, k, s) => { pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z; pCol[i * 3] = c.r * k; pCol[i * 3 + 1] = c.g * k; pCol[i * 3 + 2] = c.b * k; pSize[i++] = s; };
-  const close = clamp(view.dist / view.fit, 0.4, 1);
-  for (let k = pulses.length - 1; k >= 0; k--) {
-    const p = pulses[k]; p.t += dt / p.dur;
-    curve(p.l, p.blocked ? SHELL() : 0);
-    const head = p.t < 1 ? p.t * p.t * (1.6 - 0.6 * p.t) : 1;
-    // a small train of data: one long bit in front, two short ones behind it
-    for (let j = 0; j < TRAIL; j++) {
-      const gap = j < 12 ? 0 : j < 17 ? 0.035 : 0.07, s = head - j * 0.0065 * lerp(1, 1.5, view.p) - gap * lerp(1, 1.5, view.p); if (s < 0 || s > 1) continue;
-      const f = j < 12 ? 1 - j / 15 : j < 17 ? 0.5 : 0.28, spark = j && Math.random() < 0.12 ? 0.07 : 0; // electric crackle
-      at(p.rev ? 1 - s : s, vD);
-      put(vD.x + rand(-spark, spark), vD.y + rand(-spark, spark), vD.z + rand(-spark, spark), p.color, f * (p.real ? 2 : 1.7) * (p.to === 'BTC' ? 1 - 0.65 * s : 1), p.size * (j ? 0.3 : 0.46) * lerp(1, 1.75, view.p) * close);
-    }
-    if (p.t >= 1) {
-      at(p.rev ? 0 : 1, vD); const c = coins[p.to];
-      if (p.blocked && p.to === 'BTC') { hitShell(vS.copy(vD).sub(coins.BTC.pos).normalize(), DOWN); burst(vD, DOWN, p.real ? 6 : 3, 3); } else {
-        if (p.to === 'BTC') hitShell(vS.copy(vD).sub(coins.BTC.pos).normalize(), p.color);
-        c.heat = Math.min(1, c.heat + (p.real ? 0.35 : 0.12)); burst(vD, p.color, p.real ? 4 : 2, 2);
-      }
-      pulses.splice(k, 1);
-    }
-  }
   for (const s of sparks) {
     if (s.life <= 0) continue; s.life -= dt; s.p.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-dt * 2.4));
     const f = Math.max(0, s.life / s.max); put(s.p.x, s.p.y, s.p.z, s.c, f * 1.5, 0.2 * f + 0.04);
@@ -590,33 +530,22 @@ function drawPoints(dt, t) {
   for (const n of ['position', 'aColor', 'aSize']) pg.attributes[n].needsUpdate = true;
 }
 
-/* ================= from trades to pulses ================= */
+/* ================= live trades ================= */
 
-const pick = (l) => l[Math.floor(Math.random() * l.length)];
-const partner = (c) => { if (c === 'BTC') return pick(rows); const r = coins[c].row, n = [rows[r - 1], rows[r + 1]].filter(Boolean); return Math.random() < 0.7 ? 'BTC' : pick(n); };
-setInterval(() => { // real trades, bundled per coin 4x a second
+setInterval(() => { // bundled per coin, 4x a second
   if (document.hidden) { flow.buckets = {}; return; }
   const now = Date.now(); flow.live = now - flow.lastTrade < 12000;
   for (const [c, k] of Object.entries(flow.buckets)) {
     const usd = k.buy + k.sell; if (!usd) continue;
     flow.window.push({ t: now, c, buy: k.buy, sell: k.sell, n: k.n });
-    const buy = k.buy >= k.sell, color = buy ? UP : DOWN, size = clamp(0.35 + Math.log10(usd + 1) * 0.16, 0.5, 1.45);
-    // the busiest coins trade every tick: thin those out, never the big trades
-    if (usd > 40000 || Math.random() < 0.6) {
-      const n = c === 'BTC' ? (usd > 1e6 ? 6 : usd > 2e5 ? 3 : 1) : 1; for (let i = 0; i < n; i++) pulse(c, partner(c), color, size, true);
-      fountain(c, buy, usd); coins[c].heat = Math.min(1, coins[c].heat + 0.15);
-    }
-    if (usd > (c === 'BTC' ? 6e5 : 1.5e5)) { coins[c].kick = 1; if (c !== 'BTC' && coins[c].flip <= 0) coins[c].flip = 1; }
+    const buy = k.buy >= k.sell, o = coins[c]; o.heat = Math.min(1, o.heat + 0.12 + clamp(Math.log10(usd) - 3, 0, 3) * 0.12);
+    fountain(c, buy, usd);
+    if (c === 'BTC' && usd > 20000) hitShell(vS.set(rand(-0.8, 0.8), rand(-0.6, 0.8), 1).normalize(), buy ? UP : DOWN);
+    if (usd > (c === 'BTC' ? 6e5 : 1.5e5)) { o.kick = 1; if (c !== 'BTC' && o.flip <= 0) o.flip = 1; }
   }
   flow.buckets = {};
   while (flow.window.length && now - flow.window[0].t > 60000) flow.window.shift();
 }, 250);
-
-let idleNext = 0, beatNext = 1.5;
-function idle(t) {
-  if (t > idleNext) { idleNext = t + (flow.live ? rand(0.12, 0.3) : rand(0.06, 0.16)); const a = Math.random() < 0.3 ? 'BTC' : pick(rows); pulse(a, partner(a), pick(IDLE), rand(0.5, 0.8), false); }
-  if (t > beatNext) { beatNext = t + 4.2; shell.material.uniforms.uBeat.value = 1; for (const c of rows) if (Math.random() < 0.5) pulse('BTC', c, AMBER, 0.6, false); }
-}
 
 /* ================= camera ================= */
 
@@ -626,8 +555,7 @@ function resize() {
   view.p = clamp((1.25 - camera.aspect) / 0.75, 0, 1);                // 0 = landscape, 1 = phone upright
   camera.fov = lerp(46, 60, view.p); camera.updateProjectionMatrix();
   const tan = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
-  // wide enough for the front ridge plus its coin and label
-  view.fit = Math.max((widthAt(0) / 2 + lerp(3, 2.8, view.p)) / (tan * camera.aspect) + lerp(2, 0, view.p), lerp(22, 24, view.p));
+  view.fit = Math.max((widthAt(0) / 2 + 1.5) / (tan * camera.aspect) / lerp(0.67, 1, view.p), lerp(19, 22, view.p));
   layout();
   setQuality();
 }
@@ -650,61 +578,70 @@ function setQuality() {
   pm.uniforms.uScale.value = (view.h * dpr) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
 }
 
-const ptr = new Map(); let moved = 0, pinch = 0;
-canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; pinch = 0; });
+// swipe up/down: layers. Sideways: back in time. Two fingers or wheel+ctrl: zoom.
+const ptr = new Map(); let mode = null, from = null, pinch = 0;
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { mode = null; from = { x: e.clientX, y: e.clientY, f: nav.focT, t: performance.now() }; } pinch = 0; });
 canvas.addEventListener('pointermove', (e) => {
-  const p = ptr.get(e.pointerId); if (!p) return;
-  const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); view.idle = 0;
-  if (ptr.size === 1) { view.azU = clamp(view.azU - dx * 0.005, -1.25, 1.25); view.elU = clamp(view.elU + dy * 0.004, -0.4, 0.75); } else {
-    const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.zoom = clamp(view.zoom * (pinch / d), 0.4, 1.7); pinch = d;
-  }
+  if (!ptr.has(e.pointerId)) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); view.idle = 0;
+  if (ptr.size > 1) { mode = 'zoom'; const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.zoom = clamp(view.zoom * (pinch / d), 0.6, 1.5); pinch = d; return; }
+  const dx = e.clientX - from.x, dy = e.clientY - from.y;
+  if (!mode && Math.hypot(dx, dy) > 9) mode = Math.abs(dy) >= Math.abs(dx) ? 'layer' : 'time';
+  if (mode === 'layer') nav.focT = clamp(from.f - dy / (view.h * 0.19), -0.35, layers.length - 0.65);
+  if (mode === 'time') { play.on = false; play.scrub = true; const W = widthAt(0), a = screen(vS.set(-W / 2, 3, 0)).x, b = screen(vS.set(W / 2, 3, 0)).x; play.u = clamp((e.clientX - a) / (b - a), 0, 1); }
 });
 const ray = new T.Raycaster(), nd = new T.Vector2();
 const up = (e) => {
-  if (!ptr.delete(e.pointerId)) return; pinch = 0;
-  if (e.type !== 'pointerup' || moved > 8 || ptr.size) return;
+  if (!ptr.delete(e.pointerId) || ptr.size) return;
+  if (mode === 'layer') { const dy = e.clientY - from.y, fast = Math.abs(dy) > 24 && performance.now() - from.t < 320; go(fast && Math.abs(nav.focT - from.f) < 1 ? from.f - Math.sign(dy) : Math.round(nav.focT)); }
+  play.scrub = false;
+  if (mode || e.type !== 'pointerup') return;
   nd.set((e.clientX / view.w) * 2 - 1, -(e.clientY / view.h) * 2 + 1); ray.setFromCamera(nd, camera);
-  const hit = ray.intersectObjects(ORDER.map((c) => coins[c].body), true)[0];
-  select(hit ? hit.object.userData.sym || null : null);
+  const hit = ray.intersectObjects(ORDER.filter((c) => alphaOf(depth(c)) > 0.3 || c === 'BTC').map((c) => coins[c].body), true)[0];
+  if (hit && hit.object.userData.sym) go(hit.object.userData.sym);
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-canvas.addEventListener('wheel', (e) => { e.preventDefault(); view.zoom = clamp(view.zoom * Math.exp(e.deltaY * 0.001), 0.4, 1.7); view.idle = 0; }, { passive: false });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') select(null); });
+let wAcc = 0, wLast = 0, wStep = 0;
+addEventListener('wheel', (e) => {
+  if (e.target.closest && e.target.closest('#legend')) return; e.preventDefault(); const n = performance.now(); view.idle = 0;
+  if (e.ctrlKey) { view.zoom = clamp(view.zoom * Math.exp(e.deltaY * 0.01), 0.6, 1.5); return; }
+  const fresh = n - wLast > 160; if (fresh) wAcc = 0; wLast = n; wAcc += e.deltaY;       // one step per flick, also with trackpad inertia
+  if (Math.abs(wAcc) > 30 && n - wStep > (fresh ? 120 : 700)) { go(Math.round(nav.focT) + Math.sign(wAcc)); wStep = n; wAcc = 0; }
+}, { passive: false });
+addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); go(Math.round(nav.focT) + d); } if (e.key === 'Escape') $('legend').hidden = true; });
 addEventListener('resize', resize);
 
 function moveCamera(dt, t) {
-  view.idle += dt;
-  if (view.idle > 8) { const k = Math.exp(-dt * 0.5); view.azU *= k; view.elU *= k; }
-  const s = selected && coins[selected], p = view.p, k = 1 - Math.exp(-dt * 1.9);
-  // always a slow drift, so the range keeps turning in the light
-  const az = view.azU + Math.sin(t * 0.13) * lerp(0.2, 0.13, p) - lerp(0.05, 0, p), el = lerp(0.42, 0.6, p) + view.elU + Math.sin(t * 0.09 + 1) * 0.035;
-  view.az += (az - view.az) * (1 - Math.exp(-dt * 6)); view.el += (el - view.el) * (1 - Math.exp(-dt * 6));
-  const want = s ? (selected === 'BTC' ? view.fit * 0.95 : view.fit * lerp(0.55, 0.72, p)) : view.fit;
-  view.dist += (want * view.zoom - view.dist) * k;
-  if (!s) vD.set(lerp(1, 0.55, p), lerp(1.4, 1, p), lerp(-5, -5, p)); else if (selected === 'BTC') vD.copy(s.pos).multiplyScalar(0.75); else vD.set(s.pos.x - lerp(4.5, 1.7, p), s.pos.y - lerp(0.6, 1.6, p), s.pos.z);
-  view.target.lerp(vD, 1 - Math.exp(-dt * 2.2));
+  view.idle += dt; const p = view.p;
+  nav.foc += (nav.focT - nav.foc) * (1 - Math.exp(-dt * (mode === 'layer' && ptr.size ? 14 : 5.5)));
+  // a slow drift, so the layers keep sliding along each other
+  view.az = Math.sin(t * 0.17) * lerp(0.1, 0.07, p); view.el = lerp(0.19, 0.2, p) + Math.sin(t * 0.11 + 1) * 0.025;
+  view.dist += (view.fit * view.zoom - view.dist) * (1 - Math.exp(-dt * 2));
+  view.target.lerp(vD.set(lerp(0.4, 0.35, p), lerp(3.6, 3.4, p), 0), 1 - Math.exp(-dt * 2));
   const ce = Math.cos(view.el);
-  camera.position.set(view.target.x + Math.sin(view.az) * ce * view.dist, Math.max(1.2, view.target.y + Math.sin(view.el) * view.dist), view.target.z + Math.cos(view.az) * ce * view.dist);
-  camera.setViewOffset(view.w, view.h, 0, view.h * lerp(-0.045, -0.035, p), view.w, view.h);
+  camera.position.set(view.target.x + Math.sin(view.az) * ce * view.dist, view.target.y + Math.sin(view.el) * view.dist, Math.cos(view.az) * ce * view.dist);
+  camera.setViewOffset(view.w, view.h, -view.w * lerp(0.15, 0, p), view.h * lerp(-0.02, 0.12, p), view.w, view.h);
   camera.lookAt(view.target);
 }
 
 /* ================= frame ================= */
 
-let T0 = performance.now(), last = T0, slow = 0, frames = 0, fpsT = 0, autoNext = 100;
+let T0 = performance.now(), last = T0, slow = 0, frames = 0, fpsT = 0, autoNext = 100, beatNext = 1.5;
+const vD = new T.Vector3(), vS = new T.Vector3();
 const proj = new T.Vector3();
 const ppuAt = (d) => view.h / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * d);
 function screen(v) { proj.copy(v); const d = proj.distanceTo(camera.position); proj.project(camera); return { x: (proj.x * 0.5 + 0.5) * view.w, y: (-proj.y * 0.5 + 0.5) * view.h, d, off: proj.z > 1 }; }
 function stepPlay(dt, t) {
   if (play.on) {
-    if (play.wait) { if (rowsOf('BTC') && Object.keys(hist[period]).length >= ORDER.length - 2 || performance.now() - play.since > 7000) play.wait = false; else return; }
-    play.u = Math.min(1, play.u + dt / 7); if (play.u >= 1) { play.on = false; autoNext = t + 100; hud(); }
-  } else if (t > autoNext && view.idle > 20 && !selected) replay(); // the day passes by again now and then
+    if (play.wait) { if (Object.keys(hist[period] || {}).length >= ORDER.length - 2 || performance.now() - play.since > 7000) play.wait = false; else return; }
+    play.u = Math.min(1, play.u + dt / 6); if (play.u >= 1) { play.on = false; autoNext = t + 100; hud(); }
+  } else if (!play.scrub && play.u < 1) { play.u = Math.min(1, play.u + dt * 1.6); if (play.u >= 1) hud(); }
+  else if (t > autoNext && view.idle > 25) { replay(); autoNext = t + 100; }
 }
 function placeCoins(dt, t) {
-  const z = backZ() - 5, B = coins.BTC, by = lerp(6.2, 8, view.p) + clamp(lerpAt(pctT.BTC, play.u) * 0.12, -0.8, 1.2);
-  B.y = B.y == null ? by : lerp(B.y, by, 1 - Math.exp(-dt * 2)); B.pos.set(0, B.y + Math.sin(t * 0.5) * 0.15, z); B.dimB = selected && selected !== 'BTC' ? 0.3 : 1;
-  for (const c of rows) { const o = coins[c]; o.pos.set(xAt(play.u, o.z), heightAt(c, play.u) + o.r * 1.02 + Math.sin(t * 1.1 + o.phase) * 0.04, o.z); }
+  // the sun keeps its distance while you pass the coins, and comes close at BTC
+  const B = coins.BTC, k = smooth(clamp(depth('BTC') / 4.2, 0, 1)), p = view.p;
+  B.rT = lerp(lerp(3.4, 3.6, p), lerp(7.6, 6.4, p), k); B.pos.set(lerp(lerp(3.5, 0, p), lerp(4, 0, p), k), lerp(lerp(8.2, 9.4, p), lerp(16.4, 18.6, p), k) + Math.sin(t * 0.5) * 0.15, -lerp(9, 42, k));
+  for (const c of layers) { if (c === 'BTC') continue; const o = coins[c], d = depth(c); o.pos.set((play.u - 0.5) * widthAt(d), lift(d) + lerpAt(H[c], play.u) + o.r * 1.02 + Math.sin(t * 1.1 + o.phase) * 0.04, -d * GAP); }
 }
 function drawCoins(dt, t) {
   const min = (bot.account && bot.account.settings && bot.account.settings.ENTRY_MIN_SCORE) || 65;
@@ -712,28 +649,29 @@ function drawCoins(dt, t) {
     const o = coins[c], s = scoreOf(c), age = t - 0.3 - i * 0.08, big = c === 'BTC';
     o.shown = smooth(clamp(age / 1.1, 0, 1)); o.r += (o.rT * o.shown - o.r) * (1 - Math.exp(-dt * 7));
     o.kick *= Math.exp(-dt * 5); o.heat *= Math.exp(-dt * 1.7);
-    o.dim += ((!selected || selected === c || big ? 1 : 0.3) - o.dim) * (1 - Math.exp(-dt * 5));
-    o.group.position.copy(o.pos); o.group.scale.setScalar(Math.max(0.001, o.r * (1 + o.kick * (big ? 0.03 : 0.1))));
+    const d = depth(c), a = big ? 1 : alphaOf(d); o.dim = big ? 1 : lerp(1, 0.4, mistOf(d));
+    o.group.position.copy(o.pos); o.group.scale.setScalar(Math.max(0.001, o.r * a * (1 + o.kick * (big ? 0.03 : 0.1))));
     if (o.flip > 0) o.flip = Math.max(0, o.flip - dt / (big ? 2.6 : 1.5)); else if (t > o.flipNext) { o.flip = 1; o.flipNext = t + (big ? rand(25, 45) : rand(9, 22)); }
+    o.group.visible = a > 0.02; if (!o.group.visible) { o.label.style.opacity = 0; o.label.style.pointerEvents = 'none'; o.lx = -999; o.ly0 = -999; return; }
     o.body.lookAt(camera.position); o.body.rotateY(Math.sin(t * 0.55 + o.phase) * (big ? 0.3 : 0.5) + smooth(1 - o.flip) * Math.PI * 2); o.body.rotateX(Math.sin(t * 0.4 + o.phase * 2) * 0.1);
-    if (play.on && !big) o.body.rotateZ(-play.u * 24);          // rolls along its own ridge
+    if (!big) o.body.rotateZ((1 - play.u) * 24);                 // rolls along its own ridge
     o.dial.lookAt(camera.position);
     o.face.emissiveIntensity = ((big ? 0.42 : 0.3) + o.heat * 0.2) * lerp(0.4, 1, o.dim); o.metal.emissiveIntensity = o.edge.emissiveIntensity = (big ? 0.16 : 0.05) + o.heat * 0.3;
     const u = o.dial.material.uniforms, pos = bot.positions[c + 'USD'], pend = bot.pending[c + 'USD'];
     u.uScore.value += (Math.abs(s.score || 0) / 100 - u.uScore.value) * (1 - Math.exp(-dt * 2)); u.uMin.value = min / 100;
     u.uColor.value.lerp(biasColor(s.bias || 0), 0.08); u.uPos.value += ((pos ? 1 : pend ? 0.45 : 0) - u.uPos.value) * 0.05; u.uTime.value = t; u.uDim.value = o.dim * o.shown * (big ? 0.7 : 1);
     const p = screen(o.pos), r = o.r * ppuAt(p.d);
-    if (big && view.p > 0.5) o.label.style.transform = `translate(${(p.x - r * 1.2).toFixed(1)}px,${(p.y + r * 0.75).toFixed(1)}px) translate(-100%,-50%)`;
-    else if (big) o.label.style.transform = `translate(${(p.x + r * 1.62).toFixed(1)}px,${(p.y - r * 0.6).toFixed(1)}px) translate(0,-50%)`;
-    else { o.lx = Math.min(p.x + r * 1.3 + 2, view.w - o.lw - 2); o.ly0 = p.y; }
-    o.label.style.opacity = p.off || o.shown < 0.6 ? 0 : lerp(0.2, 1, (o.dim - 0.3) / 0.7).toFixed(2);
+    // names only on the layers behind; the front one has its own panel
+    const show = !p.off && o.shown > 0.6 && (big ? d > 0.5 : d > 0.45 && d < 3.6);
+    o.lx = big ? Math.min(p.x + r * 1.15, view.w - o.lw - 4) : Math.min(p.x + r * 1.35 + 2, view.w - o.lw - 2); o.ly0 = big ? p.y + r * 0.72 : p.y;
+    o.label.style.opacity = show ? (big ? 0.9 : lerp(1, 0.55, mistOf(d))).toFixed(2) : 0; o.label.style.pointerEvents = show ? 'auto' : 'none'; if (!show) o.ly0 = -999;
   });
   placeLabels(dt);
 }
 
 // push labels apart where they would cover each other
 function placeLabels(dt) {
-  const l = rows.map((c) => coins[c]).sort((a, b) => a.ly0 - b.ly0); for (const o of l) o.y = o.ly0;
+  const l = layers.map((c) => coins[c]).filter((o) => o.ly0 > -900).sort((a, b) => a.ly0 - b.ly0); for (const o of l) o.y = o.ly0;
   for (let n = 0; n < 12; n++) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
     const a = l[i], b = l[j]; if (Math.abs(a.lx - b.lx) > Math.max(a.lw, b.lw)) continue;
     const gap = (view.w > 560 ? 21 : 30) - (b.y - a.y); if (gap > 0) { a.y -= gap / 2; b.y += gap / 2; }
@@ -741,39 +679,50 @@ function placeLabels(dt) {
   for (const o of l) { const d = o.y - o.ly0; o.ld = o.ld == null ? d : lerp(o.ld, d, 1 - Math.exp(-dt * 6)); o.label.style.transform = `translate(${o.lx.toFixed(1)}px,${(o.ly0 + o.ld).toFixed(1)}px) translate(0,-50%)`; }
 }
 
-// stop and targets of open trades, limit of waiting orders: lines on the ridge
-const lvTags = [];
-function drawLevels() {
-  const P = levels.p, C = levels.c; P.fill(0); C.fill(0); let o = 0, n = 0;
-  const show = play.on ? 0 : 1;
-  const add = (c, price, color, label, power) => {
-    const m = px(c); if (!m || !rowsOf(c) || o >= P.length) return;
-    const k = coins[c], pc = ((1 + pctT[c][N - 1] / 100) * (price / m) - 1) * 100, y = clamp(BASE() + pc * S, 0.1, BASE() + 7), x0 = xAt(lerp(0.66, 0.74, view.p), k.z), x1 = xAt(1, k.z) + k.r * 1.5, z = k.z + 0.05, b = power * k.dim * show;
-    P.set([x0, y, z, x1, y, z], o); C.set([color.r * b * 0.5, color.g * b * 0.5, color.b * b * 0.5, color.r * b, color.g * b, color.b * b], o); o += 6;
-    if (view.p > 0.5 && selected !== c) return;
-    const el = lvTags[n] || (lvTags[n] = $('tags').appendChild(Object.assign(document.createElement('div'), { className: 'lv' }))); n++;
-    const s = screen(vS.set(x0, y, z)); text(el, label); el.style.color = '#' + color.getHexString(); el.style.opacity = s.off || (selected && selected !== c) ? 0 : show; el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) translate(-105%,-50%)`;
-  };
-  for (const p of Object.values(bot.positions)) { const c = known(p.symbol); if (!c) continue; const f = p.filled || {}; add(c, p.stop, DOWN, 'stop ' + price(p.stop), 1); for (const t of ['t1', 't2', 't3']) if (!f[t]) add(c, p[t], AMBER, `T${t[1]} ${price(p[t])}`, 1.1); }
-  for (const q of Object.values(bot.pending)) { const c = known(q.symbol); if (c) add(c, q.price, ICE, 'limiet ' + price(q.price), 0.8); }
-  for (let i = n; i < lvTags.length; i++) lvTags[i].style.opacity = 0;
-  levels.flush();
+// tags and level lines on the front ridge: high, low, start, stop, targets
+const pool = [], boxes = []; let used = 0;
+function tag(label, color, x, y, side, dir = 1) { // side: -1 left of the point, 0 centred, 1 right
+  const el = pool[used] || (pool[used] = $('tags').appendChild(Object.assign(document.createElement('div'), { className: 'lv' }))); used++;
+  text(el, label); el.style.color = color; el.style.opacity = grow.toFixed(2); const w = el.offsetWidth;
+  const left = clamp(x + (side < 0 ? -w - 4 : side > 0 ? 4 : -w / 2), 4, view.w - w - 4); let top = y - 9;
+  for (let n = 0; n < 6; n++) { const b = boxes.find((q) => left < q[0] + q[2] + 3 && q[0] < left + w + 3 && Math.abs(q[1] - top) < 19); if (!b) break; top = b[1] + dir * 19.5; }
+  boxes.push([left, top, w]); el.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`;
 }
-const axis = [0, 0.25, 0.5, 0.75, 1].map((u) => { const el = $('tags').appendChild(document.createElement('div')); el.className = 'ax'; return { u, el }; });
+const HEX = { up: '#2dffa8', down: '#ff5674', ice: '#b9dcf8', amber: '#ffbe5c', dim: '#8fa3b8' };
 const whenAt = (u) => Date.now() - (1 - u) * FRAMES[period].n * FRAMES[period].ms;
 const stamp = (ms) => { const d = new Date(ms); return period === '24u' ? hhmm(ms) : d.toLocaleDateString('nl-BE', period === '7d' ? { weekday: 'short' } : { day: 'numeric', month: 'short' }); };
-function drawAxis() { for (const a of axis) { const s = screen(vS.set(xAt(a.u, 0), 0, GAP() * 0.55)); text(a.el, a.u === 1 ? 'nu' : stamp(whenAt(a.u))); a.el.style.opacity = s.off || selected ? 0 : 1; a.el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) translate(-50%,0)`; } }
+const axis = [0, 0.25, 0.5, 0.75, 1].map((u) => { const el = $('tags').appendChild(document.createElement('div')); el.className = 'ax'; return { u, el }; });
+function drawLevels() {
+  const P = levels.p, C = levels.c, c = front(), W = widthAt(0); P.fill(0); C.fill(0); used = 0; boxes.length = 0; let o = 0;
+  if (rowsOf(c) && grow > 0.02 && Math.abs(depth(c)) < 0.3) {
+    const g = rng[c], put = (value, label, color, col, x0, power) => {
+      const pc = pctOf(c, value), raw = yOf(c, pc), out = raw > Y0 + YR + 0.6, y = Math.min(raw, Y0 + YR + 0.9);
+      if (!out) { P.set([x0, y, 0.25, W / 2 + 0.9, y, 0.25], o); const b = power * grow; C.set([col.r * b * 0.4, col.g * b * 0.4, col.b * b * 0.4, col.r * b, col.g * b, col.b * b], o); o += 6; }
+      const s = screen(vS.set(x0, y, 0.25)); tag(`${label} ${price(value)}${out ? ' ↑' : ''}`, color, s.x, s.y, 1, out ? -1 : 1);
+    };
+    if (!play.on) {
+      const at_ = (i, pc, dy, label, col) => { const s = screen(vS.set((-0.5 + (i + 0.5) / NB) * W, yOf(c, pc), 0.1)); tag(`${label} ${price(g.p0 * (1 + pc / 100))}`, col, s.x, s.y + dy, 0, Math.sign(dy)); };
+      if (!play.scrub) { at_(g.iMax, g.max, -13, 'hoog', HEX.up); at_(g.iMin, g.min, 15, 'laag', HEX.down); }
+    }
+    if (!play.on && !play.scrub && px(c)) for (const x of levelsOf(c)) put(x.price, x.label, x.color === DOWN ? HEX.down : x.color === AMBER ? HEX.amber : HEX.ice, x.color, -W / 2 + 0.2, x.label === 'instap' ? 0.35 : 0.9);
+    if (play.on || play.u < 1) { const s = screen(vS.set((play.u - 0.5) * W, lerpAt(H[c], play.u) + coins[c].r * 2.6, 0)); tag(price(priceAt(c, play.u)), HEX.ice, s.x, s.y, 0); }
+  }
+  for (let i = used; i < pool.length; i++) pool[i].style.opacity = 0;
+  levels.flush();
+  for (const a of axis) { const s = screen(vS.set((a.u - 0.5) * W, 0.55, 2.6)); text(a.el, a.u === 1 ? 'nu' : stamp(whenAt(a.u))); a.el.style.opacity = grow; const w = a.el.offsetWidth; a.el.style.transform = `translate(${clamp(s.x - w / 2, 6, view.w - w - 6).toFixed(1)}px,${s.y.toFixed(1)}px)`; }
+}
+const priceAt = (c, u) => (rowsOf(c) ? rng[c].p0 * (1 + lerpAt(pctT[c], u) / 100) : px(c));
 
 function frame(now) {
   requestAnimationFrame(frame);
   if (document.hidden) { last = now; return; }
   const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, 0.05), t = (now - T0) / 1000;
   frames++; fpsT += raw; if (fpsT > 2) { const fps = frames / fpsT; frames = fpsT = 0; slow = t > 5 && fps < 38 ? slow + 1 : 0; if (slow >= 2 && q < Q.length - 1 && !window.__lockQuality) { q++; slow = 0; setQuality(); } }
-  stepPlay(Math.min(raw, window.__lockQuality ? 0.4 : 0.05), t); placeCoins(dt, t); moveCamera(dt, t); camera.updateMatrixWorld(); drawCoins(dt, t); idle(t);
+  stepPlay(Math.min(raw, window.__lockQuality ? 0.4 : 0.05), t); moveCamera(dt, t); placeCoins(dt, t); camera.updateMatrixWorld(); drawCoins(dt, t); if (t > beatNext) { beatNext = t + 4.2; shell.material.uniforms.uBeat.value = 1; }
   const su = shell.material.uniforms, sc = coins.BTC.r / BTC_R; su.uTime.value = t; su.uBeat.value *= Math.exp(-dt * 1.8); su.uColor.value.lerp(filterOn() ? (btcBias() ? biasColor(btcBias()) : AMBER) : ICE, 0.04); for (const h of su.uHits.value) h.w += dt;
   shell.scale.setScalar(Math.max(0.001, sc)); shell.position.copy(coins.BTC.pos); bandTilt.position.copy(coins.BTC.pos); bandTilt.scale.setScalar(Math.max(0.001, sc)); band.rotation.y = bandBack.rotation.y = -t * 0.16; bandTilt.rotation.x = 0.2 + Math.sin(t * 0.3) * 0.06;
   const ku = sky.material.uniforms; sky.position.copy(camera.position); ku.uTime.value = t; ku.uC.value.copy(su.uColor.value); ku.uSun.value.subVectors(coins.BTC.pos, camera.position).normalize();
-  drawRange(dt, t); drawCandles(dt); drawArcs(t); drawPoints(dt, t); drawLevels(); drawAxis();
+  drawRange(dt, t); drawCandles(dt); drawPoints(dt, t); drawLevels();
   composer.render(dt);
 }
 
@@ -793,14 +742,10 @@ const px = (c) => M[c].mark || M[c].px;
 const known = (s) => { const c = String(s).replace(/USD$/, ''); return M[c] ? c : null; };
 
 function openPnl(p, c) { const m = px(c) || p.markPrice; return m ? p.bias * p.qtyRemaining * (1 / p.entry - 1 / m) * m : 0; }
-function tradeCard(p, c) {
-  const m = px(c) || p.markPrice || p.entry, u = openPnl(p, c), f = p.filled || {};
-  const lo = p.breakeven ? p.entry : p.stop, at2 = (x) => clamp(((x - lo) / (p.t3 - lo)) * 100, 0, 100);
-  const next = !f.t1 ? 't1' : !f.t2 ? 't2' : 't3';
+function track(p, c) { // from stop to T3, with the targets already taken in green
+  const m = px(c) || p.markPrice || p.entry, f = p.filled || {}, lo = p.breakeven ? p.entry : p.stop, at2 = (x) => clamp(((x - lo) / (p.t3 - lo)) * 100, 0, 100);
   const mark = (k) => `<i class="${f[k] ? 'hit' : ''}" style="left:${at2(p[k]).toFixed(1)}%"></i>`;
-  return `<button type="button" class="trade" data-c="${c}"><span class="row"><b>${c} ${side(p.bias)}</b><b class="${cls(u)}">${signed(u)}</b></span>
-    <span class="track"><s style="width:${at2(m).toFixed(1)}%"></s>${mark('t1')}${mark('t2')}${mark('t3')}</span>
-    <span class="row dim"><span>nu ${price(m)}</span><span>${p.breakeven ? 'stop op break-even, ' : ''}T${next[1]} op ${price(p[next])}</span></span></button>`;
+  return `<span class="track"><s style="width:${at2(m).toFixed(1)}%"></s>${mark('t1')}${mark('t2')}${mark('t3')}</span>`;
 }
 const WHY = {
   weak: (s, min) => `Score nog te laag: ${Math.abs(s.score)}, nodig is ${min}.`, stale: () => 'Signaal kwam te laat. De bot kijkt opnieuw na de volgende 4-uurscandle.',
@@ -817,16 +762,22 @@ function coinCard(c) {
   else if (isBlocked(c)) st = 'Dit signaal gaat tegen BTC in en wordt tegengehouden.';
   else if (s.wait && WHY[s.wait]) st = WHY[s.wait](s, min);
   else st = s.bias ? 'Geen trade open.' : 'Geen richting, dus geen signaal.';
-  const cell = (k, v, x = '') => `<div><dt>${k}</dt><dd class="${x}">${v}</dd></div>`;
-  return `<header><img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}"><h2>${c}</h2><button type="button" id="close" aria-label="Sluiten">×</button></header><p>${st}</p><dl>
-    ${cell('Koers', price(px(c)))}${cell({ '24u': '24 uur', '7d': '7 dagen', '30d': '30 dagen' }[period], pct(rowsOf(c) ? pctT[c][N - 1] : m.chg), cls(rowsOf(c) ? pctT[c][N - 1] : m.chg))}${cell('Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias))}
-    ${cell('Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`)}${c !== 'BTC' && w ? cell('In je wallet', money(w.equity * (px(c) || 0), 0)) : ''}</dl>`;
+  const cell = (k, v, x = '') => `<div><dt>${k}</dt><dd class="${x}">${v}</dd></div>`, u = play.u, g = rng[c], has = rowsOf(c);
+  const ch = has ? lerpAt(pctT[c], u) : m.chg, big = (x) => (x >= 1e9 ? '$' + nl(x / 1e9, 1) + ' mld' : x >= 1e6 ? '$' + nl(x / 1e6, 0) + ' mln' : '$' + nl(x / 1e3, 0) + 'k');
+  let buy = 0, sell = 0; for (const x of flow.window) if (x.c === c) { buy += x.buy; sell += x.sell; }
+  const all = buy + sell, share = all ? (buy / all) * 100 : 50;
+  return `<header><img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}"><h2>${NAMES[c]}</h2><div class="px"><b>${price(u < 1 ? priceAt(c, u) : px(c))}</b><em class="${cls(ch)}">${pct(ch)}</em></div></header>
+    <p>${st}</p>${p ? track(p, c) : ''}<dl>
+    ${cell('Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias))}${cell('Hoogste', has ? price(g.p0 * (1 + g.max / 100)) : '–')}${cell('Laagste', has ? price(g.p0 * (1 + g.min / 100)) : '–')}
+    ${c === 'BTC' ? cell('Filter', !filterOn() ? 'uit' : btcBias() === 1 ? 'long' : btcBias() === -1 ? 'short' : 'beide', cls(filterOn() ? btcBias() : 0)) : cell('In je wallet', w ? money(w.equity * (px(c) || 0), 0) : '–')}${cell('Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`)}${cell('Omzet', has ? big(g.vol) : '–')}</dl>
+    <div class="press${all ? ' on' : ''}" style="--buy:${share.toFixed(1)}%"><div class="bar"></div><div class="cap">${all ? `<span class="up">${Math.round(share)}% koop</span><span class="dim">${big(all)} in 1 min</span><span class="down">${100 - Math.round(share)}% verkoop</span>` : '<span class="dim">Nog geen live trades</span>'}</div></div>`;
 }
 
-function select(c) { selected = c; document.body.classList.toggle('focus', !!c); view.idle = 0; view.zoom = 1; hud(); }
-$('panel').addEventListener('click', (e) => { if (e.target.closest('#close')) return select(null); const b = e.target.closest('[data-c]'); if (b) select(b.dataset.c); });
-
-function applyBot() { drawBand(); layout(); hud(); }
+function applyBot() {
+  drawBand(); layout();
+  if (!nav.chosen && bot.ok) { const p = Object.values(bot.positions).map((x) => known(x.symbol)).find(Boolean); nav.chosen = true; if (p) nav.focT = layers.indexOf(p); } // start at the open trade
+  hud();
+}
 function hud() {
   for (const c of ORDER) shape(c);    // the end of each ridge follows the live price
   const a = bot.account, w = (a && a.wallet) || {};
@@ -837,18 +788,11 @@ function hud() {
   $('run').classList.toggle('down', !!a && age > 100);
   const b = btcBias();
   html($('filter'), !filterOn() ? 'BTC-filter staat uit' : !a ? '' : b === 1 ? 'BTC laat <b class="up">longs</b> door, shorts niet' : b === -1 ? 'BTC laat <b class="down">shorts</b> door, longs niet' : 'BTC laat <b>beide richtingen</b> door');
-  const pos = Object.values(bot.positions).map((p) => [p, known(p.symbol)]).filter((x) => x[1]), pen = Object.values(bot.pending).map((o) => [o, known(o.symbol)]).filter((x) => x[1]);
-  html($('panel'), selected ? `<section class="card">${coinCard(selected)}</section>`
-    : pos.map(([p, c]) => tradeCard(p, c)).join('') + (pen.length ? '<div class="waits">' + pen.map(([o, c]) => `<button type="button" class="trade wait" data-c="${c}"><b>${c}</b> wacht op ${price(o.price)}</button>`).join('') + '</div>' : '') || (a ? '<p class="none">Geen trades open. De bot wacht op een signaal.</p>' : ''));
-  let buy = 0, sell = 0, n = 0; for (const x of flow.window) { buy += x.buy; sell += x.sell; n += x.n; }
-  const all = buy + sell, live = flow.live && all > 0;
-  document.body.classList.toggle('live', live);
-  $('press').style.setProperty('--buy', live ? ((buy / all) * 100).toFixed(1) + '%' : '50%');
-  text($('buy'), live ? `${Math.round((buy / all) * 100)}% koop` : ''); text($('sell'), live ? `${Math.round((sell / all) * 100)}% verkoop` : '');
-  text($('vol'), live ? `$${all >= 1e6 ? nl(all / 1e6, 1) + ' mln' : nl(all / 1e3, 0) + 'k'} in ${n.toLocaleString('nl-BE')} trades, laatste minuut` : 'Geen live trades van Bybit. De pulsen zijn nu ruststroom.');
   labels();
   const known13 = ORDER.filter(rowsOf), upN = known13.filter((c) => pctT[c][N - 1] > 0).length;
   text($('breadth'), known13.length ? `${upN} van ${known13.length} stijgen` : 'koersen laden');
+  for (const b of $('dock').children) { const c = b.dataset.c; b.setAttribute('aria-current', c === front()); b.classList.toggle('open', !!bot.positions[c + 'USD']); b.classList.toggle('wait', !!bot.pending[c + 'USD']); }
+  if ($('dock')._o !== layers.join()) { $('dock')._o = layers.join(); $('dock').append(...layers.map((c) => dockBtn[c])); }
   for (const b of document.querySelectorAll('#frames button')) b.setAttribute('aria-pressed', b.dataset.p === period);
 }
 
@@ -857,19 +801,23 @@ $('legend').addEventListener('click', () => { $('legend').hidden = true; $('info
 
 function labels() {
   for (const c of ORDER) { const o = coins[c], v = rowsOf(c) ? lerpAt(pctT[c], play.u) : M[c].chg; html(o.labelText, `<em class="${cls(v)}">${pct(v)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); o.lw = o.label.offsetWidth; }
-  text($('when'), play.on ? new Date(whenAt(play.u)).toLocaleString('nl-BE', period === '30d' ? { day: 'numeric', month: 'short' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
+  html($('panel'), coinCard(front()));
+  text($('when'), play.u < 1 ? new Date(whenAt(play.u)).toLocaleString('nl-BE', period === '30d' ? { day: 'numeric', month: 'short' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
 }
-setInterval(() => { if (play.on) labels(); }, 90);
+const dockBtn = {};
+for (const c of ORDER) { const b = dockBtn[c] = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.setAttribute('aria-label', NAMES[c]); b.innerHTML = `<img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}">`; $('dock').append(b); }
+$('dock').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
+setInterval(() => { if (play.u < 1 || play.on) labels(); }, 90);
 $('frames').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) setPeriod(b.dataset.p); });
-$('replay').addEventListener('click', () => { select(null); replay(); labels(); });
+$('replay').addEventListener('click', () => { replay(); labels(); });
 
 /* ================= start ================= */
 
 resize(); drawBand(); replay(); hud();
-view.dist = view.fit * 1.9; view.target.set(0, 4, -8);
+view.dist = view.fit * 1.7;
 startStreams(); loadBot(); loadHistory(period).then(hud); loadCaps().then(() => { layout(); hud(); });
 setInterval(hud, 500); setInterval(loadBot, 60000); setInterval(() => loadCaps().then(layout), 300000); setInterval(() => { if (!document.hidden) loadHistory(period); }, 240000);
 if (document.fonts) document.fonts.load('600 78px "Saira Semi Condensed"').then(() => { bandKey = ''; drawBand(); }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopStreams) stopStreams(); } else { last = performance.now(); startStreams(); loadBot(); loadHistory(period); } });
-window.__market3d = { coins, M, bot, flow, view, select, pulses, play, hist, setPeriod, quality: () => q };
+window.__market3d = { coins, M, bot, flow, view, nav, select: go, pulses: [], play, hist, setPeriod, quality: () => q };
 requestAnimationFrame(frame);
