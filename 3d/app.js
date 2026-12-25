@@ -6,7 +6,7 @@
 //   sizes        market cap (compressed, so the small coins stay visible)
 //   BTC + shell  the BTC filter: signals against BTC's direction are stopped
 //   coloured pulse   a real trade on Bybit (green buy, red sell)
-//   pale pulse   idle current, so the network never stands still
+//   blue, violet or gold pulse   idle data, so the network never stands still
 //   floor        24h price change per coin: hills are up, pits are down
 import * as T from './vendor/three.min.js';
 
@@ -36,6 +36,7 @@ const COINS = {
 let ORDER = Object.keys(COINS);
 
 const UP = new T.Color('#1dff9a'), DOWN = new T.Color('#ff2f55'), ICE = new T.Color('#9fd6ff'), AMBER = new T.Color('#ffac33');
+const IDLE = ['#2fa8ff', '#9a5cff', '#ffb52e', '#25e0ff'].map((c) => new T.Color(c)); // never green or red: those are trades
 const BTC_R = 3.3, SHELL_R = 4.45, FLOOR_Y = -7;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 
@@ -271,7 +272,7 @@ const shell = new T.Mesh(new T.SphereGeometry(SHELL_R, 72, 48), new T.ShaderMate
       float scan=smoothstep(.93,1.,sin(vP.y*7.-uTime*1.3));
       vec3 c=uColor*(f*(.32+uBeat*.4)+scan*f*.4);
       for(int i=0;i<8;i++){ float age=uHits[i].w; if(age<1.4){ float d=acos(clamp(dot(vP,uHits[i].xyz),-1.,1.));
-        float ring=exp(-pow((d-age*1.1)*9.,2.)); c+=uHitC[i]*(ring*.9+exp(-d*d*40.)*1.2)*pow(1.-age/1.4,2.); } }
+        float ring=exp(-pow((d-age*1.1)*9.,2.)); c+=uHitC[i]*(ring*.4+exp(-d*d*60.)*.5)*pow(1.-age/1.4,2.); } }
       gl_FragColor=vec4(c,1.);
     }`,
 }));
@@ -324,8 +325,8 @@ const floor = new T.Mesh(new T.PlaneGeometry(92, 92, FS, FS).rotateX(-Math.PI / 
     void main(){
       float fade=smoothstep(44.,10.,length(vP)); if(fade<=.001) discard;
       float s=clamp(vH/1.6,-1.,1.); vec3 c=mix(uIce,s>0.?uUp:uDown,smoothstep(.04,.6,abs(s)));
-      float grid=max(line(vP.x/1.6,.2),line(vP.y/1.6,.2))*.20;
-      float cont=line(vH*2.6,.5)*smoothstep(.12,.4,abs(vH))*.6;
+      float grid=max(line(vP.x/1.6,.2),line(vP.y/1.6,.2))*.15;
+      float cont=line(vH*2.6,.5)*smoothstep(.12,.4,abs(vH))*.3;
       float v=grid+cont+abs(s)*.05+max(vR,0.)*.5*(grid*3.+.12);
       gl_FragColor=vec4(c*v*fade*fade,1.); }`,
 }));
@@ -340,7 +341,7 @@ beamG.setAttribute('color', new T.BufferAttribute(new Float32Array(NC * 6), 3).s
 const beams = new T.LineSegments(beamG, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
 beams.frustumCulled = false; scene.add(beams);
 
-/* ================= connections: arcs and mesh ================= */
+/* ================= connections: hair-thin threads ================= */
 
 let star = [], ringLinks = [], mesh = [];
 let arcs, arcPos, arcCol, web, webPos, webCol;
@@ -354,10 +355,10 @@ function buildLinks() {
   ringLinks = [...loop(i), ...loop(o), ...spokes].map(([a, b]) => ({ a, b, seed: rand(0, 999), bow: 0.12 }));
   mesh = [];
   for (let x = 0; x < ORDER.length; x++) for (let y = x + 1; y < ORDER.length; y++) mesh.push({ a: ORDER[x], b: ORDER[y], seed: rand(0, 999), bow: 0.14, glow: 0 });
-  const N = star.length * S1 * 2 + ringLinks.length * S2;
+  const N = star.length * S1 + ringLinks.length * S2;
   arcPos = new Float32Array(N * 6); arcCol = new Float32Array(N * 6);
   const g = new T.LineSegmentsGeometry(); g.setPositions(arcPos); g.setColors(arcCol);
-  arcs = new T.LineSegments2(g, new T.LineMaterial({ vertexColors: true, linewidth: 2, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  arcs = new T.LineSegments2(g, new T.LineMaterial({ vertexColors: true, linewidth: 1, transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
   arcs.frustumCulled = false; scene.add(arcs);
   const W = mesh.length * 10;
   webPos = new Float32Array(W * 6); webCol = new Float32Array(W * 6);
@@ -368,7 +369,7 @@ function buildLinks() {
   web.frustumCulled = false; scene.add(web);
 }
 
-const vA = new T.Vector3(), vB = new T.Vector3(), vM = new T.Vector3(), vD = new T.Vector3(), vS = new T.Vector3(), vU = new T.Vector3(), vQ = new T.Vector3();
+const vA = new T.Vector3(), vB = new T.Vector3(), vM = new T.Vector3(), vD = new T.Vector3(), vS = new T.Vector3();
 // the curve between two coins, from rim to rim; stop = radius to end at
 function curve(l, stop) {
   const a = coins[l.a], b = coins[l.b];
@@ -380,43 +381,32 @@ function curve(l, stop) {
 }
 const at = (s, out) => { const k = 1 - s; return out.set(k * k * vA.x + 2 * k * s * vM.x + s * s * vB.x, k * k * vA.y + 2 * k * s * vM.y + s * s * vB.y, k * k * vA.z + 2 * k * s * vM.z + s * s * vB.z); };
 
-const NOISE = Float32Array.from({ length: 4096 }, () => Math.random() * 2 - 1);
-const n1 = (x) => { const i = Math.floor(x), f = smooth(x - i); return lerp(NOISE[i & 4095], NOISE[(i + 1) & 4095], f); };
-// electric jitter: coarse bends plus fine crackle, re-struck about 22x a second
-const jag = (s, seed, t) => { const k = Math.floor(t * 22 + seed) * 37.7; return n1(s * 4 + seed * 7 + t * 2.2) * 0.55 + n1(s * 13 + k) * 0.45; };
-
 const cc = new T.Color();
 function drawArcs(t) {
   if (!arcs) return;
   let o = 0;
-  const put = (l, n, amp, color, power, stop, off) => {
+  const put = (l, n, color, power, stop) => {
     curve(l, stop);
-    vS.subVectors(vB, vA).normalize(); vU.set(0, 1, 0).cross(vS).normalize(); vQ.crossVectors(vS, vU);
     let px, py, pz;
     for (let i = 0; i <= n; i++) {
-      const s = i / n, env = Math.sin(Math.PI * s) * amp;
-      at(s, vD);
-      const j1 = jag(s, l.seed + off, t) * env, j2 = jag(s, l.seed + off + 311, t) * env;
-      const x = vD.x + vU.x * j1 + vQ.x * j2, y = vD.y + vU.y * j1 + vQ.y * j2, z = vD.z + vU.z * j1 + vQ.z * j2;
+      at(i / n, vD);
       if (i) {
-        const flick = power * (0.72 + 0.28 * n1(s * 6 - t * 9 + l.seed));
-        arcPos.set([px, py, pz, x, y, z], o);
-        arcCol[o] = arcCol[o + 3] = color.r * flick; arcCol[o + 1] = arcCol[o + 4] = color.g * flick; arcCol[o + 2] = arcCol[o + 5] = color.b * flick;
+        const k = power * (0.8 + 0.2 * Math.sin((i / n) * 9 - t * 2.4 + l.seed)); // a slow shimmer along the thread
+        arcPos[o] = px; arcPos[o + 1] = py; arcPos[o + 2] = pz; arcPos[o + 3] = vD.x; arcPos[o + 4] = vD.y; arcPos[o + 5] = vD.z;
+        arcCol[o] = arcCol[o + 3] = color.r * k; arcCol[o + 1] = arcCol[o + 4] = color.g * k; arcCol[o + 2] = arcCol[o + 5] = color.b * k;
         o += 6;
       }
-      px = x; py = y; pz = z;
+      px = vD.x; py = vD.y; pz = vD.z;
     }
   };
   for (const l of star) {
-    const c = coins[l.a], s = scoreOf(l.a), blocked = isBlocked(l.a);
-    const w = (0.18 + (Math.abs(s.score || 0) / 100) * 0.75 + c.heat * 0.9) * c.dim * c.shown;
-    put(l, S1, 0.55 + c.heat * 0.5, biasColor(s.bias || 0), w, blocked ? SHELL_R : 0, 0);
-    cc.copy(ICE).lerp(biasColor(s.bias || 0), 0.25);
-    put(l, S1, 0.95, cc, w * (0.25 + 0.5 * Math.max(0, n1(t * 3 + l.seed))), blocked ? SHELL_R : 0, 57);
+    const c = coins[l.a], s = scoreOf(l.a);
+    cc.copy(ICE).lerp(biasColor(s.bias || 0), 0.6);
+    put(l, S1, cc, (0.14 + (Math.abs(s.score || 0) / 100) * 0.4 + c.heat * 0.15) * c.dim * c.shown, isBlocked(l.a) ? SHELL_R : 0);
   }
   for (const l of ringLinks) {
     const a = coins[l.a], b = coins[l.b];
-    put(l, S2, 0.32, ICE, (0.16 + (a.heat + b.heat) * 0.35) * Math.min(a.dim, b.dim) * Math.min(a.shown, b.shown), 0, 0);
+    put(l, S2, ICE, 0.26 * Math.min(a.dim, b.dim) * Math.min(a.shown, b.shown), 0);
   }
   const g = arcs.geometry;
   g.attributes.instanceStart.data.array.set(arcPos); g.attributes.instanceStart.data.needsUpdate = true;
@@ -427,7 +417,7 @@ function drawWeb(dt) {
   let o = 0;
   for (const l of mesh) {
     l.glow *= Math.exp(-dt * 2.2);
-    curve(l); const v = (0.035 + l.glow * 0.4) * Math.min(coins[l.a].shown, coins[l.b].shown) * Math.min(coins[l.a].dim, coins[l.b].dim);
+    curve(l); const v = (0.07 + l.glow * 0.16) * Math.min(coins[l.a].shown, coins[l.b].shown) * Math.min(coins[l.a].dim, coins[l.b].dim);
     let last;
     for (let i = 0; i <= 10; i++) {
       at(i / 10, vD);
@@ -440,7 +430,7 @@ function drawWeb(dt) {
 
 /* ================= pulses, sparks, dust ================= */
 
-const MAXP = 90, TRAIL = 12, MAXS = 360, DUST = TOUCH ? 500 : 900, PN = MAXP * TRAIL + MAXS + DUST;
+const MAXP = 90, TRAIL = 22, MAXS = 360, DUST = TOUCH ? 500 : 900, PN = MAXP * TRAIL + MAXS + DUST;
 const pg = new T.BufferGeometry();
 const pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pSize = new Float32Array(PN);
 pg.setAttribute('position', new T.BufferAttribute(pPos, 3).setUsage(T.DynamicDrawUsage));
@@ -480,22 +470,25 @@ function drawPoints(dt, t) {
     const p = pulses[k]; p.t += dt / p.dur; p.web.glow = Math.max(p.web.glow, p.real ? 0.55 : 0.2);
     curve(p.l, p.stop);
     const head = p.t < 1 ? p.t * p.t * (1.6 - 0.6 * p.t) : 1;
+    // a small train of data: one long bit in front, two short ones behind it
     for (let j = 0; j < TRAIL; j++) {
-      const s = head - j * 0.018, f = 1 - j / TRAIL; if (s < 0 || s > 1) continue;
-      at(p.rev ? 1 - s : s, vD); put(vD.x, vD.y, vD.z, p.color, f * f * (p.real ? 1.6 : 0.8), p.size * (0.35 + 0.65 * f));
+      const gap = j < 12 ? 0 : j < 17 ? 0.035 : 0.07, s = head - j * 0.0065 * lerp(1, 1.5, view.p) - gap * lerp(1, 1.5, view.p); if (s < 0 || s > 1) continue;
+      const f = j < 12 ? 1 - j / 15 : j < 17 ? 0.5 : 0.28, spark = j && Math.random() < 0.12 ? 0.07 : 0; // electric crackle
+      at(p.rev ? 1 - s : s, vD);
+      put(vD.x + rand(-spark, spark), vD.y + rand(-spark, spark), vD.z + rand(-spark, spark), p.color, f * (p.real ? 2 : 1.7), p.size * (j ? 0.3 : 0.46) * lerp(1, 1.75, view.p));
     }
     if (p.t >= 1) {
       at(p.rev ? 0 : 1, vD); const c = coins[p.to];
-      if (p.stop && p.to === 'BTC') { hitShell(vS.copy(vD).normalize(), DOWN); burst(vD, DOWN, p.real ? 9 : 4, 4); } else {
+      if (p.stop && p.to === 'BTC') { hitShell(vS.copy(vD).normalize(), DOWN); burst(vD, DOWN, p.real ? 6 : 3, 3); } else {
         if (p.to === 'BTC') hitShell(vS.copy(vD).normalize(), p.color);
-        c.heat = Math.min(1, c.heat + (p.real ? 0.35 : 0.12)); burst(vD, p.color, p.real ? 6 : 2, 2.6);
+        c.heat = Math.min(1, c.heat + (p.real ? 0.35 : 0.12)); burst(vD, p.color, p.real ? 4 : 2, 2);
       }
       pulses.splice(k, 1);
     }
   }
   for (const s of sparks) {
     if (s.life <= 0) continue; s.life -= dt; s.p.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-dt * 2.4));
-    const f = Math.max(0, s.life / s.max); put(s.p.x, s.p.y, s.p.z, s.c, f * 1.5, 0.34 * f + 0.05);
+    const f = Math.max(0, s.life / s.max); put(s.p.x, s.p.y, s.p.z, s.c, f * 1.5, 0.2 * f + 0.04);
   }
   for (const d of dust) { d.a += d.w * dt; d.y += dt * 0.12; if (d.y > 14) d.y = -9; put(Math.cos(d.a) * d.r, d.y, Math.sin(d.a) * d.r, ICE, 0.16 + 0.12 * Math.sin(t * 0.9 + d.f), d.s); }
   pg.setDrawRange(0, i);
@@ -526,7 +519,7 @@ setInterval(() => { // real trades, bundled per coin 4x a second
 
 let idleNext = 0, beatNext = 1.5;
 function idle(t) {
-  if (t > idleNext) { idleNext = t + (flow.live ? rand(0.25, 0.6) : rand(0.07, 0.2)); const a = Math.random() < 0.3 ? 'BTC' : pick(ORDER); pulse(a, a === 'BTC' ? pick(others('BTC')) : Math.random() < 0.5 ? 'BTC' : pick(others(a)), ICE, rand(0.4, 0.75), false); }
+  if (t > idleNext) { idleNext = t + (flow.live ? rand(0.08, 0.2) : rand(0.06, 0.16)); const a = Math.random() < 0.3 ? 'BTC' : pick(ORDER); pulse(a, a === 'BTC' ? pick(others('BTC')) : Math.random() < 0.5 ? 'BTC' : pick(others(a)), pick(IDLE), rand(0.5, 0.8), false); }
   if (t > beatNext) { beatNext = t + 4.2; shell.material.uniforms.uBeat.value = 1; coins.BTC.kick = Math.max(coins.BTC.kick, 0.6); ripple(0, 0, 0.8); for (const c of others('BTC')) if (Math.random() < 0.55) pulse('BTC', c, AMBER, 0.6, false); }
 }
 
@@ -738,7 +731,7 @@ function hud() {
   document.body.classList.toggle('live', live);
   $('press').style.setProperty('--buy', live ? ((buy / all) * 100).toFixed(1) + '%' : '50%');
   text($('buy'), live ? `${Math.round((buy / all) * 100)}% koop` : ''); text($('sell'), live ? `${Math.round((sell / all) * 100)}% verkoop` : '');
-  text($('vol'), live ? `$${all >= 1e6 ? nl(all / 1e6, 1) + ' mln' : nl(all / 1e3, 0) + 'k'} in ${n.toLocaleString('nl-BE')} trades, laatste minuut` : 'Geen live trades van Bybit. De lichte pulsen zijn ruststroom.');
+  text($('vol'), live ? `$${all >= 1e6 ? nl(all / 1e6, 1) + ' mln' : nl(all / 1e3, 0) + 'k'} in ${n.toLocaleString('nl-BE')} trades, laatste minuut` : 'Geen live trades van Bybit. De pulsen zijn nu ruststroom.');
   for (const c of ORDER) { const o = coins[c]; html(o.labelText, `<em class="${cls(M[c].chg)}">${pct(M[c].chg)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); }
 }
 
