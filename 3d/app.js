@@ -10,7 +10,9 @@
 //   sun              BTC, the bot's filter, and the last layer; the sky takes
 //                    the colour of the direction it lets through
 //   sparks           real trades on Bybit: buys shoot up, sells fall
-import * as T from './vendor/three.min.js';
+// ?v= is the file's own hash: a changed file gets a new address, so a browser
+// can never mix an old cached file with a new page (same for app.js in index.html)
+import * as T from './vendor/three.min.js?v=4a04c3ec46';
 
 /* ================= settings ================= */
 
@@ -828,3 +830,4 @@ if (document.fonts) document.fonts.load('600 78px "Saira Semi Condensed"').then(
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopStreams) stopStreams(); } else { last = performance.now(); startStreams(); loadBot(); loadHistory(period); } });
 window.__market3d = { coins, M, bot, flow, view, nav, select: go, pulses: [], play, hist, setPeriod, quality: () => q };
 requestAnimationFrame(frame);
+window.__started = true;

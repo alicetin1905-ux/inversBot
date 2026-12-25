@@ -63,7 +63,7 @@
   #dock .open::after,#dock .wait::after{ content:''; position:absolute; bottom:0; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--amber); } #dock .wait::after{ background:#9fd6ff; }
   #legend{ position:fixed; z-index:3; top:calc(62px + var(--t)); right:calc(18px + var(--r)); width:min(320px,calc(100vw - 36px)); padding:15px 17px; background:rgba(7,13,24,.9); }
   #legend[hidden]{ display:none; } #legend p+p{ margin-top:9px; }
-  .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail{ display:grid; } .nogl :is(.top,.bottom,#tags){ display:none; }
+  .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail:not(.again),.broken .again{ display:grid; } :is(.nogl,.broken) :is(.top,.bottom,#tags){ display:none; }
   @media (min-width:561px){ .tag b,.tag em{ display:inline; font-size:13px; } .tag b{ margin-right:5px; } }
   @media (max-width:560px){ #total{ font-size:28px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } }
   @media (max-height:560px){ #panel p,#panel dl div:nth-child(n+4){ display:none; } }
@@ -91,6 +91,16 @@
   <div id="dock" role="group" aria-label="Kies een coin"></div>
 </div>
 <div class="fail"><p>Deze browser kan geen 3D tonen (WebGL staat uit).</p></div>
-<script type="module" src="app.js"></script>
+<div class="fail again"><p>De pagina kon niet starten. Sluit dit tabblad en open de pagina opnieuw.</p></div>
+<script>
+  // did the page not start? fetch everything fresh, once
+  addEventListener('error', function (e) {
+    if (window.__started || document.body.classList.contains('nogl') || (e.target !== window && e.target.tagName !== 'SCRIPT')) return;
+    var KEY = 'market3d:fresh', last = 0; try { last = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, Date.now()); } catch (e) { last = Date.now(); }
+    if (Date.now() - last > 60000) location.replace(location.pathname + '?fresh=' + Date.now());
+    else document.body.classList.add('broken');
+  }, true);
+</script>
+<script type="module" src="app.js?v=2a3899badc"></script>
 </body>
 </html>
