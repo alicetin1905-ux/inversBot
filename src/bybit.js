@@ -252,12 +252,16 @@ function createClient({ apiKey, apiSecret, env = 'demo', fetchImpl = fetch }) {
     // Funding payments on inverse perps since startTime (transaction log, type
     // SETTLEMENT). amount = the wallet change in the coin: > 0 received,
     // < 0 paid. The log only goes back 7 days per query, which the 5-minute
-    // sync easily keeps up with.
+    // sync easily keeps up with. endTime has to be sent: with only a startTime
+    // Bybit returns just the first 24h after it (seen live: AVAX/HYPE funding
+    // booked 6 days late).
     async getFundingFees(startTime) {
+      const now = Date.now();
+      const start = Math.max(startTime, now - 7 * 86400000 + 60000);
       const out = [];
       let cursor = '';
       for (let page = 0; page < 10; page++) {
-        const params = { accountType: 'UNIFIED', category: 'inverse', type: 'SETTLEMENT', startTime: String(Math.max(startTime, Date.now() - 7 * 86400000 + 60000)), limit: '50' };
+        const params = { accountType: 'UNIFIED', category: 'inverse', type: 'SETTLEMENT', startTime: String(start), endTime: String(now), limit: '50' };
         if (cursor) params.cursor = cursor;
         const r = await request('GET', '/v5/account/transaction-log', params);
         for (const x of r.list || []) {

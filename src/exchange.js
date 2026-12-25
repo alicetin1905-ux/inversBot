@@ -513,7 +513,8 @@ async function recordFunding(client, st, events, now) {
     acc.funding.bySymbol[r.symbol] = (acc.funding.bySymbol[r.symbol] || 0) + r.amount;
     acc.funding.totalUsd = (acc.funding.totalUsd || 0) + r.amount * ((acc.prices || {})[r.symbol] || c.startPrice || 0);
     const pos = st.positions[r.symbol];
-    if (pos) pos.funding = (pos.funding || 0) + r.amount;
+    // a late payment can belong to an earlier trade in the same coin
+    if (pos && r.at >= pos.openedAt) pos.funding = (pos.funding || 0) + r.amount;
   }
 }
 
