@@ -497,7 +497,7 @@ function writeSlopes() { // the front one at once, the others in turn
   for (const c of ORDER) if (!slopes[c].key && !todo.includes(c)) todo.push(c);
   for (const c of todo) {
     const i = coinInfo(c), k = JSON.stringify(i); if (k !== slopes[c].key) { slopes[c].key = k; paintSlope(c, i); }
-    if (c === f && !play.on) html($('panel'), `<h2>${i.name}</h2> ${i.price} ${i.pct}. ${i.st} ${i.cells.map((x) => `${x[0]} ${x[1]}`).join(', ')}`);
+    if (c === f && (!play.on || $('panel').dataset.c !== c)) $('panel').dataset.c = c, html($('panel'), `<h2>${i.name}</h2> ${i.price} ${i.pct}. ${i.st} ${i.cells.map((x) => `${x[0]} ${x[1]}`).join(', ')}`);
   }
 }
 
@@ -640,7 +640,7 @@ function setQuality() {
   pm.uniforms.uScale.value = (view.h * dpr) / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
 }
 
-// swipe up/down: layers. Sideways: back in time. Two fingers or wheel+ctrl: zoom.
+// swipe down: pull the mountain behind to the front, up: back again. Sideways: back in time. Two fingers or wheel+ctrl: zoom.
 const ptr = new Map(); let mode = null, from = null, pinch = 0;
 canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) { mode = null; from = { x: e.clientX, y: e.clientY, f: nav.focT, t: performance.now() }; } pinch = 0; });
 canvas.addEventListener('pointermove', (e) => {
@@ -648,13 +648,13 @@ canvas.addEventListener('pointermove', (e) => {
   if (ptr.size > 1) { mode = 'zoom'; const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) view.zoom = clamp(view.zoom * (pinch / d), 0.6, 1.5); pinch = d; return; }
   const dx = e.clientX - from.x, dy = e.clientY - from.y;
   if (!mode && Math.hypot(dx, dy) > 9) mode = Math.abs(dy) >= Math.abs(dx) ? 'layer' : 'time';
-  if (mode === 'layer') nav.focT = clamp(from.f - dy / (view.h * 0.19), -0.35, layers.length - 0.65);
+  if (mode === 'layer') nav.focT = clamp(from.f + dy / (view.h * 0.19), -0.35, layers.length - 0.65);
   if (mode === 'time') { play.on = false; play.scrub = true; const W = widthAt(0), a = screen(vS.set(-W / 2, 3, 0)).x, b = screen(vS.set(W / 2, 3, 0)).x; play.u = clamp((e.clientX - a) / (b - a), 0, 1); }
 });
 const ray = new T.Raycaster(), nd = new T.Vector2();
 const up = (e) => {
   if (!ptr.delete(e.pointerId) || ptr.size) return;
-  if (mode === 'layer') { const dy = e.clientY - from.y, fast = Math.abs(dy) > 24 && performance.now() - from.t < 320; go(fast && Math.abs(nav.focT - from.f) < 1 ? from.f - Math.sign(dy) : Math.round(nav.focT)); }
+  if (mode === 'layer') { const dy = e.clientY - from.y, fast = Math.abs(dy) > 24 && performance.now() - from.t < 320; go(fast && Math.abs(nav.focT - from.f) < 1 ? from.f + Math.sign(dy) : Math.round(nav.focT)); }
   play.scrub = false;
   if (mode || e.type !== 'pointerup') return;
   nd.set((e.clientX / view.w) * 2 - 1, -(e.clientY / view.h) * 2 + 1); ray.setFromCamera(nd, camera);
@@ -672,9 +672,9 @@ addEventListener('wheel', (e) => {
   if (e.target.closest && e.target.closest('#legend')) return; e.preventDefault(); const n = performance.now(); view.idle = 0;
   if (e.ctrlKey) { view.zoom = clamp(view.zoom * Math.exp(e.deltaY * 0.01), 0.6, 1.5); return; }
   const fresh = n - wLast > 160; if (fresh) wAcc = 0; wLast = n; wAcc += e.deltaY;       // one step per flick, also with trackpad inertia
-  if (Math.abs(wAcc) > 30 && n - wStep > (fresh ? 120 : 700)) { go(Math.round(nav.focT) + Math.sign(wAcc)); wStep = n; wAcc = 0; }
+  if (Math.abs(wAcc) > 30 && n - wStep > (fresh ? 120 : 700)) { go(Math.round(nav.focT) - Math.sign(wAcc)); wStep = n; wAcc = 0; }
 }, { passive: false });
-addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1, PageDown: 1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); go(Math.round(nav.focT) + d); } if (e.key === 'Escape') $('legend').hidden = true; });
+addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowDown: -1, PageUp: 1, PageDown: -1 }[e.key]; if (d) { e.preventDefault(); go(Math.round(nav.focT) + d); } if (e.key === 'Escape') $('legend').hidden = true; });
 addEventListener('resize', resize);
 
 function moveCamera(dt, t) {
