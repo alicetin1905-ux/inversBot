@@ -514,6 +514,20 @@ test('funding fees: booked once, in the coin, per coin and on the open position'
   assert.ok(near(st.positions.SOLUSD.funding, -0.001));
 });
 
+test('funding fees: a payment from before the open position counts for the coin, not for that position', async () => {
+  const { ex, client } = fakeBybit();
+  const st = freshState();
+  await run(client, st, [candidate('SOLUSD', 1, 80, 100, 0.02)]);
+  const openedAt = st.positions.SOLUSD.openedAt;
+  st.account.fundingSince = openedAt - 2 * 86400000;
+  const before = st.account.coins.SOL.balance;
+  ex.funding.push({ id: 'old', symbol: 'SOLUSD', amount: -0.002, at: openedAt - 86400000 }, { id: 'new', symbol: 'SOLUSD', amount: -0.001, at: openedAt + 1 });
+  await run(client, st);
+  assert.ok(near(st.account.coins.SOL.balance, before - 0.003));
+  assert.ok(near(st.account.funding.bySymbol.SOLUSD, -0.003));
+  assert.ok(near(st.positions.SOLUSD.funding, -0.001));
+});
+
 test('pullback limit entry: rests 0.3 ATR better, holds a slot, sets up targets once filled', async () => {
   const saved = [config.LIMIT_ENTRY_ATR, config.LIMIT_ENTRY_HOURS];
   config.LIMIT_ENTRY_ATR = 0.3; config.LIMIT_ENTRY_HOURS = 4;
@@ -666,6 +680,31 @@ test('closed-pnl: asks the whole span since the position opened in 7-day windows
 });
 
 /* ---------------- signals ---------------- */
+
+test('funding log: asks up to now, at most 7 days back, on every page', async () => {
+  const urls = [];
+  const fetchImpl = async (url) => {
+    const q = new URL(url).searchParams;
+    urls.push(q);
+    const first = !q.get('cursor');
+    const list = [{ id: first ? 'a' : 'b', symbol: 'AVAXUSD', change: '-0.01', transactionTime: '1000' }];
+    return { status: 200, text: async () => JSON.stringify({ retCode: 0, result: { list, nextPageCursor: first ? 'p2' : '' } }) };
+  };
+  const c = createClient({ env: 'demo', apiKey: 'key', apiSecret: 'sec', fetchImpl });
+  const DAY = 86400000, t0 = Date.now();
+  const rows = await c.getFundingFees(t0 - 30 * DAY);
+  assert.deepEqual(rows.map(r => r.id), ['a', 'b']);
+  assert.equal(urls.length, 2);
+  for (const q of urls) {
+    const span = +q.get('endTime') - +q.get('startTime');
+    assert.ok(+q.get('endTime') >= t0, 'up to now');
+    assert.ok(span > 6.9 * DAY && span <= 7 * DAY, 'the full 7 days Bybit allows');
+  }
+  assert.equal(urls[0].get('endTime'), urls[1].get('endTime'));
+  urls.length = 0;
+  await c.getFundingFees(t0 - DAY);
+  assert.equal(+urls[0].get('startTime'), t0 - DAY);
+});
 
 test('score data comes from the coin\'s USDT perp', () => {
   const { coinOf, dataSymbol } = require('../src/symbols');
