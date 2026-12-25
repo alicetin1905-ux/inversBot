@@ -454,22 +454,21 @@ function slopeText(w, h) {
   }));
   m.frustumCulled = false; scene.add(m); return { m, g: cv.getContext('2d'), map };
 }
-for (const c of ORDER) slopes[c] = { ...slopeText(TW, TH), name: slopeText(NW, NH), nw: NW, key: '', u: 0.3, uT: 0.3 };
+for (const c of ORDER) slopes[c] = { ...slopeText(TW, TH), name: slopeText(NW, NH), nw: NW, key: '' };
 function drawSlopes(dt) { // lies along the slope, from just under the price to the foot
   const px1 = Math.min(widthAt(0) * 0.92, 9) / TW;                  // world size of a canvas pixel
   layers.forEach((c, row) => {
     const o = slopes[c], d = depth(c), a = alphaOf(d), W = widthAt(d), w = TW * px1, h = TH * px1, { m, name: n } = o;
     m.material.uniforms.uA.value = clamp(1.15 - Math.abs(d) * 2.4, 0, 1); m.visible = m.material.uniforms.uA.value > 0.02;
-    m.scale.set(w, h, 1); m.rotation.x = -0.3; m.position.set(-(W * 0.96 - w) / 2, lift(d) + Y0 - 0.62 - h / 2, -d * GAP + 2.1); m.renderOrder = -9.6 - d;
-    // behind: where this ridge stands highest above the one before it
-    const na = a * clamp(d * 2.4 - 1.1, 0, 1) * clamp((3.7 - d) * 3, 0, 1) * lerp(1, 0.6, mistOf(d)); n.m.material.uniforms.uA.value = na; n.m.visible = na > 0.02; if (!n.m.visible) return;
-    const own = H[c], before = layers[ring(row - 1)], near = H[before], k = lerp(1.25, 1.1, view.p), peak = d < 1.5 ? (rng[before].iMax + 0.5) / NB : -9, tagW = lerp(0.06, 0.13, view.p), half = (o.nw * px1 * k) / W / 2, room = (u) => {
-      let lo = 1e9, hi = 0; for (let q = -1; q <= 1; q += 0.25) { lo = Math.min(lo, lerpAt(own, u + q * half)); hi = Math.max(hi, near ? lerpAt(near, u + q * half) + (Math.abs(u + q * half - peak) < tagW ? 1 : 0) : 0); } return { lo, free: Math.min(lo - hi, 2) + lo * 0.05 };
-    };
-    if (!o.next || o.next < last) { o.next = last + 700; let best = o.uT, top = room(o.uT).free + 0.25; for (let u = half + 0.02; u < 0.84 - half; u += 0.04) { const f = room(u).free; if (f > top) { top = f; best = u; } } o.uT = best; }
+    m.scale.set(w, h, 1); m.rotation.x = -0.3; m.position.set(0, lift(d) + Y0 - 0.62 - h / 2, -d * GAP + 2.1); m.renderOrder = -9.6 - d;
+    // behind: in the middle, just under its ridge, or higher where the one before it would cover it
+    const na = a * clamp(d * 2.4 - 1.1, 0, 1) * clamp((2.7 - d) * 3, 0, 1) * lerp(1, 0.6, mistOf(d)); n.m.material.uniforms.uA.value = na; n.m.visible = na > 0.02; if (!n.m.visible) return;
+    const own = H[c], before = layers[ring(row - 1)], near = H[before], k = lerp(1.25, 1.1, view.p), half = (o.nw * px1 * k) / W / 2, step = lift(1) + 1.4;
+    let lo = 1e9, hi = 0; for (let q = -1; q <= 1; q += 0.25) { lo = Math.min(lo, lerpAt(own, 0.5 + q * half)); hi = Math.max(hi, lerpAt(near, 0.5 + q * half)); }
+    if (d < 1.5 && Math.abs((rng[before].iMax + 0.5) / NB - 0.5) < half + lerp(0.06, 0.13, view.p)) hi = Math.max(hi, Y0 + YR + 0.7);   // the 'hoog' tag stands there
+    const y = Math.max(lo - 0.62, hi - step + 0.6); o.y = o.y == null ? y : o.y + (y - o.y) * (1 - Math.exp(-dt * 4));
     o.fa = (o.fa || 0) + ((sun.on && d > sun.d ? 0 : 1) - (o.fa || 0)) * (1 - Math.exp(-dt * 6)); n.m.material.uniforms.uA.value = na * o.fa;   // half hidden behind BTC: leave it out
-    o.u += (o.uT - o.u) * (1 - Math.exp(-dt * 2.5)); const y = room(o.u).lo; o.y = o.y == null ? y : o.y + (y - o.y) * (1 - Math.exp(-dt * 4));
-    n.m.scale.set(NW * px1 * k, NH * px1 * k, 1); n.m.position.set((o.u - 0.5) * W + ((NW - o.nw) * px1 * k) / 2, lift(d) + o.y - 0.62, -d * GAP + 0.5); n.m.renderOrder = -9.6 - d;
+    n.m.scale.set(NW * px1 * k, NH * px1 * k, 1); n.m.position.set(((NW - o.nw) * px1 * k) / 2, lift(d) + o.y, -d * GAP + 0.5); n.m.renderOrder = -9.6 - d;
   });
 }
 const INK = { ink: '#eef5fc', dim: '#b9cadb', up: '#3dffb0', down: '#ff7189', '': '#eef5fc' };
@@ -480,19 +479,21 @@ function paintSlope(c, i) {
     g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.fillStyle = INK[col] || col;
     g.shadowColor = 'rgba(1,5,12,.95)'; for (const b of [22, 9]) { g.shadowBlur = b; g.fillText(t, x, y, max); } g.shadowBlur = 0; return g.measureText(t).width;
   };
-  const wp = put(i.price, TW - 14, 84, 92, 500, 'ink', 'right'), wn = Math.min(put(i.name, 14, 84, 84, 600, 'ink', 'left', 520), 520);
-  put(i.pct, 14 + wn + 24, 84, 54, 500, i.dir, 'left', TW - wn - wp - 76);
+  const row = (y, gap, parts) => { // parts [text, size, weight, colour] side by side, centred, smaller if they would not fit
+    const width = (z) => parts.reduce((a, [t, size, w]) => { g.font = `${w} ${size * z}px ${FONT}`; return a + g.measureText(t).width; }, gap * (parts.length - 1));
+    const z = Math.min(1, (TW - 28) / width(1)); let x = (TW - width(z)) / 2; for (const [t, size, w, col] of parts) x += put(t, x, y, size * z, w, col) + gap;
+  };
+  row(84, 26, [[i.name, 84, 600, 'ink'], [i.pct, 54, 500, i.dir], [i.price, 88, 500, 'ink']]);
   g.font = `400 50px ${FONT}`; const lines = [''];                 // at most two lines
   for (const q of i.st.split(' ')) { const n = lines.length - 1, t = lines[n] ? lines[n] + ' ' + q : q; if (n < 1 && g.measureText(t).width > TW - 28) lines.push(q); else lines[n] = t; }
-  lines.forEach((t, n) => put(t, 14, 150 + n * 52, 49, 400, 'ink', 'left', TW - 28));
-  i.cells.forEach(([k, v, col], n) => { const x = [14, 226, 500, 768][n]; put(k, x, 262, 43, 400, 'dim'); put(v, x, 322, 62, 600, col || 'ink', 'left', 246); });
-  let sx = 14 + put(i.save[0], 14, 392, 50, 400, 'ink') + 22;       // savings: coins, percent, dollars
-  i.save.slice(2).forEach((t, n) => { sx += put(t, sx, 392, n ? 50 : 56, n ? 500 : 600, i.save[1], 'left', TW - 14 - sx) + 26; });
+  lines.forEach((t, n) => put(t, TW / 2, 150 + n * 52, 49, 400, 'ink', 'center', TW - 28));
+  i.cells.forEach(([k, v, col], n) => { const x = [104, 348, 622, 892][n]; put(k, x, 262, 43, 400, 'dim', 'center'); put(v, x, 322, 62, 600, col || 'ink', 'center', 252); });
+  row(392, 24, [[i.save[0], 50, 400, 'ink'], ...i.save.slice(2).map((t, n) => [t, n ? 50 : 56, n ? 500 : 600, i.save[1]])]);   // savings: coins, percent, dollars
   const y = 416, B = TW - 28; g.fillStyle = 'rgba(1,5,12,.7)'; g.fillRect(10, y - 4, B + 8, 20);
   if (i.all) {
     const b = (B * i.share) / 100; g.fillStyle = INK.up; g.fillRect(14, y, Math.max(0, b - 4), 12); g.fillStyle = INK.down; g.fillRect(14 + b + 4, y, Math.max(0, B - b - 4), 12);
     put(`${i.share}% koop`, 14, 478, 46, 500, 'up'); put(`${i.all} in 1 min`, TW / 2, 478, 46, 400, 'dim', 'center'); put(`${100 - i.share}% verkoop`, TW - 14, 478, 46, 500, 'down', 'right');
-  } else put('Nog geen live trades', 14, 478, 46, 400, 'dim');
+  } else put('Nog geen live trades', TW / 2, 478, 46, 400, 'dim', 'center');
   g = name.g; g.clearRect(0, 0, NW, NH); const wt = put(c, 10, 72, 76, 600, 'ink'), wc = put(i.pct, 10 + wt + 18, 72, 62, 500, i.dir, 'left', NW - wt - 38);
   slopes[c].nw = Math.min(NW, wt + wc + 38); map.needsUpdate = name.map.needsUpdate = true;
 }
