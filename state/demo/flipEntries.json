@@ -43,10 +43,6 @@
     "bias": 1,
     "price": 5.921
   },
-  "XLMUSD:240": {
-    "bias": 1,
-    "price": 0.1162
-  },
   "AAVEUSD:240": {
     "bias": 1,
     "price": 94.8
@@ -55,17 +51,9 @@
     "bias": 1,
     "price": 0.04928
   },
-  "MNTUSD:240": {
-    "bias": 1,
-    "price": 0.203
-  },
   "SUIUSD:240": {
     "bias": 1,
     "price": 0.5835
-  },
-  "NEARUSD:240": {
-    "bias": 1,
-    "price": 2.258
   },
   "BCHUSD:240": {
     "bias": 1,
