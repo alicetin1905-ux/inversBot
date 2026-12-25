@@ -47,9 +47,15 @@
   #panel{ width:min(370px,100%); margin-bottom:12px; padding:13px 15px 12px; background:rgba(5,10,19,.72); border:1px solid var(--line); border-radius:14px; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
   #legend{ pointer-events:auto; border:1px solid var(--line); border-radius:12px; }
   .row{ display:flex; justify-content:space-between; gap:12px; } .row.dim{ font-size:13px; }
-  .track{ display:block; position:relative; height:3px; margin:9px 0 8px; background:rgba(159,214,255,.18); border-radius:2px; }
-  .track s{ position:absolute; inset:0 auto 0 0; background:var(--up); border-radius:2px; }
-  .track i{ position:absolute; top:-3px; width:2px; height:9px; margin-left:-1px; background:var(--dim); } .track i.hit{ background:var(--up); }
+  #pos{ width:min(370px,100%); margin-bottom:8px; padding:9px 15px 10px; background:rgba(5,10,19,.8); border:1px solid rgba(255,172,51,.45); border-radius:14px; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); pointer-events:auto; cursor:pointer; }
+  #postabs{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--amber); min-height:18px; } #postabs span{ flex:1; } #postabs button{ padding:3px; } #postabs img{ display:block; width:22px; height:22px; border-radius:50%; opacity:.5; } #postabs [aria-pressed=true] img{ opacity:1; box-shadow:0 0 0 2px var(--amber); }
+  body:not(.haspos) #pos{ padding:6px 15px; border-color:var(--line); cursor:default; } body:not(.haspos) #postabs{ color:var(--dim); }
+  #posbody header{ display:flex; align-items:baseline; gap:8px; white-space:nowrap; font-size:13px; } #posbody header>b{ font-size:17px; } #posbody .now{ margin-left:auto; } #posbody .now b{ font-size:17px; margin-left:3px; }
+  .rail{ position:relative; height:6px; margin:12px 12.5% 9px; border-radius:3px; background:rgba(159,214,255,.18); }
+  .rail s{ position:absolute; inset:0 auto 0 0; background:var(--up); border-radius:3px; }
+  .rail i{ position:absolute; top:-3px; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#1b2a3c; border:2px solid var(--amber); } .rail i.sl{ border-color:var(--down); } .rail i.hit{ background:var(--up); border-color:var(--up); }
+  .rail u{ position:absolute; top:-6px; width:4px; height:18px; margin-left:-2px; border-radius:2px; background:var(--ink); box-shadow:0 0 0 2px rgba(5,10,19,.9),0 0 10px var(--ink); }
+  #posbody dl{ display:grid; grid-template-columns:repeat(4,1fr); text-align:center; line-height:1.25; white-space:nowrap; } #posbody dt{ font-size:12px; color:var(--dim); } #posbody dd{ margin:0; font-size:12px; } #posbody dd:nth-of-type(1){ font-size:14px; font-weight:500; } #posbody .hit dt{ color:var(--up); }
   #panel header{ display:flex; align-items:center; gap:10px; } #panel header img{ width:34px; height:34px; border-radius:50%; } #panel h2{ font-size:20px; font-weight:600; flex:1; line-height:1.1; }
   .px{ text-align:right; line-height:1.1; } .px b{ font-size:24px; font-weight:500; display:block; } .px em{ font-style:normal; font-size:14px; }
   #panel p{ margin:9px 0; color:#c3d2e1; min-height:20px; } #panel dl{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px 12px; margin-top:10px; }
@@ -68,7 +74,7 @@
   #legend[hidden]{ display:none; } #legend p+p{ margin-top:9px; }
   .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail:not(.again),.broken .again{ display:grid; } :is(.nogl,.broken) :is(.top,.bottom,#tags){ display:none; }
   @media (min-width:561px){ .tag b,.tag em{ display:inline; font-size:13px; } .tag b{ margin-right:5px; } }
-  @media (max-width:560px){ #total{ font-size:28px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } #frames button{ padding:8px 8px; } #replay{ min-width:88px; padding:8px 8px; } }
+  @media (max-width:560px){ #total{ font-size:28px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } #frames button{ padding:8px 8px; } #replay{ min-width:88px; padding:8px 8px; } #panel{ padding:10px 15px; } .haspos #panel dl div:nth-child(n+4){ display:none; } .haspos #panel p{ margin:6px 0; min-height:0; } .haspos #panel dl{ margin-top:6px; } .haspos .press{ margin-top:8px; } }
   @media (max-height:560px){ #panel p,#panel dl div:nth-child(n+4){ display:none; } }
 </style>
 </head>
@@ -84,12 +90,14 @@
   <p><b>Veeg opzij</b> om terug te gaan in de tijd.</p>
   <p><b>Berg</b>: het echte koersverloop. Elke coin heeft zijn eigen schaal, vergelijk coins dus met het percentage.</p>
   <p><b>Max</b>: de hele koersgeschiedenis. Elke coin begint daar op zijn eigen startdatum.</p>
+  <p><b>Open positie</b>: de witte streep is de prijs nu. Onder SL en elk doel staat wat dat deel oplevert, in coins en in dollar, na kosten.</p>
   <p><b>Lichte hoogtelijn</b>: de beginprijs. Erboven is <span class="up">winst</span>, eronder <span class="down">verlies</span>.</p>
   <p><b>Zon</b>: BTC, de filter en de laatste laag. De kleur van de lucht toont welke richting open is.</p>
   <p><b>Vonken</b>: echte trades op Bybit. Kopen schiet omhoog, verkopen valt.</p>
   <p><b>Stip onder een logo</b>: goud is een open trade, blauw een wachtende order.</p>
 </div>
 <div class="bottom">
+  <div id="pos" aria-label="Open positie"><div id="postabs"></div><div id="posbody"></div></div>
   <div id="panel"></div>
   <div class="ctl"><div id="frames" role="group" aria-label="Periode"><button type="button" data-p="24u">24u</button><button type="button" data-p="7d">7d</button><button type="button" data-p="30d">30d</button><button type="button" data-p="90d">90d</button><button type="button" data-p="1j">1j</button><button type="button" data-p="Max">Max</button></div><button type="button" id="replay" aria-label="Speel de periode opnieuw af"><span id="when">Herhaal</span></button></div>
   <div id="dock" role="group" aria-label="Kies een coin"></div>
@@ -105,6 +113,6 @@
     else document.body.classList.add('broken');
   }, true);
 </script>
-<script type="module" src="app.js?v=bc6474644a"></script>
+<script type="module" src="app.js?v=a30be53a2a"></script>
 </body>
 </html>

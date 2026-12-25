@@ -57,7 +57,7 @@ const biasColor = (b) => (b === 1 ? UP : b === -1 ? DOWN : ICE);
 
 const M = {};                       // coin -> live market data
 for (const c of ORDER) M[c] = { px: null, mark: null, chg: 0, cap: COINS[c].cap, capLive: false, lin: null };
-const bot = { account: null, positions: {}, pending: {}, scores: {}, ok: false };
+const bot = { account: null, positions: {}, pending: {}, scores: {}, trades: [], ok: false };
 const flow = { live: false, buckets: {}, window: [], lastTrade: 0 };
 
 const scoreOf = (c) => bot.scores[c + 'USD'] || {};
@@ -68,18 +68,18 @@ const isBlocked = (c) => c !== 'BTC' && filterOn() && btcBias() !== 0 && scoreOf
 
 let botRetry = null, botTries = 0;
 async function loadBot() {
-  const FILES = ['account', 'positions', 'pending', 'scores'];
+  const FILES = ['account', 'positions', 'pending', 'scores', 'trades'];
   const get = async (base, n) => {
     const r = await fetch(`${base}${n}.json?_=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
     if (!r.ok) throw new Error(n + ' HTTP ' + r.status);
     return r.json();
   };
   clearTimeout(botRetry); let got = null;
-  // all four files from one source, so they belong together
+  // all files from one source, so they belong together
   for (const base of STATE) { try { got = await Promise.all(FILES.map((n) => get(base, n))); break; } catch (e) { /* next source */ } }
   if (got) {
-    const [account, positions, pending, scores] = got; botTries = 0; bot.ok = true;
-    if (!bot.account || account.updatedAt >= bot.account.updatedAt) Object.assign(bot, { account, positions, pending, scores }); // never back in time
+    const [account, positions, pending, scores, trades] = got; botTries = 0; bot.ok = true;
+    if (!bot.account || account.updatedAt >= bot.account.updatedAt) Object.assign(bot, { account, positions, pending, scores, trades }); // never back in time
     for (const c of ORDER) if (M[c].px == null && account.prices) M[c].px = account.prices[c + 'USD'] || null;
   } else { bot.ok = false; botTries++; botRetry = setTimeout(loadBot, Math.min(60000, 4000 * botTries)); }
   applyBot();
@@ -142,7 +142,7 @@ function startStreams() {
   stopStreams = () => { a(); b(); stopStreams = null; };
 }
 
-const view = { az: 0, el: 0.2, azT: 0, zoom: 1, dist: 60, target: new T.Vector3(0, 6, 0), idle: 9, w: 1, h: 1, fit: 24, p: 0 };
+const view = { az: 0, el: 0.2, azT: 0, zoom: 1, dist: 60, target: new T.Vector3(0, 6, 0), idle: 9, w: 1, h: 1, fit: 24, p: 0, lift: 0, floor: 0 };   // lift: upright phones move the mountain up until its time axis clears the bar (floor)
 // which layer is in front: foc moves smoothly towards focT (a whole number)
 let layers = Object.keys(COINS).slice(1).concat('BTC');
 const nav = { foc: 0, focT: 0, chosen: false };
@@ -202,15 +202,12 @@ function shape(c) {
     if (k.h > g.max) { g.max = k.h; g.iMax = i; } if (k.l < g.min) { g.min = k.l; g.iMin = i; }
   }
   lo = Math.min(lo, g.min); hi = Math.max(hi, g.max);
-  // an open trade: keep its stop in view as well
+  // a waiting order: keep its price in view as well
   if (px(c)) for (const x of levelsOf(c)) if (x.fit) { const v = pctOf(c, x.price); lo = Math.min(lo, v); hi = Math.max(hi, v); }
   const pad = Math.max(0.5, hi - lo) * 0.04; g.loT = lo - pad; g.hiT = hi + pad;
 }
-function levelsOf(c) {
-  const p = bot.positions[c + 'USD'], q = bot.pending[c + 'USD'], l = [];
-  if (p) { const f = p.filled || {}; l.push({ price: p.stop, label: 'stop', color: DOWN, fit: true }, { price: p.entry, label: 'instap', color: ICE }); for (const t of ['t1', 't2', 't3']) if (!f[t]) l.push({ price: p[t], label: 'T' + t[1], color: AMBER }); }
-  if (q) l.push({ price: q.price, label: 'limiet', color: ICE, fit: true });
-  return l;
+function levelsOf(c) { // only a waiting order; an open trade has its own bar (posView)
+  const q = bot.pending[c + 'USD']; return q ? [{ price: q.price, label: 'limiet', color: ICE, fit: true }] : [];
 }
 
 // "now" along the ridges: the replay sweeps it, a sideways swipe drags it
@@ -619,7 +616,7 @@ function moveCamera(dt, t) {
   view.target.lerp(vD.set(lerp(0.4, 0.35, p), lerp(3.6, 3.4, p), 0), 1 - Math.exp(-dt * 2));
   const ce = Math.cos(view.el);
   camera.position.set(view.target.x + Math.sin(view.az) * ce * view.dist, view.target.y + Math.sin(view.el) * view.dist, Math.cos(view.az) * ce * view.dist);
-  camera.setViewOffset(view.w, view.h, -view.w * lerp(0.15, 0, p), view.h * lerp(-0.02, 0.12, p), view.w, view.h);
+  camera.setViewOffset(view.w, view.h, -view.w * lerp(0.15, 0, p), view.h * (lerp(-0.02, 0.12, p) + view.lift * p), view.w, view.h);
   camera.lookAt(view.target);
 }
 
@@ -705,20 +702,19 @@ function drawLevels() {
     const g = rng[c], put = (value, label, color, col, x0, power) => {
       const pc = pctOf(c, value), raw = yOf(c, pc), out = raw > Y0 + YR + 0.6, y = Math.min(raw, Y0 + YR + 0.9);
       if (!out) { P.set([x0, y, 0.25, W / 2 + 0.9, y, 0.25], o); const b = power * grow; C.set([col.r * b * 0.4, col.g * b * 0.4, col.b * b * 0.4, col.r * b, col.g * b, col.b * b], o); o += 6; }
-      const s = screen(vS.set(x0, y, 0.25)); tag(`${label} ${price(value)}${out ? ' ↑' : ''}`, color, s.x, s.y, 1, col === AMBER ? -1 : 1);
+      const s = screen(vS.set(x0, y, 0.25)); tag(`${label} ${price(value)}${out ? ' ↑' : ''}`, color, s.x, s.y, 1, 1);
     };
     if (!play.on) {
       const at_ = (i, pc, dy, label, col) => { const u = (i + 0.5) / NB, s = screen(vS.set((u - 0.5) * W, dy < 0 ? Math.max(lerpAt(H[c], u - 0.02), lerpAt(H[c], u), lerpAt(H[c], u + 0.02)) : lerpAt(H[c], u), 0.1)); tag(`${label} ${price(g.p0 * (1 + pc / 100))}`, col, s.x, s.y + dy, 0, Math.sign(dy)); };
       if (!play.scrub) { at_(g.iMax, g.max, -13, 'hoog', HEX.up); at_(g.iMin, g.min, 15, 'laag', HEX.down); }
     }
-    // months and years: only the stop and the next target, the rest would pile up
-    const long = ['90d', '1j', 'Max'].includes(period);
-    if (!play.on && !play.scrub && px(c)) for (const x of levelsOf(c).filter((l, i, all) => !long || l.label === 'stop' || l.label === 'limiet' || l === all.find((q) => q.color === AMBER))) put(x.price, x.label, x.color === DOWN ? HEX.down : x.color === AMBER ? HEX.amber : HEX.ice, x.color, -W / 2 + 0.2, x.label === 'instap' ? 0.35 : 0.9);
+    if (!play.on && !play.scrub && px(c)) for (const x of levelsOf(c)) put(x.price, x.label, HEX.ice, x.color, -W / 2 + 0.2, 0.9);
     if (play.on || play.u < 1) { const s = screen(vS.set((play.u - 0.5) * W, lerpAt(H[c], play.u) + coins[c].r * 2.6, 0)); tag(price(priceAt(c, play.u)), HEX.ice, s.x, s.y, 0); }
   }
   for (let i = used; i < pool.length; i++) pool[i].style.opacity = 0;
-  levels.flush();
-  for (const a of axis) { const s = screen(vS.set((a.u - 0.5) * W, 0.55, 2.6)); text(a.el, a.u === 1 ? 'nu' : stamp(whenAt(a.u))); a.el.style.opacity = grow; const w = a.el.offsetWidth; a.el.style.transform = `translate(${clamp(s.x - w / 2, 6, view.w - w - 6).toFixed(1)}px,${s.y.toFixed(1)}px)`; }
+  levels.flush(); let low = 0;
+  for (const a of axis) { const s = screen(vS.set((a.u - 0.5) * W, 0.55, 2.6)); text(a.el, a.u === 1 ? 'nu' : stamp(whenAt(a.u))); a.el.style.opacity = grow; const w = a.el.offsetWidth; low = Math.max(low, s.y); a.el.style.transform = `translate(${clamp(s.x - w / 2, 6, view.w - w - 6).toFixed(1)}px,${s.y.toFixed(1)}px)`; }
+  if (view.p > 0.5 && view.floor && Math.abs(view.az) < 0.5) view.lift = clamp(view.lift + ((low + 22 - view.floor) / view.h) * 0.08, -0.02, 0.13); else view.lift *= 0.95;
 }
 const priceAt = (c, u) => (rowsOf(c) ? rng[c].p0 * (1 + lerpAt(pctT[c], u) / 100) : px(c));
 
@@ -751,11 +747,41 @@ const px = (c) => M[c].mark || M[c].px;
 const known = (s) => { const c = String(s).replace(/USD$/, ''); return M[c] ? c : null; };
 
 function openPnl(p, c) { const m = px(c) || p.markPrice; return m ? p.bias * p.qtyRemaining * (1 / p.entry - 1 / m) * m : 0; }
-function track(p, c) { // from stop to T3, with the targets already taken in green
-  const m = px(c) || p.markPrice || p.entry, f = p.filled || {}, lo = p.breakeven ? p.entry : p.stop, at2 = (x) => clamp(((x - lo) / (p.t3 - lo)) * 100, 0, 100);
-  const mark = (k) => `<i class="${f[k] ? 'hit' : ''}" style="left:${at2(p[k]).toFixed(1)}%"></i>`;
-  return `<span class="track"><s style="width:${at2(m).toFixed(1)}%"></s>${mark('t1')}${mark('t2')}${mark('t3')}</span>`;
+
+/* The open position, always on screen: a bar from the stop to T3 with, under
+   every level, its price and what it pays in coins and dollars. Same sums and
+   fees as the live dashboard (src/inverse.js): maker for entry and targets,
+   taker for the stop. */
+const MAKER = 0.0002, TAKER = 0.00055;
+const pays = (p, q, x, fee) => (q > 0 && x > 0 ? p.bias * q * (1 / p.entry - 1 / x) - q * (MAKER / p.entry + fee / x) : 0);
+const coinAmt = (x) => { const a = Math.abs(x); return (x < 0 ? '−' : '+') + nl(a, a >= 100 ? 1 : a >= 10 ? 2 : a >= 1 ? 3 : 4); };
+let posSel = null;
+const openOnes = () => layers.filter((c) => bot.positions[c + 'USD']);
+function posCoin() { const o = openOnes(), f = front(); if (o.includes(f)) posSel = f; else if (!o.includes(posSel)) posSel = o[0] || null; return posSel; }
+function booked(p, k) { // what a target really paid, from the bot's own trade list
+  const l = (bot.trades || []).filter((t) => t.symbol === p.symbol && t.openedAt === p.openedAt && String(t.reason).startsWith(k.toUpperCase() + ' hit'));
+  return l.length ? { coin: l.reduce((a, t) => a + t.pnl, 0), usd: l.reduce((a, t) => a + (t.pnlUsd || 0), 0) } : null;
 }
+function posView(c) {
+  const p = bot.positions[c + 'USD'], m = px(c) || p.markPrice || p.entry, f = p.filled || {}, d = openPnl(p, c);
+  const at = [p.stop, p.t1, p.t2, p.t3], q = p.qtyRemaining;
+  let u = 0; for (let i = 0; i < 3; i++) { const k = (m - at[i]) / (at[i + 1] - at[i]); if (k >= 0) u = (i + Math.min(1, k)) / 3; if (k < 1) break; } // equal steps, price in between
+  const col = (name, x, v, usd, hit) => `<div class="${hit ? 'hit' : ''}"><dt>${name}${hit ? ' ✓' : ''}</dt><dd>${price(x)}</dd><dd class="${cls(v)}">${coinAmt(v)} ${c}</dd><dd class="${cls(v)}">${signed(usd)}</dd></div>`;
+  const st = pays(p, q, p.stop, TAKER), cols = [col('SL', p.stop, st, st * p.stop, false)];
+  for (const k of ['t1', 't2', 't3']) { const b = f[k] && booked(p, k), v = b ? b.coin : pays(p, p['q' + 'ty' + k.toUpperCase()], p[k], MAKER); cols.push(col(k.toUpperCase(), p[k], v, b ? b.usd : v * p[k], !!f[k])); }
+  return `<header><b class="${cls(p.bias)}">${side(p.bias) === 'long' ? 'Long' : 'Short'} ${c}</b><span class="dim">instap ${price(p.entry)}</span><span class="now ${cls(d)}">${coinAmt(d / m)} ${c} <b>${signed(d)}</b></span></header>
+    <div class="rail"><s style="width:${(u * 100).toFixed(1)}%"></s>${[0, 1, 2, 3].map((i) => `<i class="${i === 0 ? 'sl' : f['t' + i] ? 'hit' : ''}" style="left:${(i * 100 / 3).toFixed(2)}%"></i>`).join('')}<u style="left:${(u * 100).toFixed(1)}%"></u></div>
+    <dl>${cols.join('')}</dl>`;
+}
+function drawPos() {
+  const c = posCoin(), o = openOnes(); if (!bot.account) return;
+  document.body.classList.toggle('haspos', !!c); document.body.classList.toggle('onpos', !!c && c === front());
+  html($('postabs'), `<span>${!c ? 'Geen open positie' : o.length > 1 ? 'Open posities' : 'Open positie'}</span>${o.length > 1 ? o.map((x) => `<button type="button" data-c="${x}" aria-pressed="${x === c}"><img src="logos/${x}.webp" alt="${x}" style="background:${COINS[x].face}"></button>`).join('') : ''}`);
+  html($('posbody'), c ? posView(c) : '');
+  view.floor = $('pos').getBoundingClientRect().top;
+}
+
+
 const WHY = {
   weak: (s, min) => `Score nog te laag: ${Math.abs(s.score)}, nodig is ${min}.`, stale: () => 'Signaal kwam te laat. De bot kijkt opnieuw na de volgende 4-uurscandle.',
   chase: () => 'De koers is te ver van het signaal weggelopen.', adx: () => 'De trend is al te ver opgerekt.', btc: () => 'Tegengehouden door de BTC-filter.',
@@ -766,7 +792,7 @@ function coinCard(c) {
   const w = bot.account && bot.account.wallet && bot.account.wallet[c];
   let st;
   if (c === 'BTC') st = !filterOn() ? 'De BTC-filter staat uit.' : btcBias() === 1 ? 'BTC wijst omhoog: longs mogen, shorts worden tegengehouden.' : btcBias() === -1 ? 'BTC wijst omlaag: shorts mogen, longs worden tegengehouden.' : 'BTC kiest geen richting: longs en shorts mogen allebei.';
-  else if (p) st = `${side(p.bias) === 'long' ? 'Long' : 'Short'} open vanaf ${price(p.entry)}, nu ${signed(openPnl(p, c))}.`;
+  else if (p) st = '';
   else if (o) st = `Wacht tot ${hhmm(o.expiresAt)} op een ${side(o.bias)}-instap op ${price(o.price)}.`;
   else if (isBlocked(c)) st = 'Dit signaal gaat tegen BTC in en wordt tegengehouden.';
   else if (s.wait && WHY[s.wait]) st = WHY[s.wait](s, min);
@@ -776,9 +802,9 @@ function coinCard(c) {
   let buy = 0, sell = 0; for (const x of flow.window) if (x.c === c) { buy += x.buy; sell += x.sell; }
   const all = buy + sell, share = all ? (buy / all) * 100 : 50;
   return `<header><img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}"><h2>${NAMES[c]}</h2><div class="px"><b>${price(u < 1 ? priceAt(c, u) : px(c))}</b><em class="${cls(ch)}">${pct(ch)}</em></div></header>
-    <p>${st}</p>${p ? track(p, c) : ''}<dl>
-    ${cell('Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias))}${cell('Hoogste', has ? price(g.p0 * (1 + g.max / 100)) : '–')}${cell('Laagste', has ? price(g.p0 * (1 + g.min / 100)) : '–')}
-    ${c === 'BTC' ? cell('Filter', !filterOn() ? 'uit' : btcBias() === 1 ? 'long' : btcBias() === -1 ? 'short' : 'beide', cls(filterOn() ? btcBias() : 0)) : cell('In je wallet', w ? money(w.equity * (px(c) || 0), 0) : '–')}${cell('Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`)}${cell('Omzet', has ? big(g.vol) : '–')}</dl>
+    ${st ? `<p>${st}</p>` : ''}<dl>
+    ${cell('Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias))}
+    ${c === 'BTC' ? cell('Filter', !filterOn() ? 'uit' : btcBias() === 1 ? 'long' : btcBias() === -1 ? 'short' : 'beide', cls(filterOn() ? btcBias() : 0)) : cell('In je wallet', w ? money(w.equity * (px(c) || 0), 0) : '–')}${cell('Omzet', has ? big(g.vol) : '–')}${cell('Hoogste', has ? price(g.p0 * (1 + g.max / 100)) : '–')}${cell('Laagste', has ? price(g.p0 * (1 + g.min / 100)) : '–')}${cell('Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`)}</dl>
     <div class="press${all ? ' on' : ''}" style="--buy:${share.toFixed(1)}%"><div class="bar"></div><div class="cap">${all ? `<span class="up">${Math.round(share)}% koop</span><span class="dim">${big(all)} in 1 min</span><span class="down">${100 - Math.round(share)}% verkoop</span>` : '<span class="dim">Nog geen live trades</span>'}</div></div>`;
 }
 
@@ -818,13 +844,14 @@ function btcTag() { // live, five times a second, flashing in the direction of t
 setInterval(btcTag, 200);
 function labels() {
   for (const c of ORDER) { if (c === 'BTC') continue; const o = coins[c], v = rowsOf(c) ? lerpAt(pctT[c], play.u) : M[c].chg; html(o.labelText, `<em class="${cls(v)}">${pct(v)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); o.lw = o.label.offsetWidth; }
-  html($('panel'), coinCard(front()));
+  html($('panel'), coinCard(front())); drawPos();
   text($('when'), play.u < 1 ? new Date(whenAt(play.u)).toLocaleString('nl-BE', { '30d': DAY, '90d': DAY, '1j': DAY, 'Max': MONTH }[period] || { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
 }
 const dockBtn = {};
 for (const c of ORDER) { const b = dockBtn[c] = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.setAttribute('aria-label', NAMES[c]); b.innerHTML = `<img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}">`; $('dock').append(b); }
 $('dock').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); });
 setInterval(() => { if (play.u < 1 || play.on) labels(); }, 90);
+$('pos').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'), c = b ? b.dataset.c : posSel; if (c) { posSel = c; go(c); } });
 $('frames').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) setPeriod(b.dataset.p); });
 $('replay').addEventListener('click', () => { replay(); labels(); });
 
