@@ -15,7 +15,9 @@ import * as T from './vendor/three.min.js';
 /* ================= settings ================= */
 
 const PAGES = /github\.io$/.test(location.hostname);
-const STATE = PAGES ? 'https://raw.githubusercontent.com/alicetin1905-ux/inversBot/main/state/demo/' : '../state/demo/';
+// newest first; GitHub sometimes refuses the raw files for a while, then the
+// copy on this site (a few minutes older) takes over
+const STATE = PAGES ? ['https://raw.githubusercontent.com/alicetin1905-ux/inversBot/main/state/demo/', '../state/demo/'] : ['../state/demo/'];
 const WS = 'wss://stream.bybit.com/v5/public/';
 
 // rim colour, face colour behind the logo, logo scale on the face, CoinGecko
@@ -62,17 +64,22 @@ const filterOn = () => !bot.account || !bot.account.settings || bot.account.sett
 // the bot's own rule: an entry against BTC's direction is stopped
 const isBlocked = (c) => c !== 'BTC' && filterOn() && btcBias() !== 0 && scoreOf(c).bias === -btcBias();
 
+let botRetry = null, botTries = 0;
 async function loadBot() {
-  const get = async (n) => {
-    const r = await fetch(`${STATE}${n}.json?_=${Date.now()}`, { cache: 'no-store' });
+  const FILES = ['account', 'positions', 'pending', 'scores'];
+  const get = async (base, n) => {
+    const r = await fetch(`${base}${n}.json?_=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
     if (!r.ok) throw new Error(n + ' HTTP ' + r.status);
     return r.json();
   };
-  try {
-    const [account, positions, pending, scores] = await Promise.all(['account', 'positions', 'pending', 'scores'].map(get));
-    Object.assign(bot, { account, positions, pending, scores, ok: true });
+  clearTimeout(botRetry); let got = null;
+  // all four files from one source, so they belong together
+  for (const base of STATE) { try { got = await Promise.all(FILES.map((n) => get(base, n))); break; } catch (e) { /* next source */ } }
+  if (got) {
+    const [account, positions, pending, scores] = got; botTries = 0; bot.ok = true;
+    if (!bot.account || account.updatedAt >= bot.account.updatedAt) Object.assign(bot, { account, positions, pending, scores }); // never back in time
     for (const c of ORDER) if (M[c].px == null && account.prices) M[c].px = account.prices[c + 'USD'] || null;
-  } catch (e) { bot.ok = false; }
+  } else { bot.ok = false; botTries++; botRetry = setTimeout(loadBot, Math.min(60000, 4000 * botTries)); }
   applyBot();
 }
 
@@ -784,7 +791,7 @@ function hud() {
   const total = Object.entries(w).reduce((s, [c, v]) => s + (M[c] && px(c) && v.equity != null ? v.equity * px(c) : +v.usdValue || 0), 0);
   text($('total'), total ? money(total, 0) : '–');
   const age = a ? (Date.now() - a.updatedAt) / 60000 : null;
-  text($('run'), !a ? (bot.ok ? 'laden' : 'botdata niet bereikbaar') : age > 100 ? `bot zweeg ${Math.round(age / 60)} uur` : `bot om ${hhmm(a.updatedAt)}`);
+  text($('run'), !a ? (botTries > 1 ? 'botdata niet bereikbaar, probeert opnieuw' : 'botdata laden') : age > 100 ? `bot zweeg ${Math.round(age / 60)} uur` : `bot om ${hhmm(a.updatedAt)}`);
   $('run').classList.toggle('down', !!a && age > 100);
   const b = btcBias();
   html($('filter'), !filterOn() ? 'BTC-filter staat uit' : !a ? '' : b === 1 ? 'BTC laat <b class="up">longs</b> door, shorts niet' : b === -1 ? 'BTC laat <b class="down">shorts</b> door, longs niet' : 'BTC laat <b>beide richtingen</b> door');
@@ -816,7 +823,7 @@ $('replay').addEventListener('click', () => { replay(); labels(); });
 resize(); drawBand(); replay(); hud();
 view.dist = view.fit * 1.7;
 startStreams(); loadBot(); loadHistory(period).then(hud); loadCaps().then(() => { layout(); hud(); });
-setInterval(hud, 500); setInterval(loadBot, 60000); setInterval(() => loadCaps().then(layout), 300000); setInterval(() => { if (!document.hidden) loadHistory(period); }, 240000);
+setInterval(hud, 500); setInterval(loadBot, 120000); setInterval(() => loadCaps().then(layout), 300000); setInterval(() => { if (!document.hidden) loadHistory(period); }, 240000);
 if (document.fonts) document.fonts.load('600 78px "Saira Semi Condensed"').then(() => { bandKey = ''; drawBand(); }).catch(() => {});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (stopStreams) stopStreams(); } else { last = performance.now(); startStreams(); loadBot(); loadHistory(period); } });
 window.__market3d = { coins, M, bot, flow, view, nav, select: go, pulses: [], play, hist, setPeriod, quality: () => q };
