@@ -855,7 +855,9 @@ function posView(c) {
 function drawPos() {
   const c = posCoin(), o = openOnes(); if (!bot.account) return;
   document.body.classList.toggle('haspos', !!c); document.body.classList.toggle('onpos', !!c && c === front());
-  html($('postabs'), `${!c ? '<span>Geen open positie</span>' : ''}${o.length > 1 ? o.map((x) => `<button type="button" data-c="${x}" aria-pressed="${x === c}"><img src="logos/${x}.webp" alt="${x}" style="background:${COINS[x].face}"></button>`).join('') : ''}`);
+  // several trades: all of them with their profit now; the buttons themselves stay put, so a tap is never lost
+  html($('postabs'), !c ? '<span>Geen open positie</span>' : o.length > 1 ? o.map((x) => `<button type="button" data-c="${x}"><img src="logos/${x}.webp" alt="${x}" style="background:${COINS[x].face}"><b></b></button>`).join('') : '');
+  for (const b of $('postabs').querySelectorAll('button')) { const x = b.dataset.c, d = openPnl(bot.positions[x + 'USD'], x); b.setAttribute('aria-pressed', x === c); text(b.lastChild, signed(d, Math.abs(d) >= 100 ? 0 : 2)); b.lastChild.className = cls(d); }
   html($('posbody'), c ? posView(c) : '');
   view.floor = $(view.p > 0.5 ? 'pos' : 'frames').getBoundingClientRect().top; view.head = $('filter').getBoundingClientRect().bottom;
 }

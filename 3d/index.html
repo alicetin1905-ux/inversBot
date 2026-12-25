@@ -47,16 +47,16 @@
   #panel{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } /* what the mountain says, for screen readers */
   #legend{ pointer-events:auto; border:1px solid var(--line); border-radius:12px; }
   .row{ display:flex; justify-content:space-between; gap:12px; } .row.dim{ font-size:13px; }
-  #pos{ display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:center; width:min(400px,100%); margin-bottom:8px; padding:5px 10px 6px; background:rgba(5,10,19,.8); border:1px solid rgba(255,172,51,.45); border-radius:11px; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); pointer-events:auto; cursor:pointer; white-space:nowrap; }
+  #pos{ display:grid; grid-template-columns:minmax(0,1fr); width:min(400px,100%); margin-bottom:8px; padding:5px 10px 6px; background:rgba(5,10,19,.8); border:1px solid rgba(255,172,51,.45); border-radius:11px; -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); pointer-events:auto; cursor:pointer; white-space:nowrap; }
   body:not(.haspos) #pos{ border-color:var(--line); cursor:default; color:var(--dim); font-size:12px; }
-  #postabs{ display:flex; gap:2px; } #postabs:empty{ display:none; } #postabs button{ padding:2px; } #postabs img{ display:block; width:20px; height:20px; border-radius:50%; opacity:.5; } #postabs [aria-pressed=true] img{ opacity:1; box-shadow:0 0 0 2px var(--amber); }
-  #posbody{ display:contents; } #posbody header{ grid-column:2; display:flex; align-items:baseline; gap:7px; font-size:12px; line-height:1.3; } #postabs:empty + #posbody header{ grid-column:1/-1; } #posbody header b{ font-size:15px; } #posbody .now{ margin-left:auto; }
-  .rail{ grid-column:1/-1; position:relative; height:4px; margin:5px 12.5% 4px; border-radius:2px; background:rgba(159,214,255,.18); }
+  #postabs{ display:flex; gap:4px; } #postabs:empty{ display:none; } #postabs button{ flex:1; display:flex; align-items:center; justify-content:center; gap:4px; margin-bottom:4px; padding:3px 0; border-radius:7px; font-size:12px; opacity:.75; } #postabs img{ display:block; width:18px; height:18px; border-radius:50%; } #postabs b{ font-weight:500; } #postabs [aria-pressed=true]{ opacity:1; background:rgba(255,172,51,.16); box-shadow:inset 0 0 0 1px rgba(255,172,51,.5); }
+  #posbody{ display:contents; } #posbody header{ display:flex; align-items:baseline; gap:7px; font-size:12px; line-height:1.3; } #posbody header b{ font-size:15px; } #posbody .now{ margin-left:auto; }
+  .rail{ position:relative; height:4px; margin:5px 12.5% 4px; border-radius:2px; background:rgba(159,214,255,.18); }
   .rail s{ position:absolute; inset:0 auto 0 0; background:var(--up); border-radius:2px; }
   .rail i{ position:absolute; top:-2px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#1b2a3c; border:2px solid var(--amber); } .rail i.sl{ border-color:var(--down); } .rail i.hit{ background:var(--up); border-color:var(--up); }
   .rail u{ position:absolute; top:-4px; width:3px; height:12px; margin-left:-1.5px; border-radius:2px; background:var(--ink); box-shadow:0 0 0 1.5px rgba(5,10,19,.9),0 0 8px var(--ink); }
-  #posbody i{ font-style:normal; } #postabs:not(:empty) + #posbody header{ gap:5px; } #postabs:not(:empty) + #posbody header i{ display:none; }
-  #posbody dl{ grid-column:1/-1; display:grid; grid-template-columns:repeat(4,1fr); text-align:center; font-size:11px; line-height:1.3; } #posbody dt{ color:var(--dim); } #posbody dt b{ color:var(--ink); font-weight:500; font-size:12px; } #posbody dd{ margin:0; } #posbody dd b{ font-weight:500; } #posbody .hit dt{ color:var(--up); }
+  #posbody i{ font-style:normal; }
+  #posbody dl{ display:grid; grid-template-columns:repeat(4,1fr); text-align:center; font-size:11px; line-height:1.3; } #posbody dt{ color:var(--dim); } #posbody dt b{ color:var(--ink); font-weight:500; font-size:12px; } #posbody dd{ margin:0; } #posbody dd b{ font-weight:500; } #posbody .hit dt{ color:var(--up); }
   .ctl{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:14px; text-shadow:0 0 8px #000; }
   .ctl button{ pointer-events:auto; } #frames{ display:flex; border:1px solid var(--line); border-radius:9px; background:var(--glass); overflow:hidden; } #frames button{ padding:7px 12px; color:var(--dim); } #frames button[aria-pressed=true]{ color:var(--ink); background:rgba(159,214,255,.16); }
   #replay{ padding:7px 12px; border:1px solid var(--line); border-radius:9px; background:var(--glass); min-width:96px; text-align:center; }
@@ -107,6 +107,6 @@
     else document.body.classList.add('broken');
   }, true);
 </script>
-<script type="module" src="app.js?v=9ecf08d77e"></script>
+<script type="module" src="app.js?v=a0a70e9857"></script>
 </body>
 </html>
