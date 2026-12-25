@@ -10,5 +10,13 @@
   "SOLUSD": {
     "bias": 1,
     "reset": false
+  },
+  "AAVEUSD": {
+    "bias": 1,
+    "reset": false
+  },
+  "SUIUSD": {
+    "bias": 1,
+    "reset": false
   }
 }

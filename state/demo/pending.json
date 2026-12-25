@@ -1,1 +1,50 @@
-{}
+{
+  "AAVEUSD": {
+    "symbol": "AAVEUSD",
+    "coin": "AAVE",
+    "bias": 1,
+    "score": 68,
+    "orderId": "416baf3f-bff3-45d8-b489-9f18b82b73cf",
+    "price": 95.46,
+    "qty": 1315,
+    "stopLoss": 92.56,
+    "ratios": {
+      "t1": 1.0303878270700915,
+      "t2": 1.060775654140183,
+      "t3": 1.0911634812102744
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.01,
+      "status": "Trading"
+    },
+    "margin": 1.3775403310287033,
+    "placedAt": 1798185796434,
+    "expiresAt": 1798200196434
+  },
+  "SUIUSD": {
+    "symbol": "SUIUSD",
+    "coin": "SUI",
+    "bias": 1,
+    "score": 65,
+    "orderId": "7162bb3a-586e-4e14-b4b2-b7a7254e3fb9",
+    "price": 0.5885,
+    "qty": 1320,
+    "stopLoss": 0.5705,
+    "ratios": {
+      "t1": 1.0306346321529403,
+      "t2": 1.0612692643058808,
+      "t3": 1.091903896458821
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.0001,
+      "status": "Trading"
+    },
+    "margin": 224.29906542056074,
+    "placedAt": 1798185796434,
+    "expiresAt": 1798200196434
+  }
+}
