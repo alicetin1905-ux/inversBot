@@ -1,0 +1,10 @@
+{
+  "name": "InversBot 3D",
+  "short_name": "Bot 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#03050b",
+  "theme_color": "#03050b",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
