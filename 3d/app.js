@@ -481,13 +481,15 @@ function paintSlope(c, i) {
   put(i.pct, 14 + wn + 24, 84, 54, 500, i.dir, 'left', TW - wn - wp - 76);
   g.font = `400 50px ${FONT}`; const lines = [''];                 // at most two lines
   for (const q of i.st.split(' ')) { const n = lines.length - 1, t = lines[n] ? lines[n] + ' ' + q : q; if (n < 1 && g.measureText(t).width > TW - 28) lines.push(q); else lines[n] = t; }
-  lines.forEach((t, n) => put(t, 14, 162 + n * 54, 50, 400, 'ink', 'left', TW - 28));
-  i.cells.forEach(([k, v, col], n) => { const x = [14, 226, 500, 768][n]; put(k, x, 288, 44, 400, 'dim'); put(v, x, 350, 64, 600, col || 'ink', 'left', 246); });
-  const y = 392, B = TW - 28; g.fillStyle = 'rgba(1,5,12,.7)'; g.fillRect(10, y - 4, B + 8, 20);
+  lines.forEach((t, n) => put(t, 14, 150 + n * 52, 49, 400, 'ink', 'left', TW - 28));
+  i.cells.forEach(([k, v, col], n) => { const x = [14, 226, 500, 768][n]; put(k, x, 262, 43, 400, 'dim'); put(v, x, 322, 62, 600, col || 'ink', 'left', 246); });
+  let sx = 14 + put(i.save[0], 14, 392, 50, 400, 'ink') + 22;       // savings: coins, percent, dollars
+  i.save.slice(2).forEach((t, n) => { sx += put(t, sx, 392, n ? 50 : 56, n ? 500 : 600, i.save[1], 'left', TW - 14 - sx) + 26; });
+  const y = 416, B = TW - 28; g.fillStyle = 'rgba(1,5,12,.7)'; g.fillRect(10, y - 4, B + 8, 20);
   if (i.all) {
     const b = (B * i.share) / 100; g.fillStyle = INK.up; g.fillRect(14, y, Math.max(0, b - 4), 12); g.fillStyle = INK.down; g.fillRect(14 + b + 4, y, Math.max(0, B - b - 4), 12);
-    put(`${i.share}% koop`, 14, 456, 46, 500, 'up'); put(`${i.all} in 1 min`, TW / 2, 456, 46, 400, 'dim', 'center'); put(`${100 - i.share}% verkoop`, TW - 14, 456, 46, 500, 'down', 'right');
-  } else put('Nog geen live trades', 14, 456, 46, 400, 'dim');
+    put(`${i.share}% koop`, 14, 478, 46, 500, 'up'); put(`${i.all} in 1 min`, TW / 2, 478, 46, 400, 'dim', 'center'); put(`${100 - i.share}% verkoop`, TW - 14, 478, 46, 500, 'down', 'right');
+  } else put('Nog geen live trades', 14, 478, 46, 400, 'dim');
   g = name.g; g.clearRect(0, 0, NW, NH); const wt = put(c, 10, 72, 76, 600, 'ink'), wc = put(i.pct, 10 + wt + 18, 72, 62, 500, i.dir, 'left', NW - wt - 38);
   slopes[c].nw = Math.min(NW, wt + wc + 38); map.needsUpdate = name.map.needsUpdate = true;
 }
@@ -498,7 +500,7 @@ function writeSlopes() { // the front one at once, the others in turn
   for (const c of ORDER) if (!slopes[c].key && !todo.includes(c)) todo.push(c);
   for (const c of todo) {
     const i = coinInfo(c), k = JSON.stringify(i); if (k !== slopes[c].key) { slopes[c].key = k; paintSlope(c, i); }
-    if (c === f && (!play.on || $('panel').dataset.c !== c)) $('panel').dataset.c = c, html($('panel'), `<h2>${i.name}</h2> ${i.price} ${i.pct}. ${i.st} ${i.cells.map((x) => `${x[0]} ${x[1]}`).join(', ')}`);
+    if (c === f && (!play.on || $('panel').dataset.c !== c)) $('panel').dataset.c = c, html($('panel'), `<h2>${i.name}</h2> ${i.price} ${i.pct}. ${i.st} ${i.cells.map((x) => `${x[0]} ${x[1]}`).join(', ')}. ${[i.save[0], ...i.save.slice(2)].join(' ')}`);
   }
 }
 
@@ -868,6 +870,15 @@ const WHY = {
   chase: () => 'De koers is te ver van het signaal weggelopen.', adx: () => 'De trend is al te ver opgerekt.', btc: () => 'Tegengehouden door de BTC-filter.',
   used: () => 'Dit signaal is al gebruikt. De bot wacht op een nieuw.', fib: () => 'Geen goed Fibonacci-niveau.',
 };
+// what trading has added to or taken from a coin since the bot began: closed
+// trades after fees and funding, so not the trade that is still open
+function savings(c) {
+  const all = (bot.account && bot.account.coins) || {}, of = (x) => (all[x] ? all[x].balance - all[x].startingBalance : 0);
+  if (c === 'BTC') { const usd = Object.keys(all).reduce((a, x) => a + (M[x] ? of(x) * (px(x) || 0) : 0), 0); return ['Spaarmeter, alle coins samen', cls(usd), signed(usd)]; }
+  const d = of(c); if (!all[c]) return ['Spaarmeter', '', '–'];
+  if (!d) return ['Spaarmeter', 'dim', 'nog niets verdiend of verloren'];
+  return ['Spaarmeter', cls(d), `${coinAmt(d)} ${c}`, pct((d / all[c].startingBalance) * 100), signed(d * (px(c) || 0))];
+}
 function coinInfo(c) {
   const m = M[c], s = scoreOf(c), min = (bot.account && bot.account.settings && bot.account.settings.ENTRY_MIN_SCORE) || 65, p = bot.positions[c + 'USD'], o = bot.pending[c + 'USD'];
   const w = bot.account && bot.account.wallet && bot.account.wallet[c];
@@ -883,7 +894,7 @@ function coinInfo(c) {
   let buy = 0, sell = 0; for (const x of flow.window) if (x.c === c) { buy += x.buy; sell += x.sell; }
   const all = buy + sell, share = all ? (buy / all) * 100 : 50;
   return {
-    name: NAMES[c], price: price(u < 1 ? priceAt(c, u) : px(c)), pct: pct(ch), dir: cls(ch), st, share: Math.round(share), all: all ? big(all) : '',
+    name: NAMES[c], price: price(u < 1 ? priceAt(c, u) : px(c)), pct: pct(ch), dir: cls(ch), st, save: savings(c), share: Math.round(share), all: all ? big(all) : '',
     cells: [['Score', s.score == null ? '–' : `${s.score > 0 ? '+' : s.score < 0 ? '−' : ''}${Math.abs(s.score)}`, cls(s.bias)],
       c === 'BTC' ? ['Filter', !filterOn() ? 'uit' : btcBias() === 1 ? 'long' : btcBias() === -1 ? 'short' : 'beide', cls(filterOn() ? btcBias() : 0)] : ['In je wallet', w ? money(w.equity * (px(c) || 0), 0) : '–', ''],
       ['Omzet', has ? big(g.vol) : '–', ''], ['Marktwaarde', `$${m.cap >= 100 ? nl(m.cap, 0) : nl(m.cap, 1)} mld`, '']],
