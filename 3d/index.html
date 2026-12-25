@@ -38,7 +38,7 @@
   .tickUp b{ animation:tu .7s; } .tickDown b{ animation:td .7s; } @keyframes tu{ from{ color:var(--up); } } @keyframes td{ from{ color:var(--down); } }
   .top{ z-index:2; position:fixed; top:calc(14px + var(--t)); left:calc(18px + var(--l)); right:calc(18px + var(--r)); display:flex; justify-content:space-between; gap:16px; pointer-events:none; text-shadow:0 0 10px var(--bg); }
   #total{ font-size:34px; font-weight:500; line-height:1; letter-spacing:-.01em; }
-  #run{ color:var(--dim); font-size:13px; margin-top:5px; } #run.down{ color:var(--down); }
+  #run{ color:var(--dim); font-size:13px; margin-top:5px; } #run.down{ color:var(--down); } #breadth{ color:var(--dim); font-size:13px; margin-top:2px; }
   .right{ text-align:right; display:flex; gap:12px; align-items:flex-start; }
   #filter{ max-width:15ch; font-size:15px; line-height:1.25; }
   #info{ pointer-events:auto; flex:none; width:32px; height:32px; margin-top:-3px; border:1px solid var(--line); border-radius:50%; text-align:center; background:var(--glass); }
@@ -68,7 +68,7 @@
   #legend[hidden]{ display:none; } #legend p+p{ margin-top:9px; }
   .fail{ display:none; position:fixed; inset:0; place-content:center; text-align:center; padding:30px; } .nogl .fail:not(.again),.broken .again{ display:grid; } :is(.nogl,.broken) :is(.top,.bottom,#tags){ display:none; }
   @media (min-width:561px){ .tag b,.tag em{ display:inline; font-size:13px; } .tag b{ margin-right:5px; } }
-  @media (max-width:560px){ #total{ font-size:28px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } }
+  @media (max-width:560px){ #total{ font-size:28px; } .tag{ font-size:12px; } .tag em{ font-size:11px; } #frames button{ padding:8px 8px; } #replay{ min-width:88px; padding:8px 8px; } }
   @media (max-height:560px){ #panel p,#panel dl div:nth-child(n+4){ display:none; } }
 </style>
 </head>
@@ -76,13 +76,14 @@
 <canvas id="scene" aria-label="Bewegend 3D-beeld van de markt, als berglandschap met BTC als zon"></canvas>
 <div id="tags"></div>
 <div class="top">
-  <div><div id="total">–</div><div id="run">laden</div></div>
+  <div><div id="total">–</div><div id="run">laden</div><div id="breadth"></div></div>
   <div class="right"><div id="filter"></div><button type="button" id="info" aria-label="Uitleg" aria-expanded="false" aria-controls="legend">?</button></div>
 </div>
 <div id="legend" hidden>
   <p><b>Veeg omhoog of omlaag</b> om van coin te wisselen, of tik onderaan op een logo. Op de computer kan het ook met het muiswiel of de pijltjes.</p>
   <p><b>Veeg opzij</b> om terug te gaan in de tijd.</p>
   <p><b>Berg</b>: het echte koersverloop. Elke coin heeft zijn eigen schaal, vergelijk coins dus met het percentage.</p>
+  <p><b>Max</b>: de hele koersgeschiedenis. Elke coin begint daar op zijn eigen startdatum.</p>
   <p><b>Lichte hoogtelijn</b>: de beginprijs. Erboven is <span class="up">winst</span>, eronder <span class="down">verlies</span>.</p>
   <p><b>Zon</b>: BTC, de filter en de laatste laag. De kleur van de lucht toont welke richting open is.</p>
   <p><b>Vonken</b>: echte trades op Bybit. Kopen schiet omhoog, verkopen valt.</p>
@@ -90,7 +91,7 @@
 </div>
 <div class="bottom">
   <div id="panel"></div>
-  <div class="ctl"><div id="frames" role="group" aria-label="Periode"><button type="button" data-p="24u">24u</button><button type="button" data-p="7d">7d</button><button type="button" data-p="30d">30d</button></div><span id="breadth"></span><button type="button" id="replay" aria-label="Speel de periode opnieuw af"><span id="when">Herhaal</span></button></div>
+  <div class="ctl"><div id="frames" role="group" aria-label="Periode"><button type="button" data-p="24u">24u</button><button type="button" data-p="7d">7d</button><button type="button" data-p="30d">30d</button><button type="button" data-p="90d">90d</button><button type="button" data-p="1j">1j</button><button type="button" data-p="Max">Max</button></div><button type="button" id="replay" aria-label="Speel de periode opnieuw af"><span id="when">Herhaal</span></button></div>
   <div id="dock" role="group" aria-label="Kies een coin"></div>
 </div>
 <div class="fail"><p>Deze browser kan geen 3D tonen (WebGL staat uit).</p></div>
@@ -104,6 +105,6 @@
     else document.body.classList.add('broken');
   }, true);
 </script>
-<script type="module" src="app.js?v=c994505649"></script>
+<script type="module" src="app.js?v=bc6474644a"></script>
 </body>
 </html>

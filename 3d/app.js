@@ -156,12 +156,15 @@ const FRAMES = {
   '24u': { by: '15', okx: '15m', gate: '15m', ms: 9e5, n: 96 },
   '7d': { by: '60', okx: '1H', gate: '1h', ms: 36e5, n: 168 },
   '30d': { by: '240', okx: '4H', gate: '4h', ms: 144e5, n: 180 },
+  '90d': { by: 'D', okx: '1Dutc', gate: '1d', ms: 864e5, n: 90 },
+  '1j': { by: 'D', okx: '2Dutc', okxN: 183, gate: '1d', ms: 864e5, n: 365 },
+  'Max': { by: 'W', okx: '1Wutc', okxN: 300, gate: '7d', ms: 6048e5, n: 1000 }, // as far back as the exchange goes
 };
 let period = '24u';
 const hist = {};                       // period -> coin -> [{t,o,h,l,c,v}], oldest first
 const SOURCES = [
   async (c, f) => { const d = await json(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${c}USDT&interval=${f.by}&limit=${f.n}`); return d.result.list.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[6] })).reverse(); },
-  async (c, f) => { const d = await json(`https://www.okx.com/api/v5/market/candles?instId=${c}-USDT-SWAP&bar=${f.okx}&limit=${f.n}`); return d.data.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[7] })).reverse(); },
+  async (c, f) => { const d = await json(`https://www.okx.com/api/v5/market/candles?instId=${c}-USDT-SWAP&bar=${f.okx}&limit=${f.okxN || f.n}`); return d.data.map((k) => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[7] })).reverse(); },
   async (c, f) => { const d = await json(`https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=${c}_USDT&interval=${f.gate}&limit=${f.n}`); return d.map((k) => ({ t: +k[0] * 1000, o: +k[5], h: +k[3], l: +k[4], c: +k[2], v: +k[1] })); },
 ];
 async function json(url) { const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
@@ -691,8 +694,10 @@ function tag(label, color, x, y, side, dir = 1) { // side: -1 left of the point,
   boxes.push([left, top, w]); el.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`;
 }
 const HEX = { up: '#2dffa8', down: '#ff5674', ice: '#b9dcf8', amber: '#ffbe5c', dim: '#8fa3b8' };
-const whenAt = (u) => Date.now() - (1 - u) * FRAMES[period].n * FRAMES[period].ms;
-const stamp = (ms) => { const d = new Date(ms); return period === '24u' ? hhmm(ms) : d.toLocaleDateString('nl-BE', period === '7d' ? { weekday: 'short' } : { day: 'numeric', month: 'short' }); };
+// each coin has its own history, so the time axis follows the front coin
+const whenAt = (u) => { const r = rowsOf(front()), now = Date.now(), t0 = r ? r[0].t : now - FRAMES[period].n * FRAMES[period].ms; return t0 + u * (now - t0); };
+const DAY = { day: 'numeric', month: 'short' }, MONTH = { month: 'short', year: 'numeric' };
+const stamp = (ms) => (period === '24u' ? hhmm(ms) : new Date(ms).toLocaleDateString('nl-BE', { '7d': { weekday: 'short' }, '30d': DAY, '90d': DAY }[period] || MONTH));
 const axis = [0, 0.25, 0.5, 0.75, 1].map((u) => { const el = $('tags').appendChild(document.createElement('div')); el.className = 'ax'; return { u, el }; });
 function drawLevels() {
   const P = levels.p, C = levels.c, c = front(), W = widthAt(0); P.fill(0); C.fill(0); used = 0; boxes.length = 0; let o = 0;
@@ -700,13 +705,15 @@ function drawLevels() {
     const g = rng[c], put = (value, label, color, col, x0, power) => {
       const pc = pctOf(c, value), raw = yOf(c, pc), out = raw > Y0 + YR + 0.6, y = Math.min(raw, Y0 + YR + 0.9);
       if (!out) { P.set([x0, y, 0.25, W / 2 + 0.9, y, 0.25], o); const b = power * grow; C.set([col.r * b * 0.4, col.g * b * 0.4, col.b * b * 0.4, col.r * b, col.g * b, col.b * b], o); o += 6; }
-      const s = screen(vS.set(x0, y, 0.25)); tag(`${label} ${price(value)}${out ? ' ↑' : ''}`, color, s.x, s.y, 1, out ? -1 : 1);
+      const s = screen(vS.set(x0, y, 0.25)); tag(`${label} ${price(value)}${out ? ' ↑' : ''}`, color, s.x, s.y, 1, col === AMBER ? -1 : 1);
     };
     if (!play.on) {
       const at_ = (i, pc, dy, label, col) => { const u = (i + 0.5) / NB, s = screen(vS.set((u - 0.5) * W, dy < 0 ? Math.max(lerpAt(H[c], u - 0.02), lerpAt(H[c], u), lerpAt(H[c], u + 0.02)) : lerpAt(H[c], u), 0.1)); tag(`${label} ${price(g.p0 * (1 + pc / 100))}`, col, s.x, s.y + dy, 0, Math.sign(dy)); };
       if (!play.scrub) { at_(g.iMax, g.max, -13, 'hoog', HEX.up); at_(g.iMin, g.min, 15, 'laag', HEX.down); }
     }
-    if (!play.on && !play.scrub && px(c)) for (const x of levelsOf(c)) put(x.price, x.label, x.color === DOWN ? HEX.down : x.color === AMBER ? HEX.amber : HEX.ice, x.color, -W / 2 + 0.2, x.label === 'instap' ? 0.35 : 0.9);
+    // months and years: only the stop and the next target, the rest would pile up
+    const long = ['90d', '1j', 'Max'].includes(period);
+    if (!play.on && !play.scrub && px(c)) for (const x of levelsOf(c).filter((l, i, all) => !long || l.label === 'stop' || l.label === 'limiet' || l === all.find((q) => q.color === AMBER))) put(x.price, x.label, x.color === DOWN ? HEX.down : x.color === AMBER ? HEX.amber : HEX.ice, x.color, -W / 2 + 0.2, x.label === 'instap' ? 0.35 : 0.9);
     if (play.on || play.u < 1) { const s = screen(vS.set((play.u - 0.5) * W, lerpAt(H[c], play.u) + coins[c].r * 2.6, 0)); tag(price(priceAt(c, play.u)), HEX.ice, s.x, s.y, 0); }
   }
   for (let i = used; i < pool.length; i++) pool[i].style.opacity = 0;
@@ -734,7 +741,7 @@ const nl = (x, d) => x.toLocaleString('nl-BE', { minimumFractionDigits: d, maxim
 const price = (x) => (x == null ? '–' : nl(x, x >= 1000 ? 0 : x >= 100 ? 2 : x >= 1 ? 3 : 5));
 const money = (x, d = 2) => (x < 0 ? '−$' : '$') + nl(Math.abs(x), d);
 const signed = (x, d = 2) => (x < 0 ? '−$' : '+$') + nl(Math.abs(x), d);
-const pct = (x) => (x < 0 ? '−' : '+') + nl(Math.abs(x), 2) + '%';
+const pct = (x) => (x < 0 ? '−' : '+') + nl(Math.abs(x), Math.abs(x) >= 100 ? 0 : 2) + '%';
 const cls = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const text = (el, s) => { if (el.textContent !== s) el.textContent = s; };
 const html = (el, s) => { if (el._h !== s) { el._h = s; el.innerHTML = s; } };
@@ -812,7 +819,7 @@ setInterval(btcTag, 200);
 function labels() {
   for (const c of ORDER) { if (c === 'BTC') continue; const o = coins[c], v = rowsOf(c) ? lerpAt(pctT[c], play.u) : M[c].chg; html(o.labelText, `<em class="${cls(v)}">${pct(v)}</em>`); o.label.classList.toggle('open', !!bot.positions[c + 'USD']); o.lw = o.label.offsetWidth; }
   html($('panel'), coinCard(front()));
-  text($('when'), play.u < 1 ? new Date(whenAt(play.u)).toLocaleString('nl-BE', period === '30d' ? { day: 'numeric', month: 'short' } : { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
+  text($('when'), play.u < 1 ? new Date(whenAt(play.u)).toLocaleString('nl-BE', { '30d': DAY, '90d': DAY, '1j': DAY, 'Max': MONTH }[period] || { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : 'Herhaal');
 }
 const dockBtn = {};
 for (const c of ORDER) { const b = dockBtn[c] = document.createElement('button'); b.type = 'button'; b.dataset.c = c; b.setAttribute('aria-label', NAMES[c]); b.innerHTML = `<img src="logos/${c}.webp" alt="" style="background:${COINS[c].face}">`; $('dock').append(b); }
