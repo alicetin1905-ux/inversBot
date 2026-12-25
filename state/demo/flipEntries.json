@@ -54,5 +54,17 @@
   "DOGEUSD:240": {
     "bias": 1,
     "price": 0.04928
+  },
+  "MNTUSD:240": {
+    "bias": 1,
+    "price": 0.203
+  },
+  "SUIUSD:240": {
+    "bias": 1,
+    "price": 0.5835
+  },
+  "BCHUSD:240": {
+    "bias": 1,
+    "price": 184.59
   }
 }
