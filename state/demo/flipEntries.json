@@ -35,8 +35,8 @@
     "bias": 1,
     "price": 69.208
   },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1574.76
+  "SOLUSD:240": {
+    "bias": -1,
+    "price": 60
   }
 }
