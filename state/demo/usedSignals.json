@@ -2,9 +2,5 @@
   "HYPEUSD": {
     "bias": 1,
     "reset": true
-  },
-  "XRPUSD": {
-    "bias": 1,
-    "reset": false
   }
 }

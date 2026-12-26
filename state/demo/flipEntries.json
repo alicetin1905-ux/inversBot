@@ -23,12 +23,20 @@
     "bias": 1,
     "price": 47066.9
   },
-  "XRPUSD:240": {
-    "bias": 1,
-    "price": 0.7749
-  },
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.789
+  },
+  "MNTUSD:240": {
+    "bias": -1,
+    "price": 0.1935
+  },
+  "HYPEUSD:240": {
+    "bias": 1,
+    "price": 69.208
+  },
+  "XLMUSD:240": {
+    "bias": -1,
+    "price": 0.1154
   }
 }
