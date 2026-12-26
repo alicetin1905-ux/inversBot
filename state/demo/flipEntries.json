@@ -27,16 +27,12 @@
     "bias": 1,
     "price": 47066.9
   },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1514.65
-  },
   "XRPUSD:240": {
     "bias": 1,
     "price": 0.7749
   },
-  "AVAXUSD:240": {
-    "bias": -1,
-    "price": 5.789
+  "BCHUSD:240": {
+    "bias": 1,
+    "price": 184.56
   }
 }
