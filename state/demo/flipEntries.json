@@ -27,12 +27,12 @@
     "bias": 1,
     "price": 0.7749
   },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 184.56
-  },
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.789
+  },
+  "XLMUSD:240": {
+    "bias": -1,
+    "price": 0.115
   }
 }
