@@ -38,5 +38,9 @@
   "XLMUSD:240": {
     "bias": -1,
     "price": 0.1154
+  },
+  "ETHUSD:240": {
+    "bias": 1,
+    "price": 1573.12
   }
 }
