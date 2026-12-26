@@ -19,10 +19,6 @@
     "bias": 1,
     "price": 4.009
   },
-  "BTCUSD:240": {
-    "bias": 1,
-    "price": 47066.9
-  },
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.789
@@ -35,8 +31,16 @@
     "bias": 1,
     "price": 69.208
   },
-  "SOLUSD:240": {
+  "ETHUSD:240": {
+    "bias": 1,
+    "price": 1580.26
+  },
+  "XRPUSD:240": {
+    "bias": 1,
+    "price": 0.8071
+  },
+  "NEARUSD:240": {
     "bias": -1,
-    "price": 60
+    "price": 2.231
   }
 }
