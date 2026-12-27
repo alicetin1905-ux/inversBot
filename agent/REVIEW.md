@@ -80,6 +80,33 @@ Check each of these yourself. Don't just copy the tables.
   - when to sell coins.
   You may still report what the data shows about them.
 
+## 3b. Reminder at 30 closed trades (asked by the owner)
+
+The owner wants a reminder once the bot has closed 30 trades since the start
+(`closed.all.trades` from `node scripts/review.js --all --json`), to decide on
+real figures whether `ENTRY_MIN_SCORE` 65 is right live.
+
+- **Fewer than 30:** add one line to the Samenvatting: "Trades tot nu toe: N
+  van 30." Nothing else.
+- **30 or more, and no earlier report has the heading "30 trades bereikt":**
+  this is the reminder.
+  - Run `node scripts/review.js --all --min-score 60`. Take the signals with
+    |score| 60–64, one per coin and direction until the signal flips.
+    Their outcome reads `weak` or `below min score 65`.
+  - Replay each on OKX 1H candles with the live rules: the pullback limit
+    entry, stop, targets, breakeven and BTC filter.
+  - Put a section "30 trades bereikt" right after the Samenvatting: the live
+    win rate and PF, what the 60–64 signals would have done (number, wins,
+    PF, total R), and what the replay can't tell.
+  - For comparison, the 6-year backtest of 24-12-2026: score 65 PF 1.48 and
+    worst drop −30%; 60 PF 1.30 and −48%; 55 PF 1.27 and −54%. Live scores
+    came out about 9 points lower than the backtest's for the same signals.
+  - Start your final message with "30 trades bereikt: tijd om de
+    minimumscore te bekijken." If you have a tool that sends a push
+    notification, send that line with it too.
+  - Never change the setting. The owner decides.
+- **After that report:** leave this section out.
+
 ## 4. Write the report
 
 Write `reports/YYYY-MM-DD.md` (today's date, UTC) in Dutch, with these
