@@ -5,6 +5,7 @@
 //   node scripts/review.js --days 30
 //   node scripts/review.js --all      # since the bot started
 //   node scripts/review.js --json     # the same, as JSON
+//   node scripts/review.js --min-score 60   # also list signals below the live min score
 //
 // Reads state/demo/*.json as committed by the Mac's runs, and walks the git
 // history of state/demo to see every signal: which became a trade, which
@@ -35,7 +36,9 @@ const r2 = (x, n = 2) => (x == null || !isFinite(x) ? null : +x.toFixed(n));
 
 const account = readNow('account', {});
 const S = account.settings || {};
-const minScore = S.ENTRY_MIN_SCORE ?? 65;
+const liveMin = S.ENTRY_MIN_SCORE ?? 65;                     // what the bot trades on
+const minScore = args.includes('--min-score') ? +args[args.indexOf('--min-score') + 1] : liveMin; // what this review lists
+if (!(minScore > 0)) { console.error('--min-score needs a number'); process.exit(1); }
 const traded = S.SYMBOLS || Object.keys(account.coins || {}).map(c => c + 'USD');
 
 /* ---------- closed positions (partial fills grouped) ---------- */
@@ -147,7 +150,7 @@ const sigRows = [...signals.values()].map(s => {
   const order = [...orders.values()].find(o => o.symbol === s.symbol && o.placedAt >= s.candle + H4 - H && o.placedAt <= s.candle + 2 * H4);
   const entered = entries.find(p => p.symbol === s.symbol && p.openedAt >= s.candle + H4 - H && p.openedAt <= s.candle + 2 * H4);
   const expiredHere = [...orders.values()].some(o => o.symbol === s.symbol && o.expiresAt && Math.abs(o.expiresAt - s.firstSeen) <= H);
-  let outcome = s.wait || (expiredHere ? 'own limit just expired (signal used)' : 'no entry (unknown)');
+  let outcome = s.wait || (Math.abs(s.score) < liveMin ? `below min score ${liveMin}` : null) || (expiredHere ? 'own limit just expired (signal used)' : 'no entry (unknown)');
   if (order) outcome = 'limit order';
   else if (entered) outcome = 'entered at market';
   return { symbol: s.symbol, side: s.score > 0 ? 'long' : 'short', score: s.score, candleClose: day(s.candle + H4), outcome, why: order || entered ? null : s.why };
@@ -176,7 +179,7 @@ try {
 const out = {
   window: ALL ? 'since start' : `last ${DAYS} days`, from: day(from || (log[0] && log[0].t) || now), to: day(now), runs: log.length,
   settings: {
-    risk: `${account.riskPct}% of ${account.riskBase}, cap ${account.maxCoinRiskPct}% of the coin`, targetsR: account.targetsR, minScore,
+    risk: `${account.riskPct}% of ${account.riskBase}, cap ${account.maxCoinRiskPct}% of the coin`, targetsR: account.targetsR, minScore: liveMin, listedFrom: minScore,
     leverage: account.leverage, maxOpen: account.maxOpenPositions, btcFilter: S.BTC_FILTER, shortOnly: S.SHORT_ONLY, limitEntryAtr: S.LIMIT_ENTRY_ATR, stopScale: S.STOP_SCALE,
   },
   balance: { startUsd: r2(startTotal), startAt: startAt ? day(startAt) : null, nowUsd: r2(totalNow), changePct: startTotal ? r2((totalNow / startTotal - 1) * 100, 1) : null, note: 'USD includes price moves; coins are what the bot books' },
@@ -196,7 +199,7 @@ const L = [];
 const row = (cells) => L.push('| ' + cells.join(' | ') + ' |');
 const table = (head, rows) => { row(head); row(head.map(() => '---')); rows.forEach(row); L.push(''); };
 L.push(`# Trade review · ${out.window} (${out.from} → ${out.to} UTC, ${out.runs} runs)`, '');
-L.push(`Settings: risk ${out.settings.risk} · targets ${JSON.stringify(out.settings.targetsR)}R · min score ${minScore} · ${out.settings.leverage}x · max ${out.settings.maxOpen} open · BTC filter ${out.settings.btcFilter} · short only ${out.settings.shortOnly} · limit ${out.settings.limitEntryAtr} ATR · stop scale ${out.settings.stopScale}`, '');
+L.push(`Settings: risk ${out.settings.risk} · targets ${JSON.stringify(out.settings.targetsR)}R · min score ${liveMin} · ${out.settings.leverage}x · max ${out.settings.maxOpen} open · BTC filter ${out.settings.btcFilter} · short only ${out.settings.shortOnly} · limit ${out.settings.limitEntryAtr} ATR · stop scale ${out.settings.stopScale}`, '');
 L.push(`Account: $${out.balance.startUsd} → $${out.balance.nowUsd} (${out.balance.changePct}%, price moves included)`, '');
 const a = out.closed.all;
 L.push('## Closed trades', '');
