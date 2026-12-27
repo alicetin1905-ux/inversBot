@@ -19,10 +19,6 @@
     "bias": 1,
     "price": 4.009
   },
-  "AVAXUSD:240": {
-    "bias": -1,
-    "price": 5.789
-  },
   "ETHUSD:240": {
     "bias": 1,
     "price": 1580.26
@@ -47,16 +43,12 @@
     "bias": -1,
     "price": 0.1918
   },
-  "NEARUSD:240": {
-    "bias": -1,
-    "price": 2.192
-  },
   "HYPEUSD:240": {
     "bias": 1,
     "price": 69.589
   },
-  "SUIUSD:240": {
-    "bias": -1,
-    "price": 0.5732
+  "AAVEUSD:240": {
+    "bias": 1,
+    "price": 95.93
   }
 }

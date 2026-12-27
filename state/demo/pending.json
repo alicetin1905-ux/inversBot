@@ -1,1 +1,26 @@
-{}
+{
+  "ETHUSD": {
+    "symbol": "ETHUSD",
+    "coin": "ETH",
+    "bias": 1,
+    "score": 68,
+    "orderId": "94dea978-c14b-4d8e-b5c0-c0dde3841e16",
+    "price": 1594.51,
+    "qty": 1895,
+    "stopLoss": 1558.49,
+    "ratios": {
+      "t1": 1.0225907178719518,
+      "t2": 1.0451814357439038,
+      "t3": 1.0677721536158555
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.01,
+      "status": "Trading"
+    },
+    "margin": 0.11884528789408659,
+    "placedAt": 1798401797675,
+    "expiresAt": 1798416197675
+  }
+}
