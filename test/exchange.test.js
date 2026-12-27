@@ -1032,3 +1032,12 @@ test('STOP_SCALE pulls the final stop in; targets follow in R', () => {
     [config.STOP_SCALE, config.TARGETS_R] = saved;
   }
 });
+
+test('backtest: day candles are full UTC days, for the daily pivot', () => {
+  const { toDays } = require('../scripts/backtest');
+  const H4 = 4 * 3600000, d0 = Date.UTC(2026, 0, 5);
+  const h4 = Array.from({ length: 14 }, (_, i) => ({ t: d0 + (i - 1) * H4, o: i, h: i + 10, l: i - 10, c: i + 1, v: 1 }));
+  const days = toDays(h4);
+  assert.deepEqual([...days.keys()], [d0, d0 + 6 * H4]);          // the lone candles around them are no full day
+  assert.deepEqual(days.get(d0), { t: d0, o: 1, h: 16, l: -9, c: 7 });
+});

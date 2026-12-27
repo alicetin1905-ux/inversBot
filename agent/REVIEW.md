@@ -98,9 +98,11 @@ real figures whether `ENTRY_MIN_SCORE` 65 is right live.
   - Put a section "30 trades bereikt" right after the Samenvatting: the live
     win rate and PF, what the 60–64 signals would have done (number, wins,
     PF, total R), and what the replay can't tell.
-  - For comparison, the 6-year backtest of 24-12-2026: score 65 PF 1.48 and
-    worst drop −30%; 60 PF 1.30 and −48%; 55 PF 1.27 and −54%. Live scores
-    came out about 9 points lower than the backtest's for the same signals.
+  - For comparison, the 6-year backtest of 27-12-2026 (with the daily pivot):
+    score 65 PF 1.39 and worst drop −35%; 60 PF 1.22 and −45%; 55 PF 1.16
+    and −46%. Live scores came out about 10 points lower than the backtest's
+    for the same signals. Reports before that date used a backtest without
+    the pivot (65: PF 1.48), so don't compare those numbers directly.
   - Start your final message with "30 trades bereikt: tijd om de
     minimumscore te bekijken." If you have a tool that sends a push
     notification, send that line with it too.

@@ -132,10 +132,10 @@ From the phone, `control/commands.json` (each `id` runs once):
 
 `tradingview/inversbot.pine` is the same strategy as a Pine Script v6
 strategy: paste it into TradingView's Pine Editor and add it to a 4H chart of
-the coin's USDT perp (e.g. `BYBIT:SOLUSDT.P`). The score matches the
-backtest's score on 99% of 4H candles; the other 1% are exact ties that
-rounding tips either way. The live order-flow part of the score is not in
-it. Not included: the limits across all coins (max open, per direction, per
+the coin's USDT perp (e.g. `BYBIT:SOLUSDT.P`). The score matched the
+backtest's score on 99% of 4H candles before the backtest got the daily pivot
+(27-12-2026); the script doesn't have that pivot. The live order-flow part of
+the score is not in it either. Not included: the limits across all coins (max open, per direction, per
 candle, daily loss). TradingView counts P&L in USD, not in the coin.
 
 ## Weekly review
@@ -175,5 +175,6 @@ These come from the Mac's committed runs.
 - **Backtest** (`scripts/backtest.js`, results in `backtest/REPORT.md`): it
   replays the live settings on OKX 1H history of each coin's USDT perp, with
   inverse P&L, fees and a balance per coin, all in coins. It compares the
-  result with just holding the start coins. It leaves out funding, the live
+  result with just holding the start coins. The score includes the daily pivot,
+  as live. It leaves out funding, the live
   order-flow part of the score, and MNT, which has no OKX history.
