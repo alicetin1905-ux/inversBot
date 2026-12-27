@@ -33,8 +33,45 @@
       "t3": "3913bcbd-64ed-4e99-b2fe-26e9c53123d8"
     },
     "tickSize": 0.001,
-    "markPrice": 70.198,
-    "unrealisedPnl": 0.13619828,
+    "markPrice": 69.829,
+    "unrealisedPnl": 0.1142925,
     "funding": -0.007157650000000001
+  },
+  "ETHUSD": {
+    "symbol": "ETHUSD",
+    "coin": "ETH",
+    "bias": 1,
+    "entry": 1594.510012,
+    "stop": 1558.49,
+    "initialStop": 1558.49,
+    "t1": 1630.53,
+    "t2": 1666.55,
+    "t3": 1702.57,
+    "qtyTotal": 1895,
+    "qtyRemaining": 1895,
+    "qtyT1": 473,
+    "qtyT2": 473,
+    "qtyT3": 949,
+    "margin": 0.118845286999678,
+    "notional": 1.18845286999678,
+    "riskAmt": 0.027467668473149225,
+    "filled": {
+      "t1": false,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": false,
+    "beAfter": "t1",
+    "openedAt": 1798404421627,
+    "score": 68,
+    "orders": {
+      "entry": "94dea978-c14b-4d8e-b5c0-c0dde3841e16",
+      "t1": "70dff3d1-1b95-4c90-85f4-aa584fd5dbea",
+      "t2": "142a6c46-e8ee-4d3b-9b16-5281cbb85943",
+      "t3": "6557864a-9723-417d-b438-b8144df43bcd"
+    },
+    "tickSize": 0.01,
+    "markPrice": 1595.1,
+    "unrealisedPnl": 0.00043957
   }
 }
