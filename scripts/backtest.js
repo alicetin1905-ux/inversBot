@@ -20,7 +20,7 @@
 //
 // Not in it: funding (paid in the coin, a few % a year either way), the
 // live-only order-flow inputs of the score (funding, OI, long/short, book,
-// tape — about 20% of its weight), the daily loss limit, and liquidation
+// tape — 19 of its 114 points of weight), the daily loss limit, and liquidation
 // (a 10x position's stop sits far before it). The inverse contract is
 // assumed to trade at the USDT perp's price.
 //
@@ -42,7 +42,7 @@ const okx = require('../src/okx');
 const ROOT = path.join(__dirname, '..');
 const CACHE = path.join(ROOT, 'backtest', 'cache');
 const OUT = path.join(ROOT, 'backtest');
-const HOUR = 3600000;
+const HOUR = 3600000, DAY = 24 * HOUR;
 const LOOKBACK = 400;
 const FEES = { taker: 0.00055, maker: 0.0002 };
 
@@ -98,21 +98,38 @@ function to4h(h1) {
   return out;
 }
 
+// UTC days from 4H candles: day start -> { t, o, h, l, c }. Only full days.
+function toDays(h4) {
+  const g = new Map();
+  for (const c of h4) { const d = c.t - (c.t % DAY); if (!g.has(d)) g.set(d, []); g.get(d).push(c); }
+  const out = new Map();
+  for (const [d, cs] of g) if (cs.length === 6) out.set(d, { t: d, o: cs[0].o, h: Math.max(...cs.map(x => x.h)), l: Math.min(...cs.map(x => x.l)), c: cs[5].c });
+  return out;
+}
+
 /* ---------------- signals ---------------- */
 
 // Per closed 4H candle: score, bias, ATR, whether the live entry gates pass,
 // and the refined stop/targets as ratios of the entry. Keyed by the open time
 // of the candle's last 1H candle (when the signal becomes actionable).
-function signals(symbol, h4, fromMs) {
+// The daily pivot reads the last closed UTC day at the candle's close, as
+// live does (Bybit's daily candles). dayPivot: false leaves it out.
+function signals(symbol, h4, fromMs, { dayPivot = true } = {}) {
+  const days = dayPivot ? toDays(h4) : null;
   const flipStore = {};
   const out = new Map();
   for (let i = 221; i < h4.length - 1; i++) {
     const closed = h4.slice(Math.max(0, i - LOOKBACK + 1), i + 1);
     const withForming = closed.concat([h4[i + 1]]); // analyse() drops the last (forming) bar
+    const candles = { [config.ENTRY_TF]: withForming };
+    if (dayPivot) {
+      const closeAt = h4[i].t + 4 * HOUR, prev = days.get(closeAt - (closeAt % DAY) - DAY);
+      if (prev) candles.D = [prev, prev, h4[i]]; // analyse() reads the second last: the closed day before the forming one
+    }
     let analysis;
     try {
       analysis = atlasScore.analyse({
-        symbol, candles: { [config.ENTRY_TF]: withForming }, ticker: null, oi: [], ratio: null, book: null, tape: null,
+        symbol, candles, ticker: null, oi: [], ratio: null, book: null, tape: null,
         entryTf: config.ENTRY_TF, mtfTfs: [], flipStore, account: 1000, riskPct: 10, leverage: 10,
         scoreThreshold: config.SCORE_THRESHOLD, scoreMode: config.SCORE_MODE || 'classic',
       });
@@ -414,7 +431,7 @@ async function main() {
   }
   lines.push('');
   lines.push(`Missed limit entries (never filled): ${L.missed} · still open at the end (marked at the last price): ${L.stillOpen}`);
-  lines.push('Not included: funding (in the coin), the live order-flow part of the score (~20%), the daily loss limit.');
+  lines.push('Not included: funding (in the coin), the live order-flow part of the score (~17%), the daily loss limit.');
   const text = lines.join('\n');
   console.log(text);
   if (!END_AGO) {
@@ -423,4 +440,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch((err) => { console.error(err); process.exit(1); });
-module.exports = { simulate, signals, to4h };
+module.exports = { simulate, signals, to4h, toDays };
