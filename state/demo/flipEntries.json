@@ -35,12 +35,16 @@
     "bias": -1,
     "price": 0.04888
   },
-  "SUIUSD:240": {
-    "bias": -1,
-    "price": 0.5702
-  },
   "XLMUSD:240": {
     "bias": -1,
     "price": 0.1155
+  },
+  "BCHUSD:240": {
+    "bias": 1,
+    "price": 186.67
+  },
+  "BTCUSD:240": {
+    "bias": 1,
+    "price": 49584.3
   }
 }
