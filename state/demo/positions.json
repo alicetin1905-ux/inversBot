@@ -33,9 +33,9 @@
       "t3": "3913bcbd-64ed-4e99-b2fe-26e9c53123d8"
     },
     "tickSize": 0.001,
-    "markPrice": 69.169,
-    "unrealisedPnl": 0.07452854,
-    "funding": -0.007157650000000001
+    "markPrice": 69.135,
+    "unrealisedPnl": 0.07245953,
+    "funding": -0.00736771
   },
   "ETHUSD": {
     "symbol": "ETHUSD",
@@ -71,7 +71,8 @@
       "t3": "6557864a-9723-417d-b438-b8144df43bcd"
     },
     "tickSize": 0.01,
-    "markPrice": 1574.9,
-    "unrealisedPnl": -0.01479813
+    "markPrice": 1573.45,
+    "unrealisedPnl": -0.01590697,
+    "funding": -0.00003357
   }
 }
