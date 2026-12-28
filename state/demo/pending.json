@@ -1,1 +1,26 @@
-{}
+{
+  "SUIUSD": {
+    "symbol": "SUIUSD",
+    "coin": "SUI",
+    "bias": -1,
+    "score": -67,
+    "orderId": "6e75d0ba-e26c-46ac-be23-e2ba3caaeb89",
+    "price": 0.5675,
+    "qty": 1510,
+    "stopLoss": 0.583,
+    "ratios": {
+      "t1": 0.9726195881595312,
+      "t2": 0.9452391763190624,
+      "t3": 0.9178587644785936
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.0001,
+      "status": "Trading"
+    },
+    "margin": 266.079295154185,
+    "placedAt": 1798416196043,
+    "expiresAt": 1798430596043
+  }
+}
