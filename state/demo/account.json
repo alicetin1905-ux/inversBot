@@ -86,24 +86,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 48493.79,
+    "BTCUSD": 48467.33,
     "ETHUSD": 1561.02,
     "XRPUSD": 0.781,
-    "SOLUSD": 59.26,
-    "ADAUSD": 0.1235,
+    "SOLUSD": 59.24,
+    "ADAUSD": 0.1234,
     "DOGEUSD": 0.04767,
     "DOTUSD": 0.5287,
     "MNTUSD": 0.1875,
-    "LTCUSD": 41.59,
+    "LTCUSD": 41.58,
     "LINKUSD": 7.633,
     "NEARUSD": 2.178,
-    "SUIUSD": 0.5602,
-    "BCHUSD": 183.49,
-    "HYPEUSD": 68.917,
-    "AAVEUSD": 94.15,
+    "SUIUSD": 0.5594,
+    "BCHUSD": 183.46,
+    "HYPEUSD": 68.914,
+    "AAVEUSD": 94.14,
     "AVAXUSD": 5.642,
     "XLMUSD": 0.11158,
-    "UNIUSD": 4.531
+    "UNIUSD": 4.529
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -133,115 +133,115 @@
       "balance": 5.5e-7,
       "equity": 5.5e-7,
       "available": 5.5e-7,
-      "usdValue": 0.02684844
+      "usdValue": 0.02683311
     },
     "ETH": {
       "balance": 0.11580895,
       "equity": 0.11580895,
       "available": 0.11580895,
-      "usdValue": 180.86476056
+      "usdValue": 180.81734398
     },
     "XRP": {
       "balance": 247.5968866,
       "equity": 247.5968866,
       "available": 247.5968866,
-      "usdValue": 193.53187803
+      "usdValue": 193.49127214
     },
     "SOL": {
       "balance": 3.69737329,
       "equity": 3.69737329,
       "available": 3.69737329,
-      "usdValue": 219.27343663
+      "usdValue": 219.165795
     },
     "ADA": {
       "balance": 0.00564,
       "equity": 0.00564,
       "available": 0.00564,
-      "usdValue": 0.00069652
+      "usdValue": 0.0006962
     },
     "DOGE": {
       "balance": 4736.72048371,
       "equity": 4736.72048371,
       "available": 4736.72048371,
-      "usdValue": 225.82693843
+      "usdValue": 225.80183381
     },
     "DOT": {
       "balance": 0.000474,
       "equity": 0.000474,
       "available": 0.000474,
-      "usdValue": 0.00025096
+      "usdValue": 0.0002509
     },
     "MNT": {
       "balance": 1075.8231,
       "equity": 1075.8231,
       "available": 1075.8231,
-      "usdValue": 201.77600152
+      "usdValue": 201.71790707
     },
     "LTC": {
       "balance": 0.00000783,
       "equity": 0.00000783,
       "available": 0.00000783,
-      "usdValue": 0.00032597
+      "usdValue": 0.00032602
     },
     "LINK": {
       "balance": 0.000482,
       "equity": 0.000482,
       "available": 0.000482,
-      "usdValue": 0.0036807
+      "usdValue": 0.00367915
     },
     "NEAR": {
       "balance": 91.33857,
       "equity": 91.33857,
       "available": 91.33857,
-      "usdValue": 199.31528257
+      "usdValue": 199.3849739
     },
     "SUI": {
       "balance": 374.05605305,
       "equity": 374.05605305,
       "available": 105.19622926,
-      "usdValue": 209.52525378
+      "usdValue": 209.41453319
     },
     "BCH": {
       "balance": 1.1515473,
       "equity": 1.1515473,
       "available": 1.1515473,
-      "usdValue": 211.22894192
+      "usdValue": 211.23461559
     },
     "HYPE": {
       "balance": 2.97446466,
-      "equity": 3.03391602,
-      "available": 2.5496578700000003,
-      "usdValue": 209.09785624
+      "equity": 3.03379349,
+      "available": 2.5496456100000002,
+      "usdValue": 209.09482419
     },
     "AAVE": {
       "balance": 2.2776201,
       "equity": 2.2776201,
       "available": 2.2776201,
-      "usdValue": 214.47930993
+      "usdValue": 214.40869232
     },
     "AVAX": {
       "balance": 36.83702437,
       "equity": 36.83702437,
       "available": 36.83702437,
-      "usdValue": 207.92721028
+      "usdValue": 207.85062611
     },
     "XLM": {
       "balance": 1776.5217,
       "equity": 1776.5217,
       "available": 1776.5217,
-      "usdValue": 198.20652606
+      "usdValue": 198.20474954
     },
     "UNI": {
       "balance": 0.00875,
       "equity": 0.00875,
       "available": 0.00875,
-      "usdValue": 0.0396631
+      "usdValue": 0.03961963
     },
     "USDT": {
       "balance": 149.46605329,
       "equity": 149.46605329,
       "available": 149.46605329,
-      "usdValue": 149.33018865
+      "usdValue": 149.33258011
     }
   },
   "settings": {
@@ -363,7 +363,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1798430523520,
+  "updatedAt": 1798430600251,
   "fundingError": null,
   "health": {},
   "riskBase": "total",

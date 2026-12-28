@@ -1,17 +1,17 @@
 {
-  "SUIUSD": {
-    "symbol": "SUIUSD",
-    "coin": "SUI",
+  "MNTUSD": {
+    "symbol": "MNTUSD",
+    "coin": "MNT",
     "bias": -1,
-    "score": -67,
-    "orderId": "6e75d0ba-e26c-46ac-be23-e2ba3caaeb89",
-    "price": 0.5675,
-    "qty": 1510,
-    "stopLoss": 0.583,
+    "score": -68,
+    "orderId": "ff942ead-c46b-406b-a4e3-2d6b60f670f4",
+    "price": 0.1891,
+    "qty": 1119,
+    "stopLoss": 0.1959,
     "ratios": {
-      "t1": 0.9726195881595312,
-      "t2": 0.9452391763190624,
-      "t3": 0.9178587644785936
+      "t1": 0.9642904500983722,
+      "t2": 0.9285809001967444,
+      "t3": 0.8928713502951167
     },
     "inst": {
       "qtyStep": 1,
@@ -19,8 +19,8 @@
       "tickSize": 0.0001,
       "status": "Trading"
     },
-    "margin": 266.079295154185,
-    "placedAt": 1798416196043,
-    "expiresAt": 1798430596043
+    "margin": 591.7503966155474,
+    "placedAt": 1798430597456,
+    "expiresAt": 1798444997456
   }
 }
