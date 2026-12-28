@@ -3,10 +3,6 @@
     "bias": 1,
     "reset": true
   },
-  "ETHUSD": {
-    "bias": 1,
-    "reset": true
-  },
   "SUIUSD": {
     "bias": -1,
     "reset": false
