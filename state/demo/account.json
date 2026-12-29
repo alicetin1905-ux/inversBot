@@ -57,7 +57,7 @@
       "walletBase": 1.1515473
     },
     "AAVE": {
-      "balance": 2.1589967100000003,
+      "balance": 1.8631859600000003,
       "startingBalance": 2.15913,
       "startPrice": 92.63,
       "startedAt": 1797521773506,
@@ -86,24 +86,24 @@
     }
   },
   "prices": {
-    "BTCUSD": 47915,
-    "ETHUSD": 1528.86,
-    "XRPUSD": 0.7443,
-    "SOLUSD": 58.9,
-    "ADAUSD": 0.1218,
-    "DOGEUSD": 0.04585,
-    "DOTUSD": 0.5167,
-    "MNTUSD": 0.1832,
-    "LTCUSD": 39.96,
-    "LINKUSD": 7.415,
-    "NEARUSD": 2.2599,
-    "SUIUSD": 0.547,
-    "BCHUSD": 178.84,
-    "HYPEUSD": 64.534,
-    "AAVEUSD": 93.05,
-    "AVAXUSD": 5.509,
-    "XLMUSD": 0.10873,
-    "UNIUSD": 4.527
+    "BTCUSD": 47864.37,
+    "ETHUSD": 1531.34,
+    "XRPUSD": 0.7464,
+    "SOLUSD": 59.03,
+    "ADAUSD": 0.1219,
+    "DOGEUSD": 0.04596,
+    "DOTUSD": 0.5163,
+    "MNTUSD": 0.1829,
+    "LTCUSD": 39.46,
+    "LINKUSD": 7.381,
+    "NEARUSD": 2.2619,
+    "SUIUSD": 0.5462,
+    "BCHUSD": 178.57,
+    "HYPEUSD": 64.314,
+    "AAVEUSD": 91.26,
+    "AVAXUSD": 5.504,
+    "XLMUSD": 0.109,
+    "UNIUSD": 4.502
   },
   "fundingSince": 1797521773499,
   "funding": {
@@ -364,7 +364,7 @@
     "STATUS_EVERY_H": 4
   },
   "settingsErrors": [],
-  "updatedAt": 1798567399584,
+  "updatedAt": 1798570323126,
   "fundingError": null,
   "health": {
     "mismatch": {
