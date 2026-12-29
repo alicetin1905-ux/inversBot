@@ -48,8 +48,8 @@
     "price": 181.55
   },
   "AAVEUSD:240": {
-    "bias": 1,
-    "price": 95.32
+    "bias": -1,
+    "price": 91.29
   },
   "BTCUSD:240": {
     "bias": -1,
@@ -66,5 +66,9 @@
   "HYPEUSD:240": {
     "bias": -1,
     "price": 67.908
+  },
+  "NEARUSD:240": {
+    "bias": 1,
+    "price": 2.258
   }
 }
