@@ -46,17 +46,5 @@
   "AAVEUSD:240": {
     "bias": 1,
     "price": 97.1
-  },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1582.33
-  },
-  "NEARUSD:240": {
-    "bias": 1,
-    "price": 2.254
-  },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 186.67
   }
 }
