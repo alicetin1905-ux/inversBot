@@ -31,14 +31,6 @@
     "bias": -1,
     "price": 0.789
   },
-  "AVAXUSD:240": {
-    "bias": -1,
-    "price": 5.702
-  },
-  "BCHUSD:240": {
-    "bias": -1,
-    "price": 181.55
-  },
   "AAVEUSD:240": {
     "bias": -1,
     "price": 91.29
@@ -54,5 +46,13 @@
   "NEARUSD:240": {
     "bias": 1,
     "price": 2.353
+  },
+  "SOLUSD:240": {
+    "bias": 1,
+    "price": 60.35
+  },
+  "MNTUSD:240": {
+    "bias": -1,
+    "price": 0.1847
   }
 }
