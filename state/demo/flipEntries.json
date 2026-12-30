@@ -27,17 +27,9 @@
     "bias": -1,
     "price": 0.1159
   },
-  "MNTUSD:240": {
-    "bias": -1,
-    "price": 0.1918
-  },
   "XRPUSD:240": {
     "bias": -1,
     "price": 0.789
-  },
-  "SUIUSD:240": {
-    "bias": -1,
-    "price": 0.5637
   },
   "AVAXUSD:240": {
     "bias": -1,
@@ -51,12 +43,16 @@
     "bias": -1,
     "price": 91.29
   },
-  "BTCUSD:240": {
-    "bias": -1,
-    "price": 48257.7
-  },
   "HYPEUSD:240": {
     "bias": -1,
     "price": 67.908
+  },
+  "ETHUSD:240": {
+    "bias": 1,
+    "price": 1574.25
+  },
+  "NEARUSD:240": {
+    "bias": 1,
+    "price": 2.353
   }
 }
