@@ -50,5 +50,9 @@
   "MNTUSD:240": {
     "bias": -1,
     "price": 0.1847
+  },
+  "AVAXUSD:240": {
+    "bias": -1,
+    "price": 5.596
   }
 }
