@@ -33,8 +33,8 @@
       "t3": "10839b46-d640-417c-8547-45ec551f0977"
     },
     "tickSize": 0.01,
-    "markPrice": 96.52,
-    "unrealisedPnl": -0.0484807,
+    "markPrice": 96.44,
+    "unrealisedPnl": -0.05440224,
     "funding": -0.00070682
   },
   "BCHUSD": {
@@ -71,7 +71,7 @@
       "t3": "9b171296-508e-4fff-a404-5387f9589565"
     },
     "tickSize": 0.01,
-    "markPrice": 187.74,
-    "unrealisedPnl": -0.10166471
+    "markPrice": 188.61,
+    "unrealisedPnl": -0.07530155
   }
 }
