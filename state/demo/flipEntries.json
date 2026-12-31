@@ -50,5 +50,9 @@
   "XLMUSD:240": {
     "bias": -1,
     "price": 0.1092
+  },
+  "AVAXUSD:240": {
+    "bias": 1,
+    "price": 5.738
   }
 }
