@@ -33,8 +33,8 @@
       "t3": "10839b46-d640-417c-8547-45ec551f0977"
     },
     "tickSize": 0.01,
-    "markPrice": 92.83,
-    "unrealisedPnl": -0.33223335,
+    "markPrice": 92.61,
+    "unrealisedPnl": -0.34986511,
     "funding": -0.0014387900000000001
   },
   "HYPEUSD": {
@@ -71,7 +71,7 @@
       "t3": "d900ccd3-cf18-4d32-8906-bce8e0361375"
     },
     "tickSize": 0.001,
-    "markPrice": 69.456,
-    "unrealisedPnl": 0.00026325
+    "markPrice": 69.465,
+    "unrealisedPnl": 0.00263228
   }
 }

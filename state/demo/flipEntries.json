@@ -58,9 +58,5 @@
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.506
-  },
-  "BCHUSD:240": {
-    "bias": 1,
-    "price": 183.61
   }
 }
