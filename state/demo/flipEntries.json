@@ -43,20 +43,20 @@
     "bias": -1,
     "price": 0.1847
   },
-  "SUIUSD:240": {
-    "bias": -1,
-    "price": 0.5384
-  },
   "AAVEUSD:240": {
-    "bias": -1,
-    "price": 92.23
-  },
-  "AVAXUSD:240": {
-    "bias": -1,
-    "price": 5.509
+    "bias": 1,
+    "price": 96.71
   },
   "BTCUSD:240": {
-    "bias": -1,
-    "price": 48393.5
+    "bias": 1,
+    "price": 49975.4
+  },
+  "ETHUSD:240": {
+    "bias": 1,
+    "price": 1595.47
+  },
+  "SOLUSD:240": {
+    "bias": 1,
+    "price": 60.38
   }
 }

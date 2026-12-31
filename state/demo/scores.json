@@ -1,47 +1,45 @@
 {
   "BTCUSD": {
-    "score": -25,
-    "bias": -1,
-    "at": 1798671795565,
-    "src": "bybit",
-    "atr": 760.986,
-    "adx": 16.7,
-    "candle": 1798646400000
+    "score": 46,
+    "bias": 1,
+    "at": 1798675396800,
+    "src": "okx",
+    "atr": 842.753,
+    "adx": 17.3,
+    "candle": 1798660800000
   },
   "ETHUSD": {
-    "score": 2,
-    "bias": 0,
-    "at": 1798671781852,
-    "src": "bybit",
-    "atr": 28.0271,
-    "adx": 15.4,
-    "candle": 1798646400000
+    "score": 54,
+    "bias": 1,
+    "at": 1798675382327,
+    "src": "okx",
+    "atr": 29.6088,
+    "adx": 15.8,
+    "candle": 1798660800000,
+    "wait": "weak",
+    "why": "score 54 is below the entry minimum of 65"
   },
   "XRPUSD": {
-    "score": -82,
+    "score": -52,
     "bias": -1,
-    "at": 1798671782963,
-    "src": "bybit",
-    "atr": 0.0118477,
-    "adx": 31.3,
-    "candle": 1798646400000,
-    "check": {
-      "candle": 1798646400000,
-      "at": 1798660996963,
-      "code": "chase",
-      "why": "price is 3.7× ATR from the signal price (max 1×) — too late to take it"
-    },
-    "wait": "stale",
-    "why": "signal candle closed 183 min ago — new entries only right after a 4H close"
+    "at": 1798675384303,
+    "src": "okx",
+    "atr": 0.0124675,
+    "adx": 30.5,
+    "candle": 1798660800000,
+    "wait": "weak",
+    "why": "score -52 is below the entry minimum of 65"
   },
   "SOLUSD": {
-    "score": -20,
-    "bias": 0,
-    "at": 1798671783408,
-    "src": "bybit",
-    "atr": 1.0667,
-    "adx": 12.8,
-    "candle": 1798646400000
+    "score": 43,
+    "bias": 1,
+    "at": 1798675385470,
+    "src": "okx",
+    "atr": 1.12206,
+    "adx": 12.1,
+    "candle": 1798660800000,
+    "wait": "weak",
+    "why": "score 43 is below the entry minimum of 65"
   },
   "ADAUSD": {
     "score": 50,
@@ -55,21 +53,15 @@
     "why": "score 50 is below the entry minimum of 65"
   },
   "DOGEUSD": {
-    "score": -82,
+    "score": -38,
     "bias": -1,
-    "at": 1798671784533,
-    "src": "bybit",
-    "atr": 0.000913498,
-    "adx": 25.3,
-    "candle": 1798646400000,
-    "check": {
-      "candle": 1798646400000,
-      "at": 1798660996963,
-      "code": "chase",
-      "why": "price is 3.4× ATR from the signal price (max 1×) — too late to take it"
-    },
-    "wait": "stale",
-    "why": "signal candle closed 183 min ago — new entries only right after a 4H close"
+    "at": 1798675386801,
+    "src": "okx",
+    "atr": 0.000959875,
+    "adx": 26.6,
+    "candle": 1798660800000,
+    "wait": "weak",
+    "why": "score -38 is below the entry minimum of 65"
   },
   "DOTUSD": {
     "score": 49,
@@ -122,101 +114,81 @@
     "why": "score 44 is below the entry minimum of 65"
   },
   "NEARUSD": {
-    "score": 71,
+    "score": 65,
     "bias": 1,
-    "at": 1798671787004,
+    "at": 1798675387853,
     "src": "bybit",
-    "atr": 0.0821183,
-    "adx": 28.4,
-    "candle": 1798646400000,
+    "atr": 0.0838241,
+    "adx": 31.2,
+    "candle": 1798660800000,
     "check": {
-      "candle": 1798646400000,
-      "at": 1798660996963,
+      "candle": 1798660800000,
+      "at": 1798675398542,
       "code": "chase",
-      "why": "price is 2.2× ATR from the signal price (max 1×) — too late to take it"
+      "why": "price is 2.3× ATR from the signal price (max 1×) — too late to take it"
     },
-    "wait": "stale",
-    "why": "signal candle closed 183 min ago — new entries only right after a 4H close"
+    "wait": "chase",
+    "why": "price is 2.3× ATR from the signal price (max 1×) — too late to take it"
   },
   "SUIUSD": {
-    "score": -65,
-    "bias": -1,
-    "at": 1798671788079,
+    "score": -12,
+    "bias": 0,
+    "at": 1798675389248,
     "src": "bybit",
-    "atr": 0.0124653,
-    "adx": 14.2,
-    "candle": 1798646400000,
-    "check": {
-      "candle": 1798646400000,
-      "at": 1798660996964,
-      "code": "taken",
-      "why": "limit entry order placed"
-    }
+    "atr": 0.0134321,
+    "adx": 14.4,
+    "candle": 1798660800000
   },
   "BCHUSD": {
-    "score": -20,
+    "score": 21,
     "bias": 0,
-    "at": 1798671789142,
+    "at": 1798675390206,
     "src": "bybit",
-    "atr": 3.47637,
-    "adx": 16.3,
-    "candle": 1798646400000
+    "atr": 3.69449,
+    "adx": 15.3,
+    "candle": 1798660800000
   },
   "HYPEUSD": {
-    "score": -62,
+    "score": -34,
     "bias": -1,
-    "at": 1798671790041,
-    "src": "bybit",
-    "atr": 1.41199,
-    "adx": 25,
-    "candle": 1798646400000,
-    "check": {
-      "candle": 1798646400000,
-      "at": 1798660996963,
-      "code": "chase",
-      "why": "price is 2.2× ATR from the signal price (max 1×) — too late to take it"
-    },
+    "at": 1798675392197,
+    "src": "okx",
+    "atr": 1.45314,
+    "adx": 24.2,
+    "candle": 1798660800000,
     "wait": "weak",
-    "why": "score -62 is below the entry minimum of 65"
+    "why": "score -34 is below the entry minimum of 65"
   },
   "AAVEUSD": {
-    "score": -30,
-    "bias": -1,
-    "at": 1798671792291,
+    "score": 48,
+    "bias": 1,
+    "at": 1798675393540,
     "src": "bybit",
-    "atr": 2.55223,
-    "adx": 15.7,
-    "candle": 1798646400000,
+    "atr": 2.73993,
+    "adx": 16.1,
+    "candle": 1798660800000,
     "wait": "weak",
-    "why": "score -30 is below the entry minimum of 65"
+    "why": "score 48 is below the entry minimum of 65"
   },
   "AVAXUSD": {
-    "score": -52,
-    "bias": -1,
-    "at": 1798671793538,
-    "src": "bybit",
-    "atr": 0.0965877,
-    "adx": 16.7,
-    "candle": 1798646400000,
-    "wait": "weak",
-    "why": "score -52 is below the entry minimum of 65"
+    "score": -10,
+    "bias": 0,
+    "at": 1798675394920,
+    "src": "okx",
+    "atr": 0.101485,
+    "adx": 15.8,
+    "candle": 1798660800000
   },
   "XLMUSD": {
-    "score": -74,
+    "score": -62,
     "bias": -1,
-    "at": 1798671794710,
+    "at": 1798675395653,
     "src": "bybit",
-    "atr": 0.00202489,
-    "adx": 24.4,
-    "candle": 1798646400000,
-    "check": {
-      "candle": 1798646400000,
-      "at": 1798660996963,
-      "code": "chase",
-      "why": "price is 4.5× ATR from the signal price (max 1×) — too late to take it"
-    },
-    "wait": "stale",
-    "why": "signal candle closed 183 min ago — new entries only right after a 4H close"
+    "atr": 0.00210168,
+    "adx": 25.1,
+    "candle": 1798660800000,
+    "wait": "weak",
+    "why": "score -62 is below the entry minimum of 65"
   },
   "UNIUSD": {
     "score": 46,
