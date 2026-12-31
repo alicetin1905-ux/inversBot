@@ -1,17 +1,17 @@
 {
   "BTCUSD": {
-    "score": 58,
+    "score": 63,
     "bias": 1,
-    "at": 1798704196044,
+    "at": 1798707796040,
     "src": "bybit",
     "atr": 894.669,
     "adx": 21.8,
     "candle": 1798689600000
   },
   "ETHUSD": {
-    "score": 72,
+    "score": 75,
     "bias": 1,
-    "at": 1798704182509,
+    "at": 1798707781821,
     "src": "bybit",
     "atr": 30.9693,
     "adx": 19.4,
@@ -22,28 +22,28 @@
       "code": "chase",
       "why": "price is 1.6× ATR from the signal price (max 1×) — too late to take it"
     },
-    "wait": "chase",
-    "why": "price is 1.6× ATR from the signal price (max 1×) — too late to take it"
+    "wait": "stale",
+    "why": "signal candle closed 63 min ago — new entries only right after a 4H close"
   },
   "XRPUSD": {
     "score": 8,
     "bias": 0,
-    "at": 1798704183001,
+    "at": 1798707782506,
     "src": "bybit",
     "atr": 0.0129722,
     "adx": 26.7,
     "candle": 1798689600000
   },
   "SOLUSD": {
-    "score": 49,
+    "score": 52,
     "bias": 1,
-    "at": 1798704184364,
+    "at": 1798707783410,
     "src": "bybit",
     "atr": 1.14465,
     "adx": 13.1,
     "candle": 1798689600000,
     "wait": "weak",
-    "why": "score 49 is below the entry minimum of 65"
+    "why": "score 52 is below the entry minimum of 65"
   },
   "ADAUSD": {
     "score": 50,
@@ -59,7 +59,7 @@
   "DOGEUSD": {
     "score": 18,
     "bias": 0,
-    "at": 1798704185110,
+    "at": 1798707784257,
     "src": "bybit",
     "atr": 0.000970516,
     "adx": 22.1,
@@ -79,7 +79,7 @@
   "MNTUSD": {
     "score": -11,
     "bias": 0,
-    "at": 1798704186009,
+    "at": 1798707785375,
     "src": "bybit",
     "atr": 0.00641236,
     "adx": 24.4,
@@ -108,9 +108,9 @@
     "why": "score 44 is below the entry minimum of 65"
   },
   "NEARUSD": {
-    "score": 75,
+    "score": 78,
     "bias": 1,
-    "at": 1798704187387,
+    "at": 1798707786733,
     "src": "bybit",
     "atr": 0.0846749,
     "adx": 37,
@@ -121,22 +121,22 @@
       "code": "chase",
       "why": "price is 3.2× ATR from the signal price (max 1×) — too late to take it"
     },
-    "wait": "chase",
-    "why": "price is 3.2× ATR from the signal price (max 1×) — too late to take it"
+    "wait": "stale",
+    "why": "signal candle closed 63 min ago — new entries only right after a 4H close"
   },
   "SUIUSD": {
-    "score": 10,
+    "score": 11,
     "bias": 0,
-    "at": 1798704188615,
+    "at": 1798707788144,
     "src": "bybit",
     "atr": 0.0139496,
     "adx": 13.8,
     "candle": 1798689600000
   },
   "BCHUSD": {
-    "score": 68,
+    "score": 62,
     "bias": 1,
-    "at": 1798704189512,
+    "at": 1798707789215,
     "src": "bybit",
     "atr": 4.01663,
     "adx": 17,
@@ -146,49 +146,47 @@
       "at": 1798704198427,
       "code": "taken",
       "why": "limit entry order placed"
-    },
-    "wait": "taken",
-    "why": "limit entry order placed"
+    }
   },
   "HYPEUSD": {
-    "score": 59,
+    "score": 64,
     "bias": 1,
-    "at": 1798704191250,
+    "at": 1798707791287,
     "src": "bybit",
     "atr": 1.57018,
     "adx": 24.1,
     "candle": 1798689600000,
     "wait": "weak",
-    "why": "score 59 is below the entry minimum of 65"
+    "why": "score 64 is below the entry minimum of 65"
   },
   "AAVEUSD": {
-    "score": 61,
+    "score": 64,
     "bias": 1,
-    "at": 1798704192155,
+    "at": 1798707791986,
     "src": "bybit",
     "atr": 2.72504,
     "adx": 18.4,
     "candle": 1798689600000
   },
   "AVAXUSD": {
-    "score": 15,
+    "score": 24,
     "bias": 0,
-    "at": 1798704193543,
+    "at": 1798707793379,
     "src": "bybit",
     "atr": 0.108372,
     "adx": 16.8,
     "candle": 1798689600000
   },
   "XLMUSD": {
-    "score": -25,
+    "score": -32,
     "bias": -1,
-    "at": 1798704194758,
+    "at": 1798707795142,
     "src": "bybit",
     "atr": 0.00226982,
     "adx": 21.7,
     "candle": 1798689600000,
     "wait": "weak",
-    "why": "score -25 is below the entry minimum of 65"
+    "why": "score -32 is below the entry minimum of 65"
   },
   "UNIUSD": {
     "score": 46,
