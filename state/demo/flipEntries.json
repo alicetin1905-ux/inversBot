@@ -54,9 +54,5 @@
   "SOLUSD:240": {
     "bias": 1,
     "price": 60.38
-  },
-  "MNTUSD:240": {
-    "bias": -1,
-    "price": 0.1856
   }
 }
