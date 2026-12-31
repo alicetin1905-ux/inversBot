@@ -1,28 +1,4 @@
 {
-  "MNTUSD": {
-    "symbol": "MNTUSD",
-    "coin": "MNT",
-    "bias": -1,
-    "score": -73,
-    "orderId": "deea898a-b938-46c2-ab21-68e17e4e1316",
-    "price": 0.1801,
-    "qty": 781,
-    "stopLoss": 0.189,
-    "ratios": {
-      "t1": 0.950624212840048,
-      "t2": 0.901248425680096,
-      "t3": 0.851872638520144
-    },
-    "inst": {
-      "qtyStep": 1,
-      "minOrderQty": 1,
-      "tickSize": 0.0001,
-      "status": "Trading"
-    },
-    "margin": 433.64797334813994,
-    "placedAt": 1798747394316,
-    "expiresAt": 1798761794316
-  },
   "XRPUSD": {
     "symbol": "XRPUSD",
     "coin": "XRP",
