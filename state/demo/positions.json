@@ -33,8 +33,45 @@
       "t3": "10839b46-d640-417c-8547-45ec551f0977"
     },
     "tickSize": 0.01,
-    "markPrice": 96.91,
-    "unrealisedPnl": -0.0197532,
+    "markPrice": 96.99,
+    "unrealisedPnl": -0.01388893,
     "funding": -0.00070682
+  },
+  "BCHUSD": {
+    "symbol": "BCHUSD",
+    "coin": "BCH",
+    "bias": 1,
+    "entry": 191.14000011,
+    "stop": 183.99,
+    "initialStop": 183.99,
+    "t1": 198.29,
+    "t2": 205.45,
+    "t3": 212.6,
+    "qtyTotal": 1073,
+    "qtyRemaining": 1073,
+    "qtyT1": 268,
+    "qtyT2": 268,
+    "qtyT3": 537,
+    "margin": 0.5613686300002587,
+    "notional": 5.613686300002588,
+    "riskAmt": 0.2181523868825689,
+    "filled": {
+      "t1": false,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": false,
+    "beAfter": "t1",
+    "openedAt": 1798705021488,
+    "score": 68,
+    "orders": {
+      "entry": "9ae3e283-0f29-42f5-8a34-9ac3c4fff74a",
+      "t1": "1f6522ba-6016-4f4b-bf70-8c291125345d",
+      "t2": "a2d5e358-aa0b-4d5c-82e2-3d8c80b07cb8",
+      "t3": "9b171296-508e-4fff-a404-5387f9589565"
+    },
+    "tickSize": 0.01,
+    "markPrice": 191.27,
+    "unrealisedPnl": 0.00381543
   }
 }
