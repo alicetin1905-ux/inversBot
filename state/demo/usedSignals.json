@@ -14,9 +14,5 @@
   "XRPUSD": {
     "bias": -1,
     "reset": false
-  },
-  "AVAXUSD": {
-    "bias": -1,
-    "reset": true
   }
 }
