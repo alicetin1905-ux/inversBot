@@ -33,9 +33,9 @@
       "t3": "10839b46-d640-417c-8547-45ec551f0977"
     },
     "tickSize": 0.01,
-    "markPrice": 96.01,
-    "unrealisedPnl": -0.08639959,
-    "funding": -0.00290305
+    "markPrice": 96.3,
+    "unrealisedPnl": -0.06478861,
+    "funding": -0.00361853
   },
   "HYPEUSD": {
     "symbol": "HYPEUSD",
@@ -71,9 +71,9 @@
       "t3": "d900ccd3-cf18-4d32-8906-bce8e0361375"
     },
     "tickSize": 0.001,
-    "markPrice": 71.84,
-    "unrealisedPnl": 0.45552418,
-    "funding": 0.01622098
+    "markPrice": 72.012,
+    "unrealisedPnl": 0.48720892,
+    "funding": 0.018772209999999998
   },
   "MNTUSD": {
     "symbol": "MNTUSD",
@@ -109,8 +109,8 @@
       "t3": "4f86cd0d-3dd1-4a19-9412-89890390ce1c"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.1769,
-    "unrealisedPnl": 78.44395221,
-    "funding": 0.87191957
+    "markPrice": 0.1781,
+    "unrealisedPnl": 48.69713344,
+    "funding": 1.31142435
   }
 }
