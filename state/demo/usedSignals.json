@@ -1,8 +1,4 @@
 {
-  "AAVEUSD": {
-    "bias": 1,
-    "reset": true
-  },
   "HYPEUSD": {
     "bias": 1,
     "reset": false
