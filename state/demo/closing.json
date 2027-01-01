@@ -1,43 +1,4 @@
 {
-  "SUIUSD": {
-    "symbol": "SUIUSD",
-    "coin": "SUI",
-    "bias": -1,
-    "entry": 0.5411,
-    "stop": 0.5627,
-    "initialStop": 0.5627,
-    "t1": 0.5195,
-    "t2": 0.498,
-    "t3": 0.4764,
-    "qtyTotal": 1001,
-    "qtyRemaining": 1001,
-    "qtyT1": 250,
-    "qtyT2": 250,
-    "qtyT3": 501,
-    "margin": 184.99353169469597,
-    "notional": 1849.9353169469598,
-    "riskAmt": 71.01226736458908,
-    "filled": {
-      "t1": false,
-      "t2": false,
-      "t3": false
-    },
-    "breakeven": false,
-    "beAfter": "t1",
-    "openedAt": 1798667521041,
-    "score": -69,
-    "orders": {
-      "entry": "29d1bba5-800f-4b8e-9f9f-e39cb0e3be06",
-      "t1": "137db4cd-7021-411d-aeb9-e54c80bcec6f",
-      "t2": "5351cee5-324b-4603-8e0a-c501e29b1b00",
-      "t3": "9e3d20ed-fc31-43d3-98c9-680594903b81"
-    },
-    "tickSize": 0.0001,
-    "markPrice": 0.5551,
-    "unrealisedPnl": -46.65662842,
-    "funding": 0.18055555,
-    "closedDetectedAt": 1798677421446
-  },
   "BCHUSD": {
     "symbol": "BCHUSD",
     "coin": "BCH",
