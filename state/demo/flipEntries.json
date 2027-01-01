@@ -27,10 +27,6 @@
     "bias": 1,
     "price": 2.353
   },
-  "XLMUSD:240": {
-    "bias": -1,
-    "price": 0.1092
-  },
   "MNTUSD:240": {
     "bias": -1,
     "price": 0.1788
@@ -50,5 +46,9 @@
   "AAVEUSD:240": {
     "bias": 1,
     "price": 95.81
+  },
+  "SOLUSD:240": {
+    "bias": 1,
+    "price": 60.74
   }
 }
