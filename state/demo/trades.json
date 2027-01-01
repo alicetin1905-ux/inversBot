@@ -321,5 +321,24 @@
     "t2": 0.04417,
     "t3": 0.04305,
     "qtyTotal": 1773
+  },
+  {
+    "symbol": "MNTUSD",
+    "coin": "MNT",
+    "bias": -1,
+    "entry": 0.1801,
+    "exit": 0.17120001,
+    "qty": 195,
+    "pnl": 56.16996213,
+    "pnlUsd": 9.616298078355623,
+    "reason": "T1 hit, stop moved to breakeven",
+    "openedAt": 1798753321186,
+    "closedAt": 1798843376245,
+    "score": -73,
+    "stop": 0.189,
+    "t1": 0.1712,
+    "t2": 0.1623,
+    "t3": 0.1534,
+    "qtyTotal": 781
   }
 ]
