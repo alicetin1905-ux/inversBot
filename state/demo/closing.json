@@ -37,5 +37,44 @@
     "unrealisedPnl": -4.89632722,
     "funding": 0.02364852,
     "closedDetectedAt": 1798809421055
+  },
+  "AAVEUSD": {
+    "symbol": "AAVEUSD",
+    "coin": "AAVE",
+    "bias": 1,
+    "entry": 97.18000001,
+    "stop": 92.33,
+    "initialStop": 92.33,
+    "t1": 102.03,
+    "t2": 106.88,
+    "t3": 111.73,
+    "qtyTotal": 689,
+    "qtyRemaining": 689,
+    "qtyT1": 172,
+    "qtyT2": 172,
+    "qtyT3": 345,
+    "margin": 0.7089936200134808,
+    "notional": 7.089936200134808,
+    "riskAmt": 0.3724270620768239,
+    "filled": {
+      "t1": false,
+      "t2": false,
+      "t3": false
+    },
+    "breakeven": false,
+    "beAfter": "t1",
+    "openedAt": 1798701121321,
+    "score": 69,
+    "orders": {
+      "entry": "e22d2a11-b105-45bc-992e-eeaa416a2b1c",
+      "t1": "b3a70c84-aaf7-4e18-b3d5-aa488462dfc3",
+      "t2": "759f909c-72fe-4b8b-a6fa-8c242ab64a3f",
+      "t3": "10839b46-d640-417c-8547-45ec551f0977"
+    },
+    "tickSize": 0.01,
+    "markPrice": 93.63,
+    "unrealisedPnl": -0.26881633,
+    "funding": -0.00361853,
+    "closedDetectedAt": 1798839721685
   }
 }

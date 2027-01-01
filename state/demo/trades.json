@@ -283,5 +283,43 @@
     "t2": 0.04417,
     "t3": 0.04305,
     "qtyTotal": 1773
+  },
+  {
+    "symbol": "AAVEUSD",
+    "coin": "AAVE",
+    "bias": 1,
+    "entry": 97.18000001,
+    "exit": 92.11000004,
+    "qty": 689,
+    "pnl": -0.39940116,
+    "pnlUsd": -36.78884086357605,
+    "reason": "stop hit",
+    "openedAt": 1798701121321,
+    "closedAt": 1798839603000,
+    "score": 69,
+    "stop": 92.33,
+    "t1": 102.03,
+    "t2": 106.88,
+    "t3": 111.73,
+    "qtyTotal": 689
+  },
+  {
+    "symbol": "DOGEUSD",
+    "coin": "DOGE",
+    "bias": -1,
+    "entry": 0.04641,
+    "exit": 0.04417001,
+    "qty": 443,
+    "pnl": 480.16017915,
+    "pnlUsd": 21.208679914657292,
+    "reason": "T2 hit, stop moved to T1",
+    "openedAt": 1798823521694,
+    "closedAt": 1798839601814,
+    "score": -69,
+    "stop": 0.04753,
+    "t1": 0.04529,
+    "t2": 0.04417,
+    "t3": 0.04305,
+    "qtyTotal": 1773
   }
 ]
