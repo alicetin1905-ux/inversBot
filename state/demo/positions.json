@@ -33,8 +33,8 @@
       "t3": "10839b46-d640-417c-8547-45ec551f0977"
     },
     "tickSize": 0.01,
-    "markPrice": 95.77,
-    "unrealisedPnl": -0.10438352,
+    "markPrice": 95.81,
+    "unrealisedPnl": -0.10137994,
     "funding": -0.00290305
   },
   "HYPEUSD": {
@@ -71,8 +71,8 @@
       "t3": "d900ccd3-cf18-4d32-8906-bce8e0361375"
     },
     "tickSize": 0.001,
-    "markPrice": 71.362,
-    "unrealisedPnl": 0.36666804,
+    "markPrice": 71.363,
+    "unrealisedPnl": 0.36685517,
     "funding": 0.01622098
   },
   "MNTUSD": {
@@ -109,8 +109,8 @@
       "t3": "4f86cd0d-3dd1-4a19-9412-89890390ce1c"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.1782,
-    "unrealisedPnl": 46.2363159,
+    "markPrice": 0.1791,
+    "unrealisedPnl": 24.21261716,
     "funding": 0.87191957
   },
   "AVAXUSD": {
@@ -147,8 +147,8 @@
       "t3": "de86cb7d-1c8a-42a6-8c2c-eeea703755a3"
     },
     "tickSize": 0.001,
-    "markPrice": 5.602,
-    "unrealisedPnl": -3.94162056,
+    "markPrice": 5.625,
+    "unrealisedPnl": -4.89632722,
     "funding": 0.02364852
   }
 }
