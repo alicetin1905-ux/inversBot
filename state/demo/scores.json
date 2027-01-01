@@ -1,45 +1,45 @@
 {
   "BTCUSD": {
-    "score": 2,
+    "score": 4,
     "bias": 0,
-    "at": 1798812197458,
+    "at": 1798815796694,
     "src": "bybit",
     "atr": 795.455,
     "adx": 17.1,
     "candle": 1798790400000
   },
   "ETHUSD": {
-    "score": 50,
+    "score": 47,
     "bias": 1,
-    "at": 1798812182270,
+    "at": 1798815782227,
     "src": "bybit",
     "atr": 29.0657,
     "adx": 16.5,
     "candle": 1798790400000,
     "wait": "weak",
-    "why": "score 50 is below the entry minimum of 65"
+    "why": "score 47 is below the entry minimum of 65"
   },
   "XRPUSD": {
-    "score": -34,
+    "score": -44,
     "bias": -1,
-    "at": 1798812183168,
+    "at": 1798815782904,
     "src": "bybit",
     "atr": 0.0118762,
     "adx": 24.7,
     "candle": 1798790400000,
     "wait": "weak",
-    "why": "score -34 is below the entry minimum of 65"
+    "why": "score -44 is below the entry minimum of 65"
   },
   "SOLUSD": {
-    "score": 42,
+    "score": 43,
     "bias": 1,
-    "at": 1798812184084,
+    "at": 1798815783778,
     "src": "bybit",
     "atr": 1.16597,
     "adx": 17,
     "candle": 1798790400000,
     "wait": "weak",
-    "why": "score 42 is below the entry minimum of 65"
+    "why": "score 43 is below the entry minimum of 65"
   },
   "ADAUSD": {
     "score": 50,
@@ -53,15 +53,15 @@
     "why": "score 50 is below the entry minimum of 65"
   },
   "DOGEUSD": {
-    "score": -27,
+    "score": -32,
     "bias": -1,
-    "at": 1798812185213,
+    "at": 1798815784985,
     "src": "bybit",
     "atr": 0.000874155,
     "adx": 21.4,
     "candle": 1798790400000,
     "wait": "weak",
-    "why": "score -27 is below the entry minimum of 65"
+    "why": "score -32 is below the entry minimum of 65"
   },
   "DOTUSD": {
     "score": 49,
@@ -75,9 +75,9 @@
     "why": "score 49 is below the entry minimum of 65"
   },
   "MNTUSD": {
-    "score": -46,
+    "score": -48,
     "bias": -1,
-    "at": 1798812186096,
+    "at": 1798815785881,
     "src": "bybit",
     "atr": 0.00573389,
     "adx": 21.6,
@@ -106,9 +106,9 @@
     "why": "score 44 is below the entry minimum of 65"
   },
   "NEARUSD": {
-    "score": 69,
+    "score": 76,
     "bias": 1,
-    "at": 1798812187694,
+    "at": 1798815787590,
     "src": "bybit",
     "atr": 0.093388,
     "adx": 39.6,
@@ -120,12 +120,12 @@
       "why": "price is 3.3× ATR from the signal price (max 1×) — too late to take it"
     },
     "wait": "stale",
-    "why": "signal candle closed 123 min ago — new entries only right after a 4H close"
+    "why": "signal candle closed 183 min ago — new entries only right after a 4H close"
   },
   "SUIUSD": {
     "score": 25,
     "bias": 1,
-    "at": 1798812188908,
+    "at": 1798815788665,
     "src": "bybit",
     "atr": 0.0133994,
     "adx": 12.2,
@@ -134,27 +134,27 @@
     "why": "score 25 is below the entry minimum of 65"
   },
   "BCHUSD": {
-    "score": 16,
+    "score": 21,
     "bias": 0,
-    "at": 1798812190286,
+    "at": 1798815790491,
     "src": "bybit",
     "atr": 3.62964,
     "adx": 11.9,
     "candle": 1798790400000
   },
   "HYPEUSD": {
-    "score": 73,
+    "score": 68,
     "bias": 1,
-    "at": 1798812191675,
+    "at": 1798815792271,
     "src": "bybit",
     "atr": 1.60203,
     "adx": 27.2,
     "candle": 1798790400000
   },
   "AAVEUSD": {
-    "score": 56,
+    "score": 64,
     "bias": 1,
-    "at": 1798812193733,
+    "at": 1798815792738,
     "src": "bybit",
     "atr": 2.47312,
     "adx": 15.6,
@@ -163,22 +163,22 @@
   "AVAXUSD": {
     "score": -14,
     "bias": 0,
-    "at": 1798812194626,
+    "at": 1798815793718,
     "src": "bybit",
     "atr": 0.10812,
     "adx": 14,
     "candle": 1798790400000
   },
   "XLMUSD": {
-    "score": -39,
+    "score": -46,
     "bias": -1,
-    "at": 1798812196192,
+    "at": 1798815794641,
     "src": "bybit",
     "atr": 0.00204945,
     "adx": 21.4,
     "candle": 1798790400000,
     "wait": "weak",
-    "why": "score -39 is below the entry minimum of 65"
+    "why": "score -46 is below the entry minimum of 65"
   },
   "UNIUSD": {
     "score": 46,
