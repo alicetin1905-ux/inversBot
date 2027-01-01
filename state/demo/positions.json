@@ -33,9 +33,9 @@
       "t3": "10839b46-d640-417c-8547-45ec551f0977"
     },
     "tickSize": 0.01,
-    "markPrice": 94.08,
-    "unrealisedPnl": -0.23361822,
-    "funding": -0.00216913
+    "markPrice": 94.09,
+    "unrealisedPnl": -0.23283986,
+    "funding": -0.00290305
   },
   "HYPEUSD": {
     "symbol": "HYPEUSD",
@@ -109,8 +109,8 @@
       "t3": "4f86cd0d-3dd1-4a19-9412-89890390ce1c"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.1821,
-    "unrealisedPnl": -47.62745451,
+    "markPrice": 0.1826,
+    "unrealisedPnl": -59.37129974,
     "funding": 0.4382716
   },
   "AVAXUSD": {
