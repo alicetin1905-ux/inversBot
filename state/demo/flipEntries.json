@@ -47,16 +47,8 @@
     "bias": 1,
     "price": 1592.24
   },
-  "SOLUSD:240": {
-    "bias": 1,
-    "price": 60.67
-  },
   "AAVEUSD:240": {
     "bias": 1,
     "price": 95.81
-  },
-  "SUIUSD:240": {
-    "bias": 1,
-    "price": 0.5586
   }
 }
