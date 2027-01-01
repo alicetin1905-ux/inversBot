@@ -1,1 +1,26 @@
-{}
+{
+  "AVAXUSD": {
+    "symbol": "AVAXUSD",
+    "coin": "AVAX",
+    "bias": -1,
+    "score": -68,
+    "orderId": "85882a4c-d4e5-48df-9006-b5292e4b4cb0",
+    "price": 5.509,
+    "qty": 1308,
+    "stopLoss": 5.676,
+    "ratios": {
+      "t1": 0.9696678976829955,
+      "t2": 0.939335795365991,
+      "t3": 0.9090036930489865
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.001,
+      "status": "Trading"
+    },
+    "margin": 23.74296605554547,
+    "placedAt": 1798776197121,
+    "expiresAt": 1798790597121
+  }
+}

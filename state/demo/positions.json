@@ -71,8 +71,8 @@
       "t3": "d900ccd3-cf18-4d32-8906-bce8e0361375"
     },
     "tickSize": 0.001,
-    "markPrice": 69.945,
-    "unrealisedPnl": 0.12809718,
+    "markPrice": 70.077,
+    "unrealisedPnl": 0.16229871,
     "funding": 0.01008662
   },
   "MNTUSD": {
@@ -109,8 +109,8 @@
       "t3": "4f86cd0d-3dd1-4a19-9412-89890390ce1c"
     },
     "tickSize": 0.0001,
-    "markPrice": 0.1791,
-    "unrealisedPnl": 24.21261716,
+    "markPrice": 0.1792,
+    "unrealisedPnl": 21.77919509,
     "funding": 0.4382716
   }
 }
