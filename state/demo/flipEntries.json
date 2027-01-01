@@ -50,13 +50,5 @@
   "AVAXUSD:240": {
     "bias": -1,
     "price": 5.506
-  },
-  "ETHUSD:240": {
-    "bias": 1,
-    "price": 1598.8
-  },
-  "AAVEUSD:240": {
-    "bias": 1,
-    "price": 94.6
   }
 }
