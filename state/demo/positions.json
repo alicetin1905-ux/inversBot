@@ -35,7 +35,7 @@
     "tickSize": 0.0001,
     "markPrice": 0.1726,
     "unrealisedPnl": 141.38533825,
-    "funding": 1.31142435
+    "funding": 1.65054472
   },
   "DOGEUSD": {
     "symbol": "DOGEUSD",
@@ -71,8 +71,9 @@
       "t3": "f9ad22c6-7208-4db6-89c9-d6546db696a1"
     },
     "tickSize": 0.00001,
-    "markPrice": 0.04386,
-    "unrealisedPnl": 1111.17792376,
-    "lockedT1": true
+    "markPrice": 0.04384,
+    "unrealisedPnl": 1120.40394484,
+    "lockedT1": true,
+    "funding": 2.02004099
   }
 }
