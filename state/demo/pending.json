@@ -1,1 +1,26 @@
-{}
+{
+  "SOLUSD": {
+    "symbol": "SOLUSD",
+    "coin": "SOL",
+    "bias": -1,
+    "score": -72,
+    "orderId": "ecdb60b2-1330-4265-ac62-2cbee0696f34",
+    "price": 57.88,
+    "qty": 1607,
+    "stopLoss": 59.38,
+    "ratios": {
+      "t1": 0.9741104126668438,
+      "t2": 0.9482208253336877,
+      "t3": 0.9223312380005316
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.01,
+      "status": "Trading"
+    },
+    "margin": 2.77643400138217,
+    "placedAt": 1798891395976,
+    "expiresAt": 1798905795976
+  }
+}

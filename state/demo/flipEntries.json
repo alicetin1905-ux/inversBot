@@ -62,9 +62,5 @@
   "BTCUSD:240": {
     "bias": -1,
     "price": 47355
-  },
-  "HYPEUSD:240": {
-    "bias": -1,
-    "price": 67.767
   }
 }
