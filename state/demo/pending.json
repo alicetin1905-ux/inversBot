@@ -1,1 +1,50 @@
-{}
+{
+  "AVAXUSD": {
+    "symbol": "AVAXUSD",
+    "coin": "AVAX",
+    "bias": -1,
+    "score": -75,
+    "orderId": "d2f0bf2b-5207-4d07-a413-aad059322b56",
+    "price": 5.359,
+    "qty": 958,
+    "stopLoss": 5.537,
+    "ratios": {
+      "t1": 0.9668573735319256,
+      "t2": 0.933714747063851,
+      "t3": 0.9005721205957766
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.001,
+      "status": "Trading"
+    },
+    "margin": 17.8764694905766,
+    "placedAt": 1798862593849,
+    "expiresAt": 1798876993849
+  },
+  "SUIUSD": {
+    "symbol": "SUIUSD",
+    "coin": "SUI",
+    "bias": -1,
+    "score": -71,
+    "orderId": "78724d92-c33a-4f21-8ace-b22f9a59bc3d",
+    "price": 0.53,
+    "qty": 891,
+    "stopLoss": 0.5482,
+    "ratios": {
+      "t1": 0.9656956333801422,
+      "t2": 0.9313912667602844,
+      "t3": 0.8970869001404266
+    },
+    "inst": {
+      "qtyStep": 1,
+      "minOrderQty": 1,
+      "tickSize": 0.0001,
+      "status": "Trading"
+    },
+    "margin": 168.1132075471698,
+    "placedAt": 1798862593849,
+    "expiresAt": 1798876993849
+  }
+}

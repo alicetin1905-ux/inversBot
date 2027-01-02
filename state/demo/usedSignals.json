@@ -1,8 +1,4 @@
 {
-  "HYPEUSD": {
-    "bias": 1,
-    "reset": false
-  },
   "MNTUSD": {
     "bias": -1,
     "reset": false
@@ -12,6 +8,14 @@
     "reset": false
   },
   "DOGEUSD": {
+    "bias": -1,
+    "reset": false
+  },
+  "AVAXUSD": {
+    "bias": -1,
+    "reset": false
+  },
+  "SUIUSD": {
     "bias": -1,
     "reset": false
   }
