@@ -71,8 +71,8 @@
       "t3": "f9ad22c6-7208-4db6-89c9-d6546db696a1"
     },
     "tickSize": 0.00001,
-    "markPrice": 0.04377,
-    "unrealisedPnl": 1152.76141563,
+    "markPrice": 0.04372,
+    "unrealisedPnl": 1175.93733249,
     "lockedT1": true,
     "funding": 4.060998189999999
   },
@@ -110,7 +110,7 @@
       "t3": "bfd70520-4d89-4a1d-b816-038b4091e240"
     },
     "tickSize": 0.01,
-    "markPrice": 1528.54,
-    "unrealisedPnl": -0.00081624
+    "markPrice": 1525.14,
+    "unrealisedPnl": 0.00110016
   }
 }
