@@ -1,50 +1,26 @@
 {
-  "AVAXUSD": {
-    "symbol": "AVAXUSD",
-    "coin": "AVAX",
+  "ETHUSD": {
+    "symbol": "ETHUSD",
+    "coin": "ETH",
     "bias": -1,
-    "score": -75,
-    "orderId": "d2f0bf2b-5207-4d07-a413-aad059322b56",
-    "price": 5.359,
-    "qty": 958,
-    "stopLoss": 5.537,
+    "score": -65,
+    "orderId": "73c756e5-8efe-4e68-93ca-785809d07f2d",
+    "price": 1527.09,
+    "qty": 1314,
+    "stopLoss": 1566.5,
     "ratios": {
-      "t1": 0.9668573735319256,
-      "t2": 0.933714747063851,
-      "t3": 0.9005721205957766
+      "t1": 0.9741950055481069,
+      "t2": 0.9483900110962138,
+      "t3": 0.9225850166443207
     },
     "inst": {
       "qtyStep": 1,
       "minOrderQty": 1,
-      "tickSize": 0.001,
+      "tickSize": 0.01,
       "status": "Trading"
     },
-    "margin": 17.8764694905766,
-    "placedAt": 1798862593849,
-    "expiresAt": 1798876993849
-  },
-  "SUIUSD": {
-    "symbol": "SUIUSD",
-    "coin": "SUI",
-    "bias": -1,
-    "score": -71,
-    "orderId": "78724d92-c33a-4f21-8ace-b22f9a59bc3d",
-    "price": 0.53,
-    "qty": 891,
-    "stopLoss": 0.5482,
-    "ratios": {
-      "t1": 0.9656956333801422,
-      "t2": 0.9313912667602844,
-      "t3": 0.8970869001404266
-    },
-    "inst": {
-      "qtyStep": 1,
-      "minOrderQty": 1,
-      "tickSize": 0.0001,
-      "status": "Trading"
-    },
-    "margin": 168.1132075471698,
-    "placedAt": 1798862593849,
-    "expiresAt": 1798876993849
+    "margin": 0.0860460090760859,
+    "placedAt": 1798876996805,
+    "expiresAt": 1798891396805
   }
 }
